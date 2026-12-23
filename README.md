@@ -101,10 +101,10 @@ which claude gemini codex uv node npm
 Learning Harness/
 ├── backend/          # FastAPI + SQLite (WAL + FTS5) + Pedagogical Engine + CLI Adapters + learning-mcp
 ├── frontend/         # React 18 + TypeScript + Vite + Tailwind + Zustand + React Flow + Monaco Editor
-├── desktop/          # Electron 34 shell (macOS Menu Bar template tray, Notification Center, mic perms)
+├── desktop/          # Electron 34 shell (macOS Menu Bar tray, Notification Center, mic perms)
 │   ├── main.js       # Backend process-group lifecycle, tray, notifications, sleep/wake & WS /ws/events
 │   ├── preload.js    # contextBridge API (window.learningDesktop)
-│   └── assets/       # App icon (SVG/PNG) + macOS monochrome trayTemplate (@1x/@2x)
+│   └── assets/       # App icon (SVG/PNG) + menu bar / tray icons
 └── scripts/          # Cross-platform setup, dev, and launch scripts (.sh and .ps1)
 ```
 
@@ -116,7 +116,7 @@ Learning Harness/
 
 ## macOS Desktop Integration Details
 
-- **Menu Bar & Dock Persistence:** Closing the main window hides it to the macOS Menu Bar tray (`trayTemplate.png` + `trayTemplate@2x.png` monochrome template icon that adapts to Light & Dark Mode) so background study reminders keep running. Click the Dock icon or Menu Bar → **Show Learning Harness** to restore.
+- **Menu Bar & Dock Persistence:** Closing the main window hides it to the macOS Menu Bar tray (`tray-mac.png` + `tray-mac@2x.png`) so background study reminders keep running. Click the Dock icon or Menu Bar → **Show Learning Harness** to restore.
 - **Sleep / Wake Reliability:** Listens to Electron's `powerMonitor.on("resume")` event to check `GET /api/reminders/due` immediately when waking a MacBook from sleep, alongside live `WS /ws/events` push notifications and a 60-second deduplicated fallback poll.
 - **Clean Backend Teardown:** Spawns the backend in its own POSIX process group (`detached: true`) and sends `SIGTERM` (with a 3s `SIGKILL` fallback) to the entire process group on app quit so no orphan Python/Uvicorn workers linger.
 - **Speaking Mode Permissions:** Grants trusted local media/audio permissions via Electron's `session.defaultSession` handler and invokes `systemPreferences.askForMediaAccess("microphone")` on macOS (`NSMicrophoneUsageDescription` is pre-configured in `desktop/package.json` for `electron-builder`).

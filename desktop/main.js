@@ -694,17 +694,14 @@ function createTray() {
   if (tray) return;
 
   const isMac = process.platform === "darwin";
+  // Full-color logo. Don't name the macOS file "...Template": macOS would flatten it to a silhouette.
   const iconFile = isMac
-    ? path.join(__dirname, "assets", "trayTemplate.png")
+    ? path.join(__dirname, "assets", "tray-mac.png")
     : path.join(__dirname, "assets", "tray-icon.png");
 
-  let trayIcon = fs.existsSync(iconFile)
+  const trayIcon = fs.existsSync(iconFile)
     ? nativeImage.createFromPath(iconFile)
     : nativeImage.createEmpty();
-
-  if (isMac && !trayIcon.isEmpty()) {
-    trayIcon.setTemplateImage(true);
-  }
 
   tray = new Tray(trayIcon);
   tray.setToolTip("Learning Agent Harness");
