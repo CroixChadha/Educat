@@ -43,5 +43,5 @@ if [[ "$REBUILD" -eq 1 || ! -f "$FRONTEND_DIR/dist/index.html" ]]; then
   npm --prefix "$FRONTEND_DIR" run build
 fi
 
-echo "==> Launching Learning Agent Harness desktop app..."
+echo "==> Launching Educat desktop app..."
 exec npm --prefix "$DESKTOP_DIR" start

@@ -1,6 +1,6 @@
-# Connecting Models to Learning Harness
+# Connecting Models to Educat
 
-A checklist for connecting a model (on your own GPU machine or anywhere else) to the harness.
+A checklist for connecting a model (on your own GPU machine or anywhere else) to Educat.
 
 The host names, addresses and model names below are made-up examples. Replace them with your own.
 
@@ -11,7 +11,7 @@ The host names, addresses and model names below are made-up examples. Replace th
 ```
  Mac                                              GPU machine
 ┌───────────────────────────┐                    ┌────────────────────────────┐
-│ Learning Harness backend  │                    │ model server               │
+│ Educat backend            │                    │ model server               │
 │  calls  127.0.0.1:18004 ──┼── SSH tunnel ─────►│  listening on 127.0.0.1:8004│
 │  (an "endpoint")          │  (port forwarding) │  (llama-server / vLLM /    │
 └───────────────────────────┘                    │   Ollama)                  │
@@ -25,8 +25,8 @@ Every connection has three parts:
    llama-server, vLLM and Ollama all speak it.
 2. **An SSH tunnel.** The model servers only listen on the GPU machine's own `127.0.0.1`
    (nothing else on the network can reach them, which is safer). A tunnel makes a port on the Mac,
-   such as `18004`, act like that port on the GPU machine. The harness starts and stops tunnels itself.
-3. **A model endpoint in the harness.** This tells the harness "this URL plus this model name is a
+   such as `18004`, act like that port on the GPU machine. Educat starts and stops tunnels itself.
+3. **A model endpoint in Educat.** This tells Educat "this URL plus this model name is a
    provider". The endpoint then shows up in the provider picker and in task routing.
 
 ---
@@ -38,7 +38,7 @@ Every connection has three parts:
 | `my-coder-model` | GPU machine 1 | llama-server | `127.0.0.1:8004` | `gpu-box-1` | `http://127.0.0.1:18004/v1` |
 | `my-vision-model` | GPU machine 2 | vLLM (Docker) | `192.168.1.50:8000` | `gpu-box-1` (then the local network to machine 2) | `http://127.0.0.1:18000/v1` |
 
-Turn on **auto-connect** for a tunnel if you want it to come up when the harness starts.
+Turn on **auto-connect** for a tunnel if you want it to come up when Educat starts.
 Choose which model does what in **Settings → Models & Connections → Task Model Routing**.
 
 ### Two tips
@@ -82,7 +82,7 @@ Pick a port that is not in use (check Step 1). Bind to `127.0.0.1` so only the t
 ssh gpu-box-1 'nohup ~/llama.cpp/build/bin/llama-server -m ~/models/<folder>/<file>.gguf --alias <short-name> -ngl 99 -c 32768 --jinja --host 127.0.0.1 --port 8005 > ~/llama-8005.log 2>&1 &'
 ```
 
-- `--alias` is the model name the harness will use. Keep it short.
+- `--alias` is the model name Educat will use. Keep it short.
 - `-ngl 99` puts all layers on the GPU. `-c` is the context length.
 - For a model split into several files (`...-00001-of-00004.gguf`), point `-m` at the `00001` file.
 
@@ -100,7 +100,7 @@ ssh gpu-box-1 'curl -s 127.0.0.1:8005/v1/models'
 
 Large models can take minutes to load. Until then you get "connection refused" or a 503 error.
 
-### Step 3. Add an SSH tunnel in the harness
+### Step 3. Add an SSH tunnel in Educat
 
 **In the app:** Settings → Models & Connections → Remote SSH Tunnels → **+ Add SSH Tunnel**
 
@@ -185,7 +185,7 @@ Base URL `http://127.0.0.1:21434/v1` and the model's name in Ollama as the Model
 
 ## After the GPU machine reboots
 
-Auto-connect tunnels come back with the harness, but **a model server you started by hand does not**.
+Auto-connect tunnels come back with Educat, but **a model server you started by hand does not**.
 Run your Step 2 command again, or `docker start <container>` for a Docker server.
 
 ---

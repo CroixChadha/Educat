@@ -203,7 +203,7 @@ export const DashboardView: React.FC = () => {
                 Start your first technical mastery track
               </p>
               <p className="mt-1.5 text-xs text-ink-muted max-w-md mx-auto leading-relaxed">
-                Learning Harness wraps your local models and CLI agents in prerequisite DAGs,
+                Educat wraps your local models and CLI agents in prerequisite DAGs,
                 Socratic coaching, and hands-on Monaco coding labs.
               </p>
               <button

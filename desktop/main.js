@@ -22,6 +22,11 @@ const path = require("path");
 const { pathToFileURL } = require("url");
 const WebSocket = require("ws");
 
+// The app was renamed to Educat. Electron names its settings folder after the app, so
+// keep using the old folder if there is one, or saved themes would seem to disappear.
+const legacyUserData = path.join(app.getPath("appData"), "learning-agent-harness-desktop");
+if (fs.existsSync(legacyUserData)) app.setPath("userData", legacyUserData);
+
 // ---------------------------------------------------------------------------
 // 1. macOS GUI PATH Augmentation (Finder/Dock launches do not load ~/.zshrc)
 // ---------------------------------------------------------------------------
@@ -504,7 +509,7 @@ function getMissingBuildHtml(indexPath) {
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Learning Agent Harness</title>
+  <title>Educat</title>
   <style>
     body {
       margin: 0;
@@ -554,7 +559,7 @@ function createMainWindow() {
     minWidth: 1024,
     minHeight: 680,
     show: false,
-    title: "Learning Agent Harness",
+    title: "Educat",
     backgroundColor: "#0f172a",
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     webPreferences: {
@@ -704,11 +709,11 @@ function createTray() {
     : nativeImage.createEmpty();
 
   tray = new Tray(trayIcon);
-  tray.setToolTip("Learning Agent Harness");
+  tray.setToolTip("Educat");
 
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: "Show Learning Harness",
+      label: "Show Educat",
       click: () => restoreAndFocusWindow(),
     },
     {
@@ -760,7 +765,7 @@ function showNativeNotification({ title, body, topicId, view }) {
     return;
   }
   const notification = new Notification({
-    title: title || "Learning Agent Harness",
+    title: title || "Educat",
     body: body || "Time for a quick study session.",
     silent: false,
   });
@@ -801,7 +806,7 @@ function showReminderNotification(reminder, { source = "ws" } = {}) {
     title: reminder.title || "Study Reminder",
     body:
       reminder.message ||
-      "Pick up where you left off in Learning Agent Harness.",
+      "Pick up where you left off in Educat.",
     topicId: reminder.topic_id || reminder.topicId || null,
     view: reminder.schedule_type === "review_due" ? "recall" : null,
   });
@@ -818,14 +823,14 @@ async function checkDueReminders({ manual = false } = {}) {
       }
     } else if (manual) {
       showNativeNotification({
-        title: "Learning Agent Harness",
+        title: "Educat",
         body: "You're all caught up — no study reminders are due right now.",
       });
     }
   } catch (err) {
     if (manual) {
       showNativeNotification({
-        title: "Learning Agent Harness",
+        title: "Educat",
         body: `Could not reach backend at ${BACKEND_URL}.`,
       });
     } else {

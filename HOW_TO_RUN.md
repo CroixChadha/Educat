@@ -1,6 +1,6 @@
-# How to Run Learning Agent Harness (All-in-One Guide)
+# How to Run Educat (All-in-One Guide)
 
-> How to install, run, test and troubleshoot **Learning Agent Harness**.
+> How to install, run, test and troubleshoot **Educat**.
 >
 > **Last verified:** 2026-12-06 (macOS Apple Silicon `arm64`, Node `v26.9.0`, npm `11.19.1`, Python `3.13.15`, Electron `v34.5.8`)
 
@@ -117,13 +117,13 @@ bash -n scripts/setup.sh scripts/dev.sh scripts/start.sh
 ## 5. Optional Feature Setup
 
 ### Connecting Local & Remote GPU Models (DGX Spark, Docker, vLLM, Ollama & SSH Tunnels)
-Learning Harness natively supports any OpenAI-compatible local or remote model endpoint alongside cloud CLIs: (step-by-step checklist and troubleshooting: **[CONNECTING_MODELS.md](CONNECTING_MODELS.md)**)
+Educat natively supports any OpenAI-compatible local or remote model endpoint alongside cloud CLIs: (step-by-step checklist and troubleshooting: **[CONNECTING_MODELS.md](CONNECTING_MODELS.md)**)
 1. Open **Settings → Models & Connections** (bottom-left sidebar).
 2. **Direct LAN / Docker / Tailscale / HTTPS Endpoint:** Click **+ Add Model Endpoint**, pick a quick template (*DGX Spark vLLM `:8000/v1`*, *Local Ollama `:11434/v1`*, *Docker OpenAI-Compat*, or *Remote Tailscale / HTTPS*), enter your Base URL, and click **Fetch Models & Test Connection** to auto-discover models and verify latency.
 3. **Remote SSH Tunnel (DGX Spark or Off-Network GPU Box):**
    - Under **Remote SSH Tunnels**, click **+ Add SSH Tunnel**, enter your SSH Host (IP, hostname, Tailscale MagicDNS, or `~/.ssh/config` alias), key path (e.g. `~/.ssh/id_ed25519`), optional `ProxyJump` bastion, remote model port (e.g. `8000`), and local forward port (e.g. `18001`).
    - Click **Connect**, then click **Create Model Endpoint** on the tunnel card to link `http://127.0.0.1:18001/v1` directly into your Top Bar provider picker.
-   - All active SSH tunnels are automatically terminated when Learning Harness quits.
+   - All active SSH tunnels are automatically terminated when Educat quits.
 4. **Task Model Routing:** Assign a default provider or override providers per task (Roadmap, Tutor, Code Review, Speaking Mode) at the bottom of **Models & Connections**.
 
 ### Using Real AI Subscriptions Instead of `mock`
@@ -131,7 +131,7 @@ Learning Harness natively supports any OpenAI-compatible local or remote model e
    - **Claude Code:** verify with `claude --version`
    - **OpenAI Codex:** verify with `codex --version`
    - **Gemini CLI:** verify with `gemini --version`
-2. Restart the app (or click the **Provider** dropdown in the top bar) and switch from `mock` to `claude`, `codex`, or `gemini`. You can even switch mid-conversation — the harness automatically hands off your context!
+2. Restart the app (or click the **Provider** dropdown in the top bar) and switch from `mock` to `claude`, `codex`, or `gemini`. You can even switch mid-conversation — Educat automatically hands off your context!
 
 ### Upgrading Speaking Mode (Phase 2C Voice)
 Speaking Mode works immediately on macOS using **Browser Web Speech (STT)** + **macOS built-in `say` (WAV TTS)**. For fully offline local Whisper STT or neural TTS, you can optionally install them into `backend/.venv`:
@@ -188,7 +188,7 @@ All variables are optional and have safe defaults:
 - **Microphone not working in Speaking Mode:**
   Open **macOS System Settings → Privacy & Security → Microphone** and allow Electron (or Terminal/iTerm if launched from a terminal).
 - **Notifications not showing on macOS:**
-  Open **macOS System Settings → Notifications** and enable notifications for **Electron** (or **Learning Agent Harness** once packaged). Test immediately via **Reminders → Send Test Notification**.
+  Open **macOS System Settings → Notifications** and enable notifications for **Electron** (or **Educat** once packaged). Test immediately via **Reminders → Send Test Notification**.
 - **API calls fail with `403 Origin not allowed` or `Desktop token missing or invalid`:**
   The backend only answers its own UI. In a browser, use the Vite URL on the port the backend knows (set `HARNESS_ALLOWED_ORIGINS` for a custom port). For the packaged app, quit any backend you started by hand so Electron can start its own, or give both the same `HARNESS_API_TOKEN`.
 - **Closing the window didn't quit the app:**

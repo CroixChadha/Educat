@@ -323,7 +323,7 @@ export const TopBar: React.FC = () => {
         ) : (
           <>
             <h2 className="font-editorial text-[17px] font-semibold text-ink tracking-tight shrink-0">
-              {viewTitles[activeView] || "Learning Harness"}
+              {viewTitles[activeView] || "Educat"}
             </h2>
             {activeView !== "topics" && topics.length > 0 && (
               <div
@@ -591,7 +591,7 @@ export const TopBar: React.FC = () => {
                     ) : (
                       <WifiOff className="h-3.5 w-3.5 text-rose-500" />
                     )}
-                    Local Harness
+                    Educat Backend
                   </span>
                   <span
                     className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium ${

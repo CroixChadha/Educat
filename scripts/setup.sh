@@ -12,7 +12,7 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 fi
 
-echo "==> Learning Agent Harness Setup"
+echo "==> Educat Setup"
 echo "    Workspace: $ROOT_DIR"
 
 # 1. Check Node.js & npm

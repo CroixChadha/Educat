@@ -3,9 +3,9 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "learning-agent-harness-backend"
+name = "educat-backend"
 version = "0.1.0"
-description = "Local FastAPI backend, pedagogical engine, MCP server, and scheduler for Learning Agent Harness."
+description = "Local FastAPI backend, pedagogical engine, MCP server, and scheduler for Educat."
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

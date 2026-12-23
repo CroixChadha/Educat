@@ -1,21 +1,21 @@
-# Learning Agent Harness
+# Educat
 
-A local, **macOS-first** (and Windows-compatible) desktop learning harness that wraps your existing subscription-backed CLI coding agents (`claude`, `gemini`, `codex`)—plus a built-in deterministic offline `mock` provider—inside **pedagogical guardrails**, **structured SQLite mastery state**, **automated coding labs**, **interactive code review drills**, and **native OS study reminders**.
+A local, **macOS-first** (and Windows-compatible) desktop learning app that wraps your existing subscription-backed CLI coding agents (`claude`, `gemini`, `codex`)—plus a built-in deterministic offline `mock` provider—inside **pedagogical guardrails**, **structured SQLite mastery state**, **automated coding labs**, **interactive code review drills**, and **native OS study reminders**.
 
-Unlike standard coding assistants that optimize for finishing tasks *for* you, **Learning Agent Harness** optimizes for **durable mental models**.
+Unlike standard coding assistants that optimize for finishing tasks *for* you, **Educat** optimizes for **durable mental models**.
 
 ---
 
 ## Core Capabilities
 
-### Phase 1 — Core Learning Harness
+### Phase 1 — Core Learning App
 - **Prerequisite DAG Roadmaps:** Generates progressive 3-module concept graphs (`Foundations` → `Core Mechanics` → `Applied Mastery`) rendered interactively with React Flow and tracked in SQLite (`unseen` → `exposed` → `practicing` → `mastered`).
 - **Four Enforced Pedagogical Tutor Modes:**
   - `explain` — Crisp mental models, minimal concrete example, common pitfall, and check-for-understanding question.
   - `socratic` — Guided inquiry that never dumps full solutions.
   - `feynman` — Teach-back validation that catches jargon and skipped causal links.
-  - `lab_coach` — Strict read-only pair-programming mentor with harness-enforced tool restrictions.
-- **Multi-Provider Subscription Adapters & Seamless Mid-Topic Handoff:** Switch freely between `claude`, `gemini`, `codex`, and `mock`—even mid-session when hitting a rate limit. The harness injects a compact SQLite-backed **Session Handoff Brief** (mastery, unresolved misconceptions, lab state, and recent turns) automatically.
+  - `lab_coach` — Strict read-only pair-programming mentor with app-enforced tool restrictions.
+- **Multi-Provider Subscription Adapters & Seamless Mid-Topic Handoff:** Switch freely between `claude`, `gemini`, `codex`, and `mock`—even mid-session when hitting a rate limit. Educat injects a compact SQLite-backed **Session Handoff Brief** (mastery, unresolved misconceptions, lab state, and recent turns) automatically.
 - **Hands-On Coding Labs + 4-Level Graduated Hint Ladder:** Scaffolds local workspaces with locked `README.md` and test suites (`unittest` / `node --test`), safe path-traversal guards, live Monaco editing, and graduated hints (`1` Conceptual Nudge → `4` Guided Walkthrough).
 - **Knowledge Vault & Obsidian Export:** FTS5 full-text note search, a dedicated Misconception Ledger, curated Resource Tracker, and 1-click Obsidian-compatible Markdown + Mermaid DAG export.
 - **Native macOS Menu Bar & Study Reminders:** Supports `once`, `daily`, `weekly`, and `inactivity` schedules with Notification Center alerts, click-to-deep-link back into a topic, and automatic wake-from-sleep checks (`powerMonitor.on("resume")`).
@@ -77,7 +77,7 @@ More detail: [HOW_TO_RUN.md](HOW_TO_RUN.md) (setup, tests, settings, troubleshoo
 
 ## Subscription CLI Setup
 
-Learning Agent Harness invokes official local CLIs so you can use existing subscriptions without sharing web cookies or paying for separate API billing:
+Educat invokes official local CLIs so you can use existing subscriptions without sharing web cookies or paying for separate API billing:
 
 | Provider | CLI Binary | Subscription | Read-Only Lab Guardrail |
 | :--- | :--- | :--- | :--- |
@@ -98,7 +98,7 @@ which claude gemini codex uv node npm
 ## Architecture Overview
 
 ```text
-Learning Harness/
+Educat/
 ├── backend/          # FastAPI + SQLite (WAL + FTS5) + Pedagogical Engine + CLI Adapters + learning-mcp
 ├── frontend/         # React 18 + TypeScript + Vite + Tailwind + Zustand + React Flow + Monaco Editor
 ├── desktop/          # Electron 34 shell (macOS Menu Bar tray, Notification Center, mic perms)
@@ -116,7 +116,7 @@ Learning Harness/
 
 ## macOS Desktop Integration Details
 
-- **Menu Bar & Dock Persistence:** Closing the main window hides it to the macOS Menu Bar tray (`tray-mac.png` + `tray-mac@2x.png`) so background study reminders keep running. Click the Dock icon or Menu Bar → **Show Learning Harness** to restore.
+- **Menu Bar & Dock Persistence:** Closing the main window hides it to the macOS Menu Bar tray (`tray-mac.png` + `tray-mac@2x.png`) so background study reminders keep running. Click the Dock icon or Menu Bar → **Show Educat** to restore.
 - **Sleep / Wake Reliability:** Listens to Electron's `powerMonitor.on("resume")` event to check `GET /api/reminders/due` immediately when waking a MacBook from sleep, alongside live `WS /ws/events` push notifications and a 60-second deduplicated fallback poll.
 - **Clean Backend Teardown:** Spawns the backend in its own POSIX process group (`detached: true`) and sends `SIGTERM` (with a 3s `SIGKILL` fallback) to the entire process group on app quit so no orphan Python/Uvicorn workers linger.
 - **Speaking Mode Permissions:** Grants trusted local media/audio permissions via Electron's `session.defaultSession` handler and invokes `systemPreferences.askForMediaAccess("microphone")` on macOS (`NSMicrophoneUsageDescription` is pre-configured in `desktop/package.json` for `electron-builder`).
