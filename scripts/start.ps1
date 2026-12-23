@@ -15,5 +15,5 @@ if ($Rebuild -or -not (Test-Path $DistIndex)) {
     & npm --prefix "$FrontendDir" run build
 }
 
-Write-Host "==> Launching Learning Agent Harness desktop app..."
+Write-Host "==> Launching Educat desktop app..."
 & npm --prefix "$DesktopDir" start

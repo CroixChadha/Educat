@@ -76,7 +76,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Learning Agent Harness API",
+    title="Educat API",
     version=VERSION,
     lifespan=lifespan,
 )

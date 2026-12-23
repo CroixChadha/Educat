@@ -6,7 +6,7 @@ $BackendDir = Join-Path $RootDir "backend"
 $FrontendDir = Join-Path $RootDir "frontend"
 $DesktopDir = Join-Path $RootDir "desktop"
 
-Write-Host "==> Learning Agent Harness Setup (Windows)"
+Write-Host "==> Educat Setup (Windows)"
 Write-Host "    Workspace: $RootDir"
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Get-Command npm -ErrorAction SilentlyContinue)) {

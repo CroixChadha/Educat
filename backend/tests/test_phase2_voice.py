@@ -359,7 +359,7 @@ async def test_macos_say_synthesis_and_fast_tts_flag(
     # Real macOS `say` + `afconvert` smoke test on darwin
     monkeypatch.delenv("HARNESS_VOICE_FAST_TTS", raising=False)
     if sys.platform == "darwin" and shutil.which("say") and shutil.which("afconvert"):
-        fmt, b64 = await synthesize_sentence("Hello from Learning Agent Harness.", cfg)
+        fmt, b64 = await synthesize_sentence("Hello from Educat.", cfg)
         assert fmt == "wav"
         assert len(b64) > 0
         raw_wav = base64.b64decode(b64)

@@ -1,7 +1,8 @@
 {
-  "name": "learning-agent-harness-desktop",
+  "name": "educat-desktop",
+  "productName": "Educat",
   "version": "0.1.0",
-  "description": "Native macOS and cross-platform Electron desktop shell for Learning Agent Harness",
+  "description": "Native macOS and cross-platform Electron desktop shell for Educat",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -18,8 +19,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "dev.learningharness.desktop",
-    "productName": "Learning Agent Harness",
+    "appId": "dev.educat.desktop",
+    "productName": "Educat",
     "directories": {
       "output": "dist-electron"
     },
@@ -56,7 +57,7 @@
         "zip"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Learning Agent Harness uses your microphone for local Speaking Mode voice coaching and interactive code walkthroughs."
+        "NSMicrophoneUsageDescription": "Educat uses your microphone for local Speaking Mode voice coaching and interactive code walkthroughs."
       }
     },
     "win": {

@@ -1,1 +1,1 @@
-"""Learning Agent Harness backend package."""
+"""Educat backend package."""

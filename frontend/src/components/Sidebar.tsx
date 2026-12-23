@@ -77,7 +77,7 @@ export const Sidebar: React.FC = () => {
             className="h-8 w-8 shrink-0"
           />
           <h1 className="font-editorial text-[16px] font-semibold tracking-tight text-ink truncate">
-            Learning Harness
+            Educat
           </h1>
         </div>
 

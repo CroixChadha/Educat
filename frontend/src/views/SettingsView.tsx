@@ -3272,12 +3272,12 @@ export const SettingsView: React.FC = () => {
               {/* ========================================================= */}
               {activeTab === "general" && (
                 <div className="space-y-6">
-                  {/* Local Harness Status & Storage Paths */}
+                  {/* Backend Status & Storage Paths */}
                   <section className="rounded-2xl bg-card border border-hairline p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-hairline">
                       <div>
                         <h2 className="font-editorial text-lg font-semibold text-ink">
-                          Local Harness &amp; Workspace Data
+                          Local Backend &amp; Workspace Data
                         </h2>
                         <p className="text-xs text-ink-muted mt-0.5">
                           All topics, notes, coding labs, and settings stay

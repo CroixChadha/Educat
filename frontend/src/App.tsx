@@ -186,7 +186,7 @@ export const App: React.FC = () => {
             <div className="flex items-center gap-2 text-xs text-rose-800 dark:text-rose-200">
               <WifiOff className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>
-                Local FastAPI harness is not reachable at{" "}
+                The Educat backend is not reachable at{" "}
                 <code className="font-mono">127.0.0.1:8420</code>. Start the
                 backend to sync topics, labs, and reminders.
               </span>
