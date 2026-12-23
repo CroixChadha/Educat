@@ -1,0 +1,435 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --lh-canvas: 250 249 245;
+  --lh-sidebar: 243 241 234;
+  --lh-surface: 255 255 255;
+  --lh-elevated: 240 237 229;
+  --lh-border: 226 221 210;
+  --lh-ink: 31 30 29;
+  --lh-ink-muted: 107 103 94;
+  --lh-ink-faint: 154 149 138;
+  --lh-accent: 201 100 66;
+  --lh-accent-fg: 255 255 255;
+  --lh-font-heading: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --lh-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+}
+
+.dark {
+  color-scheme: dark;
+  --lh-canvas: 20 19 18;
+  --lh-sidebar: 26 25 23;
+  --lh-surface: 34 32 30;
+  --lh-elevated: 44 42 39;
+  --lh-border: 62 58 53;
+  --lh-ink: 244 241 235;
+  --lh-ink-muted: 174 168 158;
+  --lh-ink-faint: 125 120 112;
+  --lh-accent: 217 119 87;
+  --lh-accent-fg: 255 255 255;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: rgb(var(--lh-canvas));
+    color: rgb(var(--lh-ink));
+    font-family: var(--lh-font-ui), -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+/* macOS Electron hiddenInset window drag regions */
+.app-drag-region {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Theme-adaptive refined scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--lh-ink-faint) / 0.32);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--lh-ink-muted) / 0.5);
+}
+
+/* React Flow theme-adaptive editorial refinements */
+.react-flow__controls {
+  background: rgb(var(--lh-surface)) !important;
+  border: 1px solid rgb(var(--lh-border)) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgb(var(--lh-ink) / 0.08) !important;
+}
+
+.dark .react-flow__controls {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+.react-flow__controls-button {
+  background: rgb(var(--lh-surface)) !important;
+  border-bottom: 1px solid rgb(var(--lh-border)) !important;
+  color: rgb(var(--lh-ink-muted)) !important;
+  fill: rgb(var(--lh-ink-muted)) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: rgb(var(--lh-elevated)) !important;
+  color: rgb(var(--lh-ink)) !important;
+  fill: rgb(var(--lh-ink)) !important;
+}
+
+.react-flow__minimap {
+  background: rgb(var(--lh-sidebar)) !important;
+  border: 1px solid rgb(var(--lh-border)) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgb(var(--lh-ink) / 0.07) !important;
+}
+
+.dark .react-flow__minimap {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+/* ============================================================================
+ * Phase 2A: Interactive Monaco Editor — Agent Highlights, Gutter & PR Comments
+ * (Preserved for vs-dark Monaco editor surface regardless of UI light/dark theme)
+ * ============================================================================ */
+
+.editor-agent-highlight-info {
+  background-color: rgba(99, 102, 241, 0.16) !important;
+  box-shadow: inset 3px 0 0 #818cf8;
+}
+
+.editor-agent-highlight-warning {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  box-shadow: inset 3px 0 0 #fbbf24;
+}
+
+.editor-agent-highlight-error {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+  box-shadow: inset 3px 0 0 #fb7185;
+}
+
+.editor-agent-highlight-success {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  box-shadow: inset 3px 0 0 #34d399;
+}
+
+.editor-agent-highlight-margin-info {
+  background-color: #818cf8;
+  width: 3px !important;
+  margin-left: 3px;
+  border-radius: 2px;
+}
+
+.editor-agent-highlight-margin-warning {
+  background-color: #fbbf24;
+  width: 3px !important;
+  margin-left: 3px;
+  border-radius: 2px;
+}
+
+.editor-agent-highlight-margin-error {
+  background-color: #fb7185;
+  width: 3px !important;
+  margin-left: 3px;
+  border-radius: 2px;
+}
+
+.editor-agent-highlight-margin-success {
+  background-color: #34d399;
+  width: 3px !important;
+  margin-left: 3px;
+  border-radius: 2px;
+}
+
+.editor-agent-highlight-label-info {
+  color: #a5b4fc !important;
+  font-style: italic;
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.editor-agent-highlight-label-warning {
+  color: #fcd34d !important;
+  font-style: italic;
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.editor-agent-highlight-label-error {
+  color: #fda4af !important;
+  font-style: italic;
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.editor-agent-highlight-label-success {
+  color: #6ee7b7 !important;
+  font-style: italic;
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+/* Glyph margin comment indicators */
+.editor-comment-glyph {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.editor-comment-glyph::after {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #818cf8;
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.25);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.editor-comment-glyph:hover::after {
+  transform: scale(1.15);
+  background: #a5b4fc;
+}
+
+.editor-comment-glyph-resolved {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.editor-comment-glyph-resolved::after {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(52, 211, 153, 0.7);
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.18);
+  transition: transform 120ms ease;
+}
+
+.editor-comment-glyph-resolved:hover::after {
+  transform: scale(1.15);
+}
+
+.editor-add-comment-glyph {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.editor-add-comment-glyph::after {
+  content: "+";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  background: rgba(99, 102, 241, 0.22);
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  color: #c7d2fe;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.editor-add-comment-glyph:hover::after {
+  background: rgba(99, 102, 241, 0.45);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+/* Inline PR comment card inside Monaco ViewZone overlay */
+.editor-inline-comment-card {
+  background: #10141f;
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  backdrop-filter: blur(8px);
+}
+
+.editor-inline-comment-card-resolved {
+  background: #0d1219;
+  border-color: rgba(52, 211, 153, 0.22);
+}
+
+.editor-inline-composer-card {
+  background: #121726;
+  border: 1px solid rgba(99, 102, 241, 0.48);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(129, 140, 248, 0.14) inset;
+}
+
+/* ============================================================================
+ * Interactive Spotlight Onboarding Tour — Pulsing Beacons & Simulated Cursor
+ * ============================================================================ */
+
+@keyframes tour-beacon-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.65);
+    opacity: 0.9;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes tour-ring-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgb(var(--lh-accent) / 0.85), 0 0 22px rgb(var(--lh-accent) / 0.38);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgb(var(--lh-accent) / 0.95), 0 0 34px rgb(var(--lh-accent) / 0.28);
+  }
+}
+
+@keyframes tour-click-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes tour-cursor-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.tour-spotlight-ring {
+  animation: tour-ring-glow 2.2s ease-in-out infinite;
+}
+
+.tour-beacon-circle {
+  animation: tour-beacon-pulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.tour-beacon-circle-delayed {
+  animation: tour-beacon-pulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) 0.65s infinite;
+}
+
+.tour-click-ripple {
+  animation: tour-click-ripple 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tour-cursor-bob {
+  animation: tour-cursor-float 2.1s ease-in-out infinite;
+}
+
+/* Markdown inside tutor replies. Sizes are relative, so it fits chat, hints and voice. */
+@layer components {
+  .reply-markdown > * + * {
+    margin-top: 0.75em;
+  }
+  .reply-markdown :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .reply-markdown > * + :is(h1, h2, h3, h4, h5, h6) {
+    margin-top: 1.2em;
+  }
+  .reply-markdown :is(h1, h2) {
+    font-size: 1.15em;
+  }
+  .reply-markdown strong {
+    font-weight: 650;
+  }
+  .reply-markdown ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+  .reply-markdown ol {
+    list-style: decimal;
+    padding-left: 1.6em;
+  }
+  .reply-markdown li + li,
+  .reply-markdown li > :is(ul, ol, p + p) {
+    margin-top: 0.3em;
+  }
+  .reply-markdown li > :not(:first-child):is(pre, div) {
+    margin-top: 0.5em;
+  }
+  .reply-markdown .contains-task-list {
+    list-style: none;
+    padding-left: 0.2em;
+  }
+  .reply-markdown :not(pre) > code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86em;
+    padding: 0.1em 0.35em;
+    border-radius: 0.35em;
+    background: rgb(var(--lh-elevated));
+  }
+  .reply-markdown a {
+    color: rgb(var(--lh-accent));
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .reply-markdown blockquote {
+    padding-left: 1em;
+    color: rgb(var(--lh-ink-muted));
+    font-style: italic;
+  }
+  .reply-markdown hr {
+    border-color: rgb(var(--lh-border));
+  }
+  .reply-markdown table {
+    border-collapse: collapse;
+    font-size: 0.92em;
+  }
+  .reply-markdown :is(th, td) {
+    border-bottom: 1px solid rgb(var(--lh-border));
+    padding: 0.35em 0.9em 0.35em 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .reply-markdown th {
+    font-weight: 600;
+  }
+}

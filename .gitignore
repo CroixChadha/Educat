@@ -1,0 +1,37 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / Electron / Vite
+node_modules/
+dist/
+dist-electron/
+release/
+*.log
+npm-debug.log*
+
+# Local runtime state & databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+/data/
+/workspaces/
+/exports/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.local
+
+# Claude Code settings for this machine only
+.claude/settings.local.json

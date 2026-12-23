@@ -1,0 +1,1 @@
+"""Obsidian-compatible Markdown exporter."""
