@@ -152,7 +152,7 @@ const CodeBlock: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
     return <MermaidDiagram code={code} onSave={onSaveDiagram} />;
   }
   return (
-    <pre className="rounded-xl border border-hairline bg-canvas px-3 py-2 text-xs leading-relaxed font-mono whitespace-pre overflow-x-auto">
+    <pre className="rounded-xl border border-hairline bg-canvas px-3 py-2 text-[0.88em] leading-relaxed font-mono whitespace-pre overflow-x-auto">
       {lang && (
         <span className="block text-2xs uppercase tracking-wider text-ink-faint mb-1 font-sans">
           {lang}

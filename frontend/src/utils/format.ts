@@ -87,30 +87,16 @@ export const TUTOR_MODE_META: Record<
     accentClass: "text-accent bg-pick border-accent/35",
   },
   lab_coach: {
-    label: "Lab Coach",
+    label: "Lab coach",
     shortDesc: "Read-only pair mentor inspecting your code & test failures",
     accentClass: "text-accent bg-pick border-accent/35",
   },
 };
 
-export const EXERCISE_STATUS_META: Record<
-  ExerciseStatus,
-  { label: string; badgeClass: string }
-> = {
-  not_started: {
-    label: "Not Started",
-    badgeClass: "bg-elevated text-ink-muted border-hairline",
-  },
-  in_progress: {
-    label: "In Progress",
-    badgeClass:
-      "bg-check-soft text-check-ink border-ink/25",
-  },
-  passed: {
-    label: "Passed",
-    badgeClass:
-      "bg-go-soft text-go-ink border-ink/25",
-  },
+export const LAB_STATUS: Record<ExerciseStatus, string> = {
+  not_started: "Not started",
+  in_progress: "Started",
+  passed: "Passed",
 };
 
 export const RESOURCE_STATUS_META: Record<
