@@ -17,9 +17,11 @@ import {
   NotePage,
   Plus,
   Swords,
+  X,
 } from "../components/icons";
 import { api } from "../api/client";
 import { ModelPicker } from "../components/ModelPicker";
+import { useOnboarding } from "../onboarding/store";
 import { useAppStore } from "../stores/useAppStore";
 import type {
   BlindSpot as BlindSpotInfo,
@@ -137,6 +139,7 @@ export const HomeView: React.FC = () => {
       <div className="min-h-full flex items-stretch">
         <div className="flex-[3_1_560px] min-w-0 flex flex-col">
           {activeTopic ? <Lesson topic={activeTopic} /> : topics.length === 0 && <FirstTopic />}
+          <ModelMissing />
           {topics.length > 0 && <Knowledge rows={rows} />}
           <div className="flex-1 flex items-stretch">
             <Practice />
@@ -248,7 +251,10 @@ const Band: React.FC<{ title: string; text: string; children: React.ReactNode }>
   text,
   children,
 }) => (
-  <section className="relative z-10 min-h-[116px] px-7 py-6 flex items-center justify-between gap-6 bg-pick app-drag-region">
+  <section
+    data-tour="lesson"
+    className="relative z-10 min-h-[116px] px-7 py-6 flex items-center justify-between gap-6 bg-pick app-drag-region"
+  >
     <div className="min-w-0 flex flex-col gap-1.5">
       <h1 className="font-editorial text-[34px] font-[650] leading-[1.06] tracking-[-0.026em] text-balance">
         {title}
@@ -268,7 +274,6 @@ const FirstTopic: React.FC = () => {
     >
       <button
         type="button"
-        data-tour="new-topic-btn"
         onClick={() => setNewTopicModalOpen(true)}
         className="btn-main btn-lg"
       >
@@ -276,6 +281,32 @@ const FirstTopic: React.FC = () => {
         New topic
       </button>
     </Band>
+  );
+};
+
+/** Setup was skipped or ended with the demo tutor, so say what that means and offer a way on. */
+const ModelMissing: React.FC = () => {
+  const { connectModel, modelMissing, update } = useOnboarding();
+  const tutor = useAppStore((state) => state.taskProviders.tutor);
+  if (!modelMissing || tutor !== "mock") return null;
+  return (
+    <section className="px-7 py-3 flex items-center gap-4 border-b border-hairline bg-check-soft">
+      <p className="flex-1 text-[15.5px] leading-snug">
+        You’re using the demo tutor. Its answers are canned, and nothing counts yet.
+      </p>
+      <button type="button" onClick={connectModel} className="btn-tool bg-canvas shrink-0">
+        Connect a model
+      </button>
+      <button
+        type="button"
+        aria-label="Hide this"
+        title="Hide this"
+        onClick={() => update({ modelMissing: false })}
+        className="btn-icon h-10 w-10 shrink-0 grid place-items-center"
+      >
+        <X className="h-5 w-5" />
+      </button>
+    </section>
   );
 };
 
@@ -291,10 +322,16 @@ const Knowledge: React.FC<{ rows: TopicRow[] | null }> = ({ rows }) => {
     setNewTopicModalOpen,
     studyConcept,
   } = useAppStore();
+  const offerTip = useOnboarding((state) => state.offerTip);
   const [pickedId, setPickedId] = useState<string | null>(null);
 
   const learned = topics.reduce((sum, t) => sum + t.mastered_count, 0);
   const total = topics.reduce((sum, t) => sum + t.concept_count, 0);
+
+  const hasBlindSpot = rows?.some((row) => row.blindSpots.length > 0) ?? false;
+  useEffect(() => {
+    if (hasBlindSpot) offerTip("blind-spot");
+  }, [hasBlindSpot, offerTip]);
 
   // Until one is picked, show the first blind spot, or the current lesson
   const all = (rows ?? []).flatMap(({ topic, blindSpots }) =>
@@ -315,7 +352,10 @@ const Knowledge: React.FC<{ rows: TopicRow[] | null }> = ({ rows }) => {
   };
 
   return (
-    <section className="px-7 pt-[18px] pb-5 flex flex-col gap-3.5 border-b border-hairline">
+    <section
+      data-tour="knowledge"
+      className="px-7 pt-[18px] pb-5 flex flex-col gap-3.5 border-b border-hairline"
+    >
       <div className="flex items-center justify-between gap-4">
         <PanelTitle icon={FolderKanban}>
           {learned} of {count(total, "concept")} learned
@@ -323,7 +363,6 @@ const Knowledge: React.FC<{ rows: TopicRow[] | null }> = ({ rows }) => {
         <div className="flex items-center gap-5">
           <button
             type="button"
-            data-tour="new-topic-btn"
             onClick={() => setNewTopicModalOpen(true)}
             className="group min-h-10 flex items-center gap-1.5 text-[15.5px] font-semibold"
           >

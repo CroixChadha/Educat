@@ -43,6 +43,7 @@ import {
   Zap,
 } from "../components/icons";
 import { api } from "../api/client";
+import { useOnboarding } from "../onboarding/store";
 import { useAppStore } from "../stores/useAppStore";
 import {
   FONT_PRESETS,
@@ -243,13 +244,11 @@ export const SettingsView: React.FC = () => {
     backendVersion,
     providers,
     selectedProvider,
-    completedTutorialStages,
     setSelectedProvider,
     refreshProviders,
-    openTutorial,
-    resetTutorialProgress,
     pushToast,
   } = useAppStore();
+  const { connectModel, startTour, tipsOff, update: updateOnboarding } = useOnboarding();
 
   const {
     mode,
@@ -3393,7 +3392,7 @@ export const SettingsView: React.FC = () => {
                     )}
                   </section>
 
-                  {/* Interactive Onboarding Tutorial Controls */}
+                  {/* Tour, setup and tips */}
                   <section className="rounded-2xl bg-card border border-hairline p-5">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div className="flex items-start gap-3">
@@ -3402,45 +3401,38 @@ export const SettingsView: React.FC = () => {
                         </div>
                         <div>
                           <h3 className="font-editorial text-base font-semibold text-ink">
-                            Interactive Onboarding Tutorial
+                            Tour and Tips
                           </h3>
                           <p className="text-xs text-ink-muted mt-0.5">
-                            Replay the click-reactive walkthrough for creating a
-                            topic, navigating roadmaps, coding labs, and code
-                            reviews.
+                            Look around again, or get help connecting a model.
                           </p>
-                          <p className="text-1xs text-ink-faint mt-1">
-                            {completedTutorialStages.length} walkthrough stage
-                            {completedTutorialStages.length === 1 ? "" : "s"}{" "}
-                            completed
-                          </p>
+                          <label className="mt-2 flex items-center gap-2 text-xs text-ink cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={!tipsOff}
+                              onChange={(e) => updateOnboarding({ tipsOff: !e.target.checked })}
+                              className="rounded border-hairline accent-accent"
+                            />
+                            Show a small tip the first time something comes up
+                          </label>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => openTutorial(0)}
+                          onClick={startTour}
                           className="btn-main inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
                         >
                           <Play className="h-3.5 w-3.5" />
-                          Replay Walkthrough
+                          Take the Tour
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            resetTutorialProgress();
-                            pushToast({
-                              kind: "info",
-                              title: "Tutorial progress reset",
-                              description:
-                                "Click Replay Walkthrough anytime to start from Step 1.",
-                            });
-                          }}
+                          onClick={connectModel}
                           className="btn-second inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium"
                         >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          Reset Progress
+                          Connect a Model Step by Step
                         </button>
                       </div>
                     </div>

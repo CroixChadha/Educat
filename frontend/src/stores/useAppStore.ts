@@ -55,10 +55,6 @@ interface AppState {
   // Navigation & Modals
   activeView: NavView;
   newTopicModalOpen: boolean;
-  tutorialOpen: boolean;
-  tutorialDocked: boolean;
-  tutorialStageIndex: number;
-  completedTutorialStages: number[];
 
   // Providers & Tutor
   providers: ProviderInfo[];
@@ -103,13 +99,6 @@ interface AppState {
   // Actions
   setActiveView: (view: NavView) => void;
   setNewTopicModalOpen: (open: boolean) => void;
-  openTutorial: (stageIndex?: number) => void;
-  closeTutorial: () => void;
-  toggleTutorial: () => void;
-  setTutorialDocked: (docked: boolean) => void;
-  setTutorialStage: (stageIndex: number) => void;
-  markTutorialStageComplete: (stageIndex: number) => void;
-  resetTutorialProgress: () => void;
   setSelectedProvider: (provider: string) => void;
   setTutorMode: (mode: TutorMode) => void;
   setActiveConceptId: (conceptId: string | null) => void;
@@ -181,44 +170,6 @@ interface AppState {
   ) => void;
 }
 
-const TUTORIAL_SEEN_KEY = "learning-harness:tutorial-seen:v3";
-const TUTORIAL_COMPLETED_KEY = "learning-harness:tutorial-completed:v3";
-
-function loadInitialTutorialOpen(): boolean {
-  try {
-    return window.localStorage.getItem(TUTORIAL_SEEN_KEY) !== "1";
-  } catch {
-    return true;
-  }
-}
-
-function loadCompletedTutorialStages(): number[] {
-  try {
-    const raw = window.localStorage.getItem(TUTORIAL_COMPLETED_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((n) => typeof n === "number") : [];
-  } catch {
-    return [];
-  }
-}
-
-function persistTutorialSeen(): void {
-  try {
-    window.localStorage.setItem(TUTORIAL_SEEN_KEY, "1");
-  } catch {
-    // ignore storage restrictions
-  }
-}
-
-function persistCompletedTutorialStages(stages: number[]): void {
-  try {
-    window.localStorage.setItem(TUTORIAL_COMPLETED_KEY, JSON.stringify(stages));
-  } catch {
-    // ignore storage restrictions
-  }
-}
-
 export const useAppStore = create<AppState>((set, get) => ({
   backendConnected: false,
   backendVersion: null,
@@ -230,10 +181,6 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   activeView: "home",
   newTopicModalOpen: false,
-  tutorialOpen: loadInitialTutorialOpen(),
-  tutorialDocked: false,
-  tutorialStageIndex: 0,
-  completedTutorialStages: loadCompletedTutorialStages(),
 
   providers: [],
   selectedProvider: "mock",
@@ -271,49 +218,6 @@ export const useAppStore = create<AppState>((set, get) => ({
         : { activeView, labStarterOpen: false, labStarterKind: "concept" }
     ),
   setNewTopicModalOpen: (newTopicModalOpen) => set({ newTopicModalOpen }),
-  openTutorial: (stageIndex) =>
-    set((state) => ({
-      tutorialOpen: true,
-      tutorialStageIndex:
-        typeof stageIndex === "number" ? stageIndex : state.tutorialStageIndex,
-    })),
-  closeTutorial: () => {
-    persistTutorialSeen();
-    set({ tutorialOpen: false });
-  },
-  toggleTutorial: () =>
-    set((state) => {
-      if (state.tutorialOpen) {
-        persistTutorialSeen();
-        return { tutorialOpen: false };
-      }
-      return { tutorialOpen: true };
-    }),
-  setTutorialDocked: (tutorialDocked) => set({ tutorialDocked }),
-  setTutorialStage: (tutorialStageIndex) =>
-    set((state) => {
-      const prev = state.tutorialStageIndex;
-      const completed = state.completedTutorialStages.includes(prev)
-        ? state.completedTutorialStages
-        : [...state.completedTutorialStages, prev];
-      persistCompletedTutorialStages(completed);
-      return { tutorialStageIndex, completedTutorialStages: completed };
-    }),
-  markTutorialStageComplete: (stageIndex) =>
-    set((state) => {
-      if (state.completedTutorialStages.includes(stageIndex)) return state;
-      const completed = [...state.completedTutorialStages, stageIndex];
-      persistCompletedTutorialStages(completed);
-      return { completedTutorialStages: completed };
-    }),
-  resetTutorialProgress: () => {
-    try {
-      window.localStorage.removeItem(TUTORIAL_COMPLETED_KEY);
-    } catch {
-      // ignore
-    }
-    set({ tutorialStageIndex: 0, completedTutorialStages: [] });
-  },
   setSelectedProvider: (id) => set((state) => ({
     providerOverride: id || null,
     selectedProvider: id || state.taskProviders.tutor,

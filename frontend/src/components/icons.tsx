@@ -80,6 +80,16 @@ const GLYPHS = {
     patch: "M6.5 3.5h8L19 8v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z",
     tint: "note",
   },
+  key: {
+    line: "M4 15.5a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM10.9 12.7L19.5 4M16 7.5l2.8 2.8M13.6 9.9l1.9 1.9",
+    patch: "M4 15.5a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z",
+    tint: "check",
+  },
+  computer: {
+    line: "M5.5 4.5h13a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 20h6M12 15.5V20",
+    patch: "M5.5 4.5h13a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z",
+    tint: "go",
+  },
   search: {
     line: "M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0zM15.3 15.3l5.2 5.2",
     patch: "M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0z",
@@ -223,6 +233,8 @@ export const ShieldCheck = icon("review");
 export const ClipboardCheck = icon("test");
 export const BlindSpot = icon("blind");
 export const NotePage = icon("note");
+export const KeyRound = icon("key");
+export const Monitor = icon("computer");
 export const Search = icon("search");
 export const Bell = icon("bell");
 export const BellRing = icon("bell");

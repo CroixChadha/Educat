@@ -492,7 +492,6 @@ const RoadmapCanvas: React.FC = () => {
       {/* Main Interactive DAG Canvas */}
       <div
         className="relative flex-1 h-full bg-canvas"
-        data-tour="roadmap-canvas"
       >
         {/* Top Floating Bar */}
         <div className="absolute top-3.5 left-4 right-4 z-10 flex items-center justify-between gap-3 pointer-events-none">
@@ -594,7 +593,6 @@ const RoadmapCanvas: React.FC = () => {
       {/* Side Inspector Drawer */}
       {selectedConcept && inspectorOpen && (
         <aside
-          data-tour="roadmap-inspector"
           className="w-80 xl:w-96 shrink-0 h-full border-l border-hairline bg-card flex flex-col overflow-hidden"
         >
           <div className="px-5 py-4 border-b border-hairline flex items-start justify-between gap-2 bg-sidebar/50">
@@ -630,7 +628,7 @@ const RoadmapCanvas: React.FC = () => {
             </div>
 
             {/* Mastery Quick Update */}
-            <div data-tour="roadmap-mastery-controls">
+            <div>
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-2xs font-semibold uppercase tracking-wider text-ink-faint">
                   Mastery Status
