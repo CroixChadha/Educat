@@ -216,14 +216,24 @@ async def get_topic_detail(db: aiosqlite.Connection, topic_id: str) -> dict[str,
     return detail
 
 
-async def replace_topic_roadmap(
+class RoadmapConflict(ValueError):
+    """An existing graph cannot be replaced without a reviewed revision."""
+
+
+async def initialize_topic_roadmap(
     db: aiosqlite.Connection,
     topic_id: str,
     roadmap: dict[str, Any],
 ) -> dict[str, Any]:
-    """Replace modules, concepts, and edges for a topic from a validated roadmap dict."""
-    # Delete old modules (cascades to concepts & edges)
-    await db.execute("DELETE FROM modules WHERE topic_id = ?", (topic_id,))
+    """Initialize an empty topic only. Acquire the write lock before rechecking."""
+    if not db.in_transaction:
+        await db.execute("BEGIN IMMEDIATE")
+    cur = await db.execute(
+        "SELECT 1 FROM topics WHERE id = ? AND NOT EXISTS (SELECT 1 FROM modules WHERE topic_id = ?)",
+        (topic_id, topic_id),
+    )
+    if await cur.fetchone() is None:
+        raise RoadmapConflict("Roadmap already exists or topic was removed. No changes were made.")
 
     key_to_concept_id: dict[str, str] = {}
     pending_edges: list[tuple[str, str]] = []
@@ -288,7 +298,6 @@ async def replace_topic_roadmap(
         )
 
     await touch_topic_last_studied(db, topic_id)
-    await db.commit()
     detail = await get_topic_detail(db, topic_id)
     assert detail is not None
     return detail

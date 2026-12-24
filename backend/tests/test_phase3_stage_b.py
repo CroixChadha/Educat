@@ -308,9 +308,10 @@ def test_check_with_model_retries_unusable_grades(client: TestClient) -> None:
 
 def test_unreadable_grade_records_nothing_and_can_be_retried(client: TestClient) -> None:
     cid = _topic(client)["concepts"][0]["id"]
-    provider = _model_endpoint(client, ["no json here"])
+    provider = _model_endpoint(client, ["no json here", QUESTIONS, "bad grade"])
+    assert client.post(f"/api/concepts/{cid}/checks", json={"provider": provider}).status_code == 502
     check = client.post(f"/api/concepts/{cid}/checks", json={"provider": provider}).json()
-    assert check["question_source"] == "offline"  # fixed questions, and the UI can say so
+    assert check["question_source"] == "model"
 
     url = f"/api/checks/{check['id']}/submit"
     assert client.post(url, json={"answers": ["a", "b", "c"]}).status_code == 502
@@ -383,10 +384,16 @@ def test_prerequisite_status(client: TestClient) -> None:
 # --------------------------------------------------------------------------- upgrade
 
 
-def test_upgrade_keeps_old_levels_and_backfills_labs(tmp_path: Path) -> None:
+def test_upgrade_keeps_old_levels_and_backfills_labs(tmp_path: Path, monkeypatch) -> None:
+    workspaces = tmp_path / "workspaces"
+    lab = workspaces / "legacy"
+    lab.mkdir(parents=True)
+    monkeypatch.setenv("HARNESS_WORKSPACES_DIR", str(workspaces))
+    monkeypatch.setenv("HARNESS_DATA_DIR", str(tmp_path / "data"))
     db_file = tmp_path / "old.db"
     asyncio.run(init_db(db_file))
     conn = sqlite3.connect(db_file)
+    conn.executescript("DROP TABLE schema_migrations; PRAGMA user_version=0;")
     for col in ("evidence_level", "mastery_source", "last_evidence_at"):
         conn.execute(f"ALTER TABLE concepts DROP COLUMN {col}")
     conn.execute("DROP TABLE mastery_events")
@@ -404,8 +411,8 @@ def test_upgrade_keeps_old_levels_and_backfills_labs(tmp_path: Path) -> None:
     conn.execute(
         """INSERT INTO exercises (id, topic_id, concept_id, title, prompt, language, workspace_path,
            test_command, status, hints_used, created_at, updated_at)
-           VALUES ('e','t','by_lab','L','P','python','/tmp/x','cmd','passed',0,?,?)""",
-        (t, t),
+           VALUES ('e','t','by_lab','L','P','python',?,'cmd','passed',0,?,?)""",
+        (str(lab), t, t),
     )
     conn.commit()
     conn.close()

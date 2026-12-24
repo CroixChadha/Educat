@@ -1,14 +1,19 @@
 from __future__ import annotations
 
+import asyncio
 import os
+import sqlite3
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
 
 import aiosqlite
 
-from app.config import get_db_path, set_runtime_paths
+from app import recovery
+from app.config import get_data_dir, get_db_path, get_workspaces_dir, set_runtime_paths
 
+SCHEMA_VERSION = 1
 SCHEMA_PATH = Path(__file__).resolve().parent / "schema.sql"
 
 
@@ -81,19 +86,77 @@ async def apply_column_migrations(conn: aiosqlite.Connection) -> list[tuple[str,
     return added
 
 
+async def _apply_schema(conn: aiosqlite.Connection, sql: str) -> None:
+    # executescript commits an existing transaction before running DDL. Split only
+    # complete statements so triggers keep their bodies and the write lock survives.
+    pending = ""
+    for line in sql.splitlines(keepends=True):
+        pending += line
+        if sqlite3.complete_statement(pending):
+            await conn.execute(pending)
+            pending = ""
+    if pending.strip():
+        await conn.execute(pending)
+
+
+async def _upgrade(conn: aiosqlite.Connection, target: Path, sql: str) -> None:
+    # SQLite serializes FastAPI and external MCP startup across processes.
+    await conn.execute("PRAGMA busy_timeout = 60000")
+    await conn.execute("BEGIN IMMEDIATE")
+    version = (await (await conn.execute("PRAGMA user_version")).fetchone())[0]
+    if version > SCHEMA_VERSION:
+        raise RuntimeError("This profile requires a newer version of Educat.")
+    tables = {
+        r[0]
+        for r in await (
+            await conn.execute("SELECT name FROM sqlite_schema WHERE type='table'")
+        ).fetchall()
+    }
+    if version:
+        if "schema_migrations" not in tables:
+            raise RuntimeError("Migration history is missing. Restore a verified profile.")
+        rows = await (
+            await conn.execute("SELECT version FROM schema_migrations ORDER BY version")
+        ).fetchall()
+        if [r[0] for r in rows] != list(range(1, version + 1)):
+            raise RuntimeError("Inconsistent migration history. Restore a verified profile.")
+    if version == SCHEMA_VERSION:
+        await conn.commit()
+        return
+
+    if tables:
+        # Separate read-only connection sees the previous committed state.
+        dest = target.parent / "backups" / f"before-v{SCHEMA_VERSION}-{uuid.uuid4().hex}"
+        await asyncio.to_thread(
+            recovery.create_backup,
+            target,
+            get_data_dir(),
+            get_workspaces_dir(),
+            dest,
+        )
+    await _apply_schema(conn, sql)
+    added = await apply_column_migrations(conn)
+    if ("concepts", "evidence_level") in added:
+        from app.engine.mastery import backfill_legacy_mastery
+
+        await backfill_legacy_mastery(conn)
+    for table, column, _ in _COLUMN_MIGRATIONS:
+        info = await (await conn.execute(f"PRAGMA table_info({table})")).fetchall()
+        if column not in {r[1] for r in info}:
+            raise RuntimeError(f"Missing required column {table}.{column}")
+    if await (await conn.execute("PRAGMA foreign_key_check")).fetchone():
+        raise RuntimeError("Upgrade left broken references")
+    await conn.execute("INSERT INTO schema_migrations (version) VALUES (?)", (SCHEMA_VERSION,))
+    await conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+    await conn.commit()
+
+
 async def init_db(db_path: Path | str | None = None) -> Path:
-    """Initialize SQLite schema (WAL + FTS5 + triggers + indexes)."""
+    """Upgrade in one transaction. Closing an uncommitted connection rolls it back."""
     target = Path(db_path).resolve() if db_path is not None else get_db_path()
     schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
     async with open_db(target) as conn:
-        await conn.executescript(schema_sql)
-        added = await apply_column_migrations(conn)
-        if ("concepts", "evidence_level") in added:
-            # Phase 3 Stage B: keep levels earned before evidence tracking existed.
-            from app.engine.mastery import backfill_legacy_mastery
-
-            await backfill_legacy_mastery(conn)
-        await conn.commit()
+        await _upgrade(conn, target, schema_sql)
     restrict_db_permissions(target)
     return target
 

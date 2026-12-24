@@ -28,7 +28,9 @@ export const TopBar: React.FC = () => {
     activeTopic,
     activeView,
     providers,
-    selectedProvider,
+    selectedProvider: tutorProvider,
+    providerOverride,
+    taskProviders,
     backendConnected,
     tutorialOpen,
     selectTopic,
@@ -100,12 +102,13 @@ export const TopBar: React.FC = () => {
     };
   }, []);
 
+  const selectedProvider = providerOverride ?? (activeView === "review" ? taskProviders.review : tutorProvider);
   const currentProviderInfo =
     providers.find((p) => p.id === selectedProvider) ?? {
       id: selectedProvider,
       name: selectedProvider,
       binary: selectedProvider,
-      available: true,
+      available: false,
     };
 
   const handleExport = async () => {
@@ -400,12 +403,19 @@ export const TopBar: React.FC = () => {
                   AI Provider
                 </p>
                 <p className="text-[11px] text-ink-faint mt-0.5">
-                  Switching mid-topic automatically hands off full context.
+                  Choose an override for this session or use your task settings.
                 </p>
               </div>
               <div className="py-1">
+                <button
+                  className="w-full text-left px-3.5 py-2 text-xs hover:bg-elevated"
+                  type="button"
+                  onClick={() => { setSelectedProvider(""); setProviderMenuOpen(false); }}
+                >
+                  Use task settings {providerOverride === null && "✓"}
+                </button>
                 {providers.map((provider) => {
-                  const selected = provider.id === selectedProvider;
+                  const selected = provider.id === providerOverride;
                   return (
                     <button
                       key={provider.id}

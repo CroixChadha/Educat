@@ -413,6 +413,13 @@ def test_apply_recommendation_new_topic_and_add_to_topic(client: TestClient) -> 
 
     # Action 1: new_topic
     rec1 = recs[0]
+    before = client.get("/api/topics").json()
+    refused = client.post(
+        f"/api/review/challenges/{cid}/apply-recommendation",
+        json={"recommendation_id": rec1["id"], "action": "new_topic", "provider": "deleted-id"},
+    )
+    assert refused.status_code == 503
+    assert client.get("/api/topics").json() == before
     apply_new = client.post(
         f"/api/review/challenges/{cid}/apply-recommendation",
         json={

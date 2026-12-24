@@ -131,7 +131,7 @@ def test_node_labs_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, language
     monkeypatch.setenv("HARNESS_WORKSPACES_DIR", str(tmp_path))
     m = WorkspaceManager()
     lab = Path(
-        m.scaffold_exercise(topic_slug="t", concept_title="c", concept_summary="", language=language)[
+        m.scaffold_exercise(topic_id="00000000-0000-4000-8000-000000000001", concept_title="c", concept_summary="", language=language)[
             "workspace_path"
         ]
     )
@@ -151,7 +151,7 @@ def test_godot_lab_runs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setenv("HARNESS_WORKSPACES_DIR", str(tmp_path))
     m = WorkspaceManager()
     lab = Path(
-        m.scaffold_exercise(topic_slug="t", concept_title="c", concept_summary="", language="gdscript")[
+        m.scaffold_exercise(topic_id="00000000-0000-4000-8000-000000000001", concept_title="c", concept_summary="", language="gdscript")[
             "workspace_path"
         ]
     )

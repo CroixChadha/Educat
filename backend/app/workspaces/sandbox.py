@@ -72,6 +72,13 @@ def sandbox_required() -> bool:
     return sys.platform == "darwin"
 
 
+def require_sandbox() -> None:
+    if not sandbox_required():
+        raise SandboxUnavailable("Isolated lab execution is currently available only on macOS.")
+    if not os.access(SANDBOX_EXEC, os.X_OK):
+        raise SandboxUnavailable("macOS sandbox-exec is missing, so lab code was not run.")
+
+
 def _quote(path: str) -> str:
     return '"' + path.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -125,12 +132,7 @@ def sandboxed(
     scratch = Path(_real(tempfile.mkdtemp(prefix="harness-lab-")))
     try:
         env = clean_env(scratch)
-        if not sandbox_required():
-            yield SandboxedRun(list(argv), env, scratch)
-            return
-        if not os.access(SANDBOX_EXEC, os.X_OK):
-            raise SandboxUnavailable("macOS sandbox-exec is missing, so lab code was not run.")
-
+        require_sandbox()
         binary = shutil.which(argv[0]) or argv[0]
         execs, reads = _runtime_paths(binary)
         profile = _PROFILE.format(

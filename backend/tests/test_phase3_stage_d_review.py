@@ -398,6 +398,7 @@ def test_older_stage_d_database_gains_the_new_column(tmp_path: Path) -> None:
         db_file = tmp_path / "old.db"
         await init_db(db_file)
         async with open_db(db_file) as db:
+            await db.executescript("DROP TABLE schema_migrations; PRAGMA user_version=0;")
             await db.execute("ALTER TABLE card_reviews DROP COLUMN prev_trap_stage")
             await db.commit()
         await init_db(db_file)

@@ -27,23 +27,24 @@ export const NewTopicModal: React.FC = () => {
     setNewTopicModalOpen,
     tutorialOpen,
     providers,
-    selectedProvider,
+    providerOverride,
+    taskProviders,
     createTopic,
   } = useAppStore();
 
   const [title, setTitle] = useState("");
   const [goal, setGoal] = useState("");
-  const [provider, setProvider] = useState(selectedProvider);
+  const [provider, setProvider] = useState(providerOverride ?? "");
   const [generateRoadmap, setGenerateRoadmap] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (newTopicModalOpen) {
-      setProvider(selectedProvider);
+      setProvider(providerOverride ?? "");
       setError(null);
     }
-  }, [newTopicModalOpen, selectedProvider]);
+  }, [newTopicModalOpen, providerOverride]);
 
   useEffect(() => {
     if (!newTopicModalOpen) return;
@@ -70,7 +71,7 @@ export const NewTopicModal: React.FC = () => {
       await createTopic({
         title: title.trim(),
         goal: goal.trim(),
-        provider,
+        provider: provider || undefined,
         generate_roadmap: generateRoadmap,
       });
       setTitle("");
@@ -171,13 +172,19 @@ export const NewTopicModal: React.FC = () => {
           <div data-tour="modal-topic-provider" className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-ink mb-1.5">
-                Initial Provider
+                Roadmap provider
               </label>
               <select
                 value={provider}
                 onChange={(e) => setProvider(e.target.value)}
                 className="w-full rounded-xl bg-canvas border border-hairline px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
               >
+                <option value="">
+                  Use task setting ({providers.find((p) => p.id === taskProviders.roadmap)?.name ?? "unavailable"})
+                </option>
+                {provider && !providers.some((p) => p.id === provider) && (
+                  <option value={provider}>Unavailable override</option>
+                )}
                 {providers.length > 0 ? (
                   providers.map((p) => (
                     <option key={p.id} value={p.id}>

@@ -918,9 +918,7 @@ export const SettingsView: React.FC = () => {
       const updated = await api.updateSettings({ routing: nextRouting });
       setAppSettings(updated);
       setRoutingDraft(updated.routing);
-      if (key === "default_provider" && rawValue) {
-        setSelectedProvider(rawValue);
-      }
+      // A saved routing preference is not a temporary top-bar override.
       await refreshProviders();
       setRoutingSavedNotice(true);
       window.setTimeout(() => setRoutingSavedNotice(false), 2000);
@@ -1067,7 +1065,7 @@ export const SettingsView: React.FC = () => {
     {
       key: "review_provider",
       label: "Code Review Arena",
-      description: "Generating challenges & grading PR reviews",
+      description: "Generates challenges. Review scores use the local rubric.",
       allowDefaultFallback: true,
     },
     {

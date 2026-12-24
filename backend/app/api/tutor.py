@@ -38,7 +38,6 @@ from app.models.schemas import (
 from app.providers.base import DEFAULT_HISTORY_DEPTH, ProviderError, TurnContext
 from app.providers.registry import (
     get_provider,
-    get_routing_settings,
     get_task_provider_id,
     list_providers_payload,
 )
@@ -447,12 +446,7 @@ async def create_session(
 
     session_id = new_id()
     now = utc_now_iso()
-    provider_name = (
-        payload.provider
-        or get_routing_settings().get("tutor_provider")
-        or topic["provider"]
-        or get_task_provider_id("tutor")
-    ).strip().lower()
+    provider_name = get_task_provider_id("tutor", payload.provider)
 
     await db.execute(
         """

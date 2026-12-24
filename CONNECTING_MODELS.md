@@ -169,6 +169,10 @@ curl -s -X POST 127.0.0.1:8420/api/settings/endpoints/<endpoint-id>/test
 
 ---
 
+## Task selection
+
+The model menu has a **Use task settings** option. Use it to clear a session override and return to your configured tutor, roadmap, review and voice routes. The lab writer has its own picker. A disabled or deleted selection stays unavailable until you replace it or clear the corresponding setting. To practice offline, choose `mock` explicitly. An unavailable model cannot silently grade a check.
+
 ## Common changes
 
 **Swap the model on a server that already exists.** A plain llama-server holds one model. Stop it (`kill <pid>`),

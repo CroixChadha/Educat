@@ -339,7 +339,8 @@ export const ReviewArenaView: React.FC = () => {
     activeTopic,
     activeTopicId,
     activeConceptId,
-    selectedProvider,
+    providerOverride,
+    taskProviders,
     reviewProfile,
     setReviewProfile,
     refreshReviewProfile,
@@ -499,7 +500,7 @@ export const ReviewArenaView: React.FC = () => {
         difficulty: diff,
         mode,
         topic_id: genTopicId || undefined,
-        provider: selectedProvider,
+        provider: providerOverride ?? undefined,
       });
       setChallenges((prev) => [created, ...prev.filter((c) => c.id !== created.id)]);
       setActiveChallenge(created);
@@ -575,7 +576,7 @@ export const ReviewArenaView: React.FC = () => {
       const attempt = await api.submitReviewChallenge(activeChallenge.id, {
         answers: activeChallenge.mode === "quiz" ? answers : {},
         inline_comment_ids: userCommentIds,
-        provider: selectedProvider,
+        provider: providerOverride ?? undefined,
       });
 
       const updatedChallenge: ReviewChallengeDetail = {
@@ -639,7 +640,7 @@ export const ReviewArenaView: React.FC = () => {
         recommendation_id: rec.id,
         action,
         target_topic_id: targetTopicId,
-        provider: selectedProvider,
+        provider: providerOverride ?? undefined,
       });
 
       await refreshTopics();
@@ -1243,7 +1244,7 @@ export const ReviewArenaView: React.FC = () => {
                 language={fileMeta.monacoLang}
                 value={activeChallenge.code}
                 readOnly={true}
-                provider={selectedProvider}
+                provider={providerOverride ?? taskProviders.review}
                 defaultCommentCategory="bug"
                 allowAskAgent={isCompleted}
                 onLineSelect={(startLine, endLine) => handleEditorLineSelect(startLine, endLine)}

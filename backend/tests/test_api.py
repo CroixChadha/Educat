@@ -149,12 +149,10 @@ def test_topic_lifecycle_mastery_and_export(client: TestClient) -> None:
     assert "flowchart TD" in index_text
     assert "Rust Ownership & Borrowing" in index_text
 
-    # Regenerate roadmap
+    # Populated roadmaps are protected from destructive replacement.
     regen_resp = client.post(f"/api/topics/{topic_id}/roadmap/regenerate")
-    assert regen_resp.status_code == 200
-    regen = regen_resp.json()
-    assert len(regen["concepts"]) == 7
-    assert regen["concepts"][0]["id"] != c0
+    assert regen_resp.status_code == 409
+    assert client.get(f"/api/topics/{topic_id}").json()["concepts"][0]["id"] == c0
 
     # Delete topic
     del_resp = client.delete(f"/api/topics/{topic_id}")
@@ -166,7 +164,7 @@ def test_topic_lifecycle_mastery_and_export(client: TestClient) -> None:
     assert client.get(f"/api/topics/{topic_id}").status_code == 404
 
 
-def test_roadmap_parser_strips_cycles_and_fences() -> None:
+def test_roadmap_parser_rejects_cycles_and_accepts_fences() -> None:
     raw = """```json
     {
       "modules": [
@@ -181,7 +179,9 @@ def test_roadmap_parser_strips_cycles_and_fences() -> None:
       ]
     }
     ```"""
-    parsed = parse_and_validate_roadmap(raw, "Test", "Goal")
+    with pytest.raises(ValueError):
+        parse_and_validate_roadmap(raw, "Test", "Goal")
+    parsed = parse_and_validate_roadmap(raw.replace('["c1", "c2", "unknown"]', '[]'), "Test", "Goal")
     concepts = parsed["modules"][0]["concepts"]
     assert concepts[0]["prerequisites"] == []
     assert concepts[1]["prerequisites"] == ["c1"]
