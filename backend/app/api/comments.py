@@ -17,7 +17,7 @@ from app.models.schemas import (
     EditorCommentUpdate,
 )
 from app.providers.base import ProviderError, TurnContext
-from app.providers.registry import get_default_provider_id, get_provider
+from app.providers.registry import get_task_provider_id, get_provider
 
 router = APIRouter(tags=["comments"])
 
@@ -93,6 +93,40 @@ async def create_comment(
     comment_id = new_id()
     now = utc_now_iso()
 
+    if payload.ask_agent:
+        target_provider = get_task_provider_id("tutor", payload.provider)
+        provider = get_provider(target_provider)
+        system_prompt, user_prompt = _build_inline_comment_prompts(
+            payload=payload,
+            start_line=start_line,
+            end_line=end_line,
+        )
+        turn_ctx = TurnContext(
+            prompt=user_prompt,
+            system_prompt=system_prompt,
+            mode="lab_coach",
+            read_only=True,
+            metadata={
+                "task": "inline_comment",
+                "context_type": payload.context_type,
+                "context_id": payload.context_id,
+                "file_path": payload.file_path,
+                "start_line": start_line,
+                "end_line": end_line,
+                "code_snippet": payload.code_snippet or "",
+            },
+        )
+        try:
+            raw_reply = await provider.complete_turn(turn_ctx)
+        except ProviderError as exc:
+            status_code = 429 if exc.rate_limited else 503
+            raise HTTPException(status_code=status_code, detail=exc.message) from exc
+
+        if not raw_reply.strip():
+            raise HTTPException(502, "Empty agent response. The comment was not saved.")
+        clean_reply, directives = parse_editor_directives(raw_reply)
+        final_body = clean_reply or raw_reply.strip() or "Check the invariants and boundary inputs on this line range."
+
     await db.execute(
         """
         INSERT INTO editor_comments (
@@ -124,37 +158,6 @@ async def create_comment(
 
     agent_reply: EditorComment | None = None
     if payload.ask_agent:
-        target_provider = (payload.provider or get_default_provider_id()).strip().lower()
-        provider = get_provider(target_provider)
-        system_prompt, user_prompt = _build_inline_comment_prompts(
-            payload=payload,
-            start_line=start_line,
-            end_line=end_line,
-        )
-        turn_ctx = TurnContext(
-            prompt=user_prompt,
-            system_prompt=system_prompt,
-            mode="lab_coach",
-            read_only=True,
-            metadata={
-                "task": "inline_comment",
-                "context_type": payload.context_type,
-                "context_id": payload.context_id,
-                "file_path": payload.file_path,
-                "start_line": start_line,
-                "end_line": end_line,
-                "code_snippet": payload.code_snippet or "",
-            },
-        )
-        try:
-            raw_reply = await provider.complete_turn(turn_ctx)
-        except ProviderError as exc:
-            status_code = 429 if exc.rate_limited else 503
-            raise HTTPException(status_code=status_code, detail=exc.message) from exc
-
-        clean_reply, directives = parse_editor_directives(raw_reply)
-        final_body = clean_reply or raw_reply.strip() or "Check the invariants and boundary inputs on this line range."
-
         for directive in directives:
             dtype = directive.get("type")
             if dtype == "editor.highlight_range":

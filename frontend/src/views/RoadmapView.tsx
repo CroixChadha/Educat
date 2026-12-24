@@ -522,16 +522,11 @@ const RoadmapCanvas: React.FC = () => {
 
           <button
             type="button"
-            disabled={loadingTopic}
-            onClick={() => {
-              // Regenerating replaces every concept, which deletes their notes,
-              // coding labs, misconceptions, and mastery progress.
-              const ok = window.confirm(
-                "Regenerate this roadmap?\n\nThis replaces every concept and permanently deletes their notes, coding labs, misconceptions, and mastery progress."
-              );
-              if (ok) void regenerateActiveRoadmap();
-            }}
-            title="Ask the active AI provider to rebuild this prerequisite roadmap from your topic goal"
+            disabled={loadingTopic || activeTopic.modules.length > 0}
+            onClick={() => void regenerateActiveRoadmap()}
+            title={activeTopic.modules.length
+              ? "To protect saved work, create a separate topic for a different roadmap."
+              : "Generate the first roadmap for this topic"}
             className="pointer-events-auto flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-card/95 hover:bg-elevated backdrop-blur-md border border-hairline text-ink-muted hover:text-ink shadow-sm disabled:opacity-50 transition-colors shrink-0"
           >
             {loadingTopic ? (
@@ -539,7 +534,7 @@ const RoadmapCanvas: React.FC = () => {
             ) : (
               <RefreshCw className="h-3.5 w-3.5 text-accent" />
             )}
-            Regenerate Roadmap
+            {activeTopic.modules.length ? "Roadmap protected" : "Generate roadmap"}
           </button>
         </div>
 

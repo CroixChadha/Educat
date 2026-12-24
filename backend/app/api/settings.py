@@ -193,15 +193,18 @@ async def update_settings(
                 raw_val = payload.routing[field]
                 if field == "default_provider":
                     cleaned = str(raw_val or "").strip().lower()
-                    merged[field] = cleaned or "mock"
+                    if not cleaned:
+                        raise HTTPException(422, "Choose a default provider explicitly.")
+                    merged[field] = cleaned
                 else:
                     cleaned = str(raw_val).strip().lower() if raw_val is not None else ""
                     merged[field] = cleaned or None
         validated = ModelRoutingSettings(**merged)
         await _upsert_setting_json(db, "routing", validated.model_dump(), now)
-        set_routing_settings(validated.model_dump())
 
     await db.commit()
+    if payload.routing is not None:
+        set_routing_settings(validated.model_dump())
     return await _load_app_settings(db)
 
 

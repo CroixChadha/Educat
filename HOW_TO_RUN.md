@@ -114,6 +114,44 @@ bash -n scripts/setup.sh scripts/dev.sh scripts/start.sh
 
 ---
 
+### Protecting and restoring a profile
+
+The first start of a nonempty, unversioned database creates a verified snapshot under `backups/` beside the database before installing schema version 1. The API server and MCP use the same SQLite upgrade lock. An unreadable source, inconsistent files, missing lab, failed backup or broken references stop the upgrade. Keep sufficient disk space for the database, workspaces, drafts and attachments. No backup expires automatically.
+
+**Before updating**, finish or cancel lab jobs, save open files and notes, fully quit Educat and stop other writers such as MCP. A WAL-aware SQLite backup captures committed database state. It cannot recover unsaved editor text that exists only in memory. The tool includes database settings, workspaces, attachments and any files in the backend drafts folder. Exports and Electron preferences stay where they are. Keep backups private because the database may contain model credentials. Use a protected local folder and keep a separate secure copy off the working disk.
+
+From the project root on macOS, use a different destination name for each snapshot. On Windows substitute `.venv\Scripts\python.exe` for `.venv/bin/python`.
+
+```bash
+cd backend
+.venv/bin/python -m app.recovery create ../data/backups/before-update
+.venv/bin/python -m app.recovery verify ../data/backups/before-update
+.venv/bin/python -m app.recovery restore ../data/backups/before-update ../data/recovered-profile
+```
+
+Restore accepts only a new destination. It verifies hashes, SQLite integrity, foreign keys, table counts, attachments and exercise directories. The copy uses its own absolute lab paths. A snapshot cannot recreate files missing at capture time. If verification fails, preserve the failed profile and last known-good backup, resolve the reported problem or select an earlier verified backup. Never repair a failed upgrade by editing the version number.
+
+**Recovery drill.** Use the application version that created the snapshot. On a machine with no other Educat process running, use these overrides in a separate shell from the project root. Keep the recovered folder at its final location because the database stores absolute paths.
+
+```bash
+PROFILE="$PWD/data/recovered-profile"
+export HARNESS_DATA_DIR="$PROFILE/data"
+export HARNESS_DB_PATH="$PROFILE/data/learning_harness.db"
+export HARNESS_WORKSPACES_DIR="$PROFILE/workspaces"
+export HARNESS_EXPORTS_DIR="$PROFILE/exports"
+export HARNESS_SKIP_AUTOCONNECT=1
+./scripts/start.sh
+```
+
+Confirm the database and workspace paths in Settings, search a known note, open a lab, verify the solution lock and compare the recall queue. Only after verification should all writers be pointed to this profile using the same four path settings. Keep the failed profile for diagnosis. Close the separate shell to drop the temporary overrides. Do not run an older writer against a newer database.
+
+### Model, roadmap and lab behavior
+
+- The top bar can override task settings. Select **Use task settings** to return to the configured routes. The lab writer keeps its own selector. An unavailable model requires an explicit retry or another choice. Choose `mock` for offline practice.
+- Generate a roadmap for an empty topic. Existing roadmaps are protected against replacement, including through MCP. Create a separate topic to try another curriculum. New lab folders use topic and exercise IDs. Older exercises remain at their existing paths. A conflicting ownership check blocks deletion.
+- Isolated execution and generated lab verification currently require macOS and working `sandbox-exec`. Other hosts can still view and edit saved exercises. Missing runtimes and sandbox failures do not affect mastery. An inconclusive test report leaves the grade unchanged.
+- Pytest creates an isolated temporary profile and disables tunnel auto-connect. Run the full lab suite directly on macOS with the application's isolation enabled. A nested sandbox can deny `sandbox_apply`. Report that separately from learner failures and never disable isolation to make tests pass.
+
 ## 5. Optional Feature Setup
 
 ### Connecting Local & Remote GPU Models (DGX Spark, Docker, vLLM, Ollama & SSH Tunnels)

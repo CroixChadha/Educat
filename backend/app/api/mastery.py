@@ -304,6 +304,8 @@ async def create_check(
         questions = _parse_generated_questions(
             await complete_task(provider, system, prompt, "check_generate")
         )
+        if questions is None:
+            raise HTTPException(502, "The model returned unusable questions. No check was recorded.")
     question_source = "model" if questions is not None else "offline"
     if questions is None:
         questions = deterministic_questions(concept)

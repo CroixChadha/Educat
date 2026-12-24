@@ -150,7 +150,7 @@ def test_model_endpoints_crud_masking_and_dynamic_providers(client: TestClient) 
     assert patched["api_key_preview"] == ep["api_key_preview"]
     assert getattr(get_provider(provider_id), "api_key") == secret_key
 
-    # PATCH disabling endpoint hides it from /api/providers and falls back default to mock
+    # PATCH disabling endpoint hides it from /api/providers but preserves the chosen ID
     disable_resp = client.patch(
         f"/api/settings/endpoints/{endpoint_id}",
         json={"enabled": False},
@@ -159,7 +159,8 @@ def test_model_endpoints_crud_masking_and_dynamic_providers(client: TestClient) 
     assert disable_resp.json()["enabled"] is False
     prov_after_disable = client.get("/api/providers").json()
     assert all(p["id"] != provider_id for p in prov_after_disable["providers"])
-    assert prov_after_disable["default_provider"] == "mock"
+    assert prov_after_disable["default_provider"] == provider_id
+    assert client.post("/api/topics", json={"title": "Test", "goal": "Learn"}).status_code == 503
 
     # Re-enable and verify list endpoint returns it cleanly without leaking key
     client.patch(f"/api/settings/endpoints/{endpoint_id}", json={"enabled": True})
@@ -582,7 +583,7 @@ def test_task_model_routing_applied_for_topics_and_sessions(client: TestClient) 
     )
     assert patch.status_code == 200
 
-    # Creating a topic without explicit provider inherits roadmap_provider (falls back cleanly to mock roadmap if offline)
+    # Creating a topic without explicit provider inherits roadmap_provider
     topic_resp = client.post(
         "/api/topics",
         json={

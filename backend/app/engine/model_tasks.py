@@ -31,13 +31,7 @@ BARE_TERMS_RULE = (
 def require_provider(provider_id: str) -> AgentProvider:
     """Return the provider, or 503. Never swaps in the mock silently: a keyword grade
     recorded as if a real model gave it would be false evidence (Guardrail 13)."""
-    provider = get_provider(provider_id)
-    if not provider.is_available():
-        raise HTTPException(
-            status_code=503,
-            detail=f"{provider.name} isn't available right now. Pick another model and try again.",
-        )
-    return provider
+    return get_provider(provider_id)
 
 
 async def complete_task(provider: AgentProvider, system: str, prompt: str, task: str) -> str:

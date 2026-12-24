@@ -6,12 +6,12 @@ from typing import Any
 import aiosqlite
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.topics import _generate_roadmap_dict
+from app.engine.roadmaps import generate_roadmap
 from app.db.database import get_db
 from app.db.helpers import (
     get_topic_detail,
     new_id,
-    replace_topic_roadmap,
+    initialize_topic_roadmap,
     row_to_editor_comment,
     touch_topic_last_studied,
     unique_topic_slug,
@@ -556,8 +556,10 @@ async def apply_review_recommendation(
 
     if payload.action == "new_topic":
         topic_id = new_id()
-        slug = await unique_topic_slug(db, rec.title)
         provider_name = get_task_provider_id("roadmap", payload.provider)
+        roadmap = await generate_roadmap(title=rec.title, goal=rec.goal, provider_id=provider_name)
+        await db.execute("BEGIN IMMEDIATE")
+        slug = await unique_topic_slug(db, rec.title)
         await db.execute(
             """
             INSERT INTO topics (id, slug, title, goal, status, provider, created_at, last_studied_at)
@@ -565,14 +567,7 @@ async def apply_review_recommendation(
             """,
             (topic_id, slug, rec.title, rec.goal, provider_name, now, now),
         )
-        await db.commit()
-
-        roadmap = await _generate_roadmap_dict(
-            title=rec.title,
-            goal=rec.goal,
-            provider_id=provider_name,
-        )
-        detail = await replace_topic_roadmap(db, topic_id, roadmap)
+        detail = await initialize_topic_roadmap(db, topic_id, roadmap)
 
         added_concept_id: str | None = None
         added_misconception_id: str | None = None
@@ -624,7 +619,7 @@ async def apply_review_recommendation(
                 outcome="negative",
                 detail={"misconception_id": added_misconception_id, "from": "review"},
             )
-            await db.commit()
+        await db.commit()
 
         updated_detail = await get_topic_detail(db, topic_id)
         assert updated_detail is not None

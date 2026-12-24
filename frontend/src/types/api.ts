@@ -48,6 +48,7 @@ export interface ProviderInfo {
 }
 
 export interface ProvidersResponse {
+  task_providers: Record<"tutor" | "voice" | "roadmap" | "review" | "lab", string>;
   default_provider: string;
   providers: ProviderInfo[];
 }
@@ -291,6 +292,7 @@ export interface ExerciseFilesResponse {
 }
 
 export interface RunTestsResponse {
+  outcome: "passed" | "failed" | "inconclusive";
   passed: boolean;
   exit_code: number;
   stdout: string;

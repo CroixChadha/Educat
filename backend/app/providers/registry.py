@@ -4,6 +4,7 @@ import json
 from typing import Any, Mapping, Sequence
 
 import aiosqlite
+from fastapi import HTTPException
 
 from app.config import get_default_provider_name
 from app.providers.base import AgentProvider
@@ -93,77 +94,43 @@ def sync_dynamic_providers_from_rows(rows: Sequence[Mapping[str, Any]]) -> None:
 
 async def sync_dynamic_providers(db: aiosqlite.Connection) -> None:
     """Refresh dynamic providers and routing settings from SQLite."""
-    try:
-        cur = await db.execute("SELECT * FROM model_endpoints ORDER BY created_at ASC")
-        rows = [dict(r) for r in await cur.fetchall()]
-        sync_dynamic_providers_from_rows(rows)
-    except aiosqlite.Error:
-        _DYNAMIC_PROVIDERS.clear()
-
-    try:
-        r_cur = await db.execute(
-            "SELECT value_json FROM app_settings WHERE key = 'routing'"
-        )
-        r_row = await r_cur.fetchone()
-        if r_row is not None and r_row["value_json"]:
-            parsed = json.loads(r_row["value_json"])
-            if isinstance(parsed, dict):
-                set_routing_settings(parsed)
-            else:
-                set_routing_settings(None)
-        else:
-            set_routing_settings(None)
-    except (aiosqlite.Error, ValueError, TypeError):
-        set_routing_settings(None)
+    cur = await db.execute("SELECT * FROM model_endpoints ORDER BY created_at ASC")
+    rows = [dict(r) for r in await cur.fetchall()]
+    r_cur = await db.execute("SELECT value_json FROM app_settings WHERE key = 'routing'")
+    row = await r_cur.fetchone()
+    routing = None
+    if row is not None:
+        try:
+            routing = json.loads(row["value_json"])
+        except (ValueError, TypeError) as exc:
+            raise RuntimeError("Saved model routing could not be read.") from exc
+        if not isinstance(routing, dict):
+            raise RuntimeError("Saved model routing is invalid.")
+    # Replace both snapshots together. Never keep a previous profile's route.
+    sync_dynamic_providers_from_rows(rows)
+    set_routing_settings(None)
+    set_routing_settings(routing)
 
 
 def get_default_provider_id() -> str:
-    configured = _ROUTING_SETTINGS.get("default_provider")
-    if configured:
-        provider = _lookup_provider(configured)
-        if provider is not None and provider.is_available():
-            return provider.id
-
-    env_default = get_default_provider_name()
-    env_provider = _lookup_provider(env_default)
-    if env_provider is not None and env_provider.is_available():
-        return env_provider.id
-
-    return "mock"
+    return _ROUTING_SETTINGS.get("default_provider") or get_default_provider_name()
 
 
 def get_task_provider_id(task: str, explicit_provider: str | None = None) -> str:
-    """Resolve the provider ID for a given task while always honoring explicit user choice."""
-    explicit = _normalize_optional_provider(explicit_provider)
-    if explicit:
-        return explicit
-
-    task_key = f"{task.strip().lower()}_provider"
-    routed = _ROUTING_SETTINGS.get(task_key)
-    if routed:
-        provider = _lookup_provider(routed)
-        if provider is not None and provider.is_available():
-            return provider.id
-
-    return get_default_provider_id()
+    """Choose an ID without substituting another provider if the choice is unavailable."""
+    return (
+        _normalize_optional_provider(explicit_provider)
+        or _ROUTING_SETTINGS.get(f"{task.strip().lower()}_provider")
+        or get_default_provider_id()
+    )
 
 
 def get_provider(provider_id: str | None = None) -> AgentProvider:
     target = _normalize_optional_provider(provider_id) or get_default_provider_id()
     provider = _lookup_provider(target)
-    if provider is not None:
-        return provider
-    return _PROVIDERS["mock"]
-
-
-def resolve_effective_provider(
-    provider_id: str | None = None,
-    *,
-    fallback_to_mock: bool = False,
-) -> AgentProvider:
-    provider = get_provider(provider_id)
-    if fallback_to_mock and not provider.is_available():
-        return _PROVIDERS["mock"]
+    if provider is None or not provider.is_available():
+        name = provider.name if provider else "The selected model"
+        raise HTTPException(503, f"{name} isn't available right now. Pick another model and try again.")
     return provider
 
 
@@ -176,5 +143,6 @@ def list_providers_payload() -> dict[str, Any]:
     )
     return {
         "default_provider": get_default_provider_id(),
+        "task_providers": {task: get_task_provider_id(task) for task in ("roadmap", "tutor", "voice", "review", "lab")},
         "providers": providers,
     }

@@ -111,6 +111,8 @@ export const StudyWorkspace: React.FC = () => {
     activeConceptId,
     providers,
     selectedProvider,
+    providerOverride,
+    taskProviders,
     tutorMode,
     activeSessionId,
     messages,
@@ -531,6 +533,7 @@ export const StudyWorkspace: React.FC = () => {
   };
 
   // ---------------- Phase 3 (1.1): image attachments ----------------
+  const voiceProvider = providerOverride ?? taskProviders.voice;
   const selectedProviderInfo = providers.find((p) => p.id === selectedProvider);
   const selectedSupportsVision = Boolean(selectedProviderInfo?.supports_vision);
   const visionProviders = providers.filter(
@@ -735,6 +738,7 @@ export const StudyWorkspace: React.FC = () => {
   const handleRunTests = async () => {
     if (!activeExerciseId || runningTests) return;
     setRunningTests(true);
+    setTestResult(null);
     try {
       // Save every changed file, not only the open one, or the tests would run old code.
       for (const file of files.filter((f) => !f.read_only && dirtyPaths[f.path])) {
@@ -744,7 +748,16 @@ export const StudyWorkspace: React.FC = () => {
         setDirtyPaths((prev) => ({ ...prev, [file.path]: false }));
       }
       const res = await api.runExerciseTests(activeExerciseId);
+      if (useAppStore.getState().activeExerciseId !== activeExerciseId) return;
       setTestResult(res);
+      if (res.outcome === "inconclusive") {
+        pushToast({
+          kind: "warning",
+          title: "No grade recorded",
+          description: "The runner did not report a conclusive result. Check the output and retry.",
+        });
+        return;
+      }
       upsertExercise(res.exercise);
       if (res.passed) {
         pushToast({
@@ -1194,7 +1207,7 @@ export const StudyWorkspace: React.FC = () => {
                   <span className="inline-block w-1.5 h-3.5 ml-0.5 bg-accent animate-pulse align-middle" />
                 </div>
                 <span className="mt-1 px-1 text-[10px] text-accent">
-                  Speaking via {providerName(providers, selectedProvider)} ({TUTOR_MODE_META[tutorMode].label})…
+                  Speaking via {providerName(providers, voiceProvider)} ({TUTOR_MODE_META[tutorMode].label})…
                 </span>
               </div>
             )}
@@ -1207,7 +1220,7 @@ export const StudyWorkspace: React.FC = () => {
             sessionId={activeSessionId}
             editorContextId={activeExercise?.id ?? null}
             mode={tutorMode}
-            provider={selectedProvider}
+            provider={voiceProvider}
             enabled={voiceModeEnabled}
             onEnabledChange={setVoiceModeEnabled}
             onEnsureSession={handleEnsureVoiceSession}
@@ -1677,7 +1690,7 @@ export const StudyWorkspace: React.FC = () => {
                         ) : (
                           <XCircle className="h-3 w-3" />
                         )}
-                        {testResult.passed ? "PASSED" : `FAILED (exit ${testResult.exit_code})`}
+                        {testResult.outcome === "inconclusive" ? "UNGRADED" : testResult.passed ? "PASSED" : `FAILED (exit ${testResult.exit_code})`}
                       </span>
                     )}
                     {testResult?.passed && activeConcept && (

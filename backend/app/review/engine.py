@@ -5,6 +5,8 @@ import json
 import re
 from typing import Any, Mapping, Sequence
 
+from fastapi import HTTPException
+
 from app.db.helpers import new_id
 from app.models.schemas import (
     ReviewAxis,
@@ -377,49 +379,50 @@ async def generate_challenge(
     requested_provider = (provider_id or "mock").strip().lower()
     if requested_provider != "mock":
         provider = get_provider(requested_provider)
-        if provider.is_available():
-            system_prompt = (
-                "You are a senior staff engineer authoring a realistic Code Review Arena challenge. "
-                "Return ONLY valid JSON with keys: title, summary, code (15-40 lines), rubric (3-4 items), "
-                "questions (5 items covering tracing, bug_spotting, edge_cases, performance_design, clarity_security). "
-                "All start_line/end_line numbers MUST be exact 1-based line numbers matching `code`."
-            )
-            user_prompt = (
-                f"Language: {norm_lang}\n"
-                f"Difficulty: {norm_diff}\n"
-                f"Mode: {norm_mode}\n"
-                f"Topic Context: {topic_context or 'General production software engineering'}\n"
-                f"Avoid repeating these titles: {', '.join(existing_titles[:10]) or 'None'}\n"
-                "Include realistic multi-category defects (bug, edge_case, performance, security/style)."
-            )
-            ctx = TurnContext(
-                prompt=user_prompt,
-                system_prompt=system_prompt,
-                mode="explain",
-                read_only=True,
-                metadata={
-                    "task": "review_challenge",
-                    "language": norm_lang,
-                    "difficulty": norm_diff,
-                    "mode": norm_mode,
-                },
-            )
-            try:
-                raw_text = await provider.complete_turn(ctx)
-                parsed = _extract_json_block(raw_text)
-                if parsed is not None:
-                    validated = _validate_provider_challenge(
-                        parsed,
-                        language=norm_lang,
-                        difficulty=norm_diff,
-                    )
-                    if validated is not None:
-                        validated["mode"] = norm_mode
-                        return validated
-            except ProviderError:
-                pass
-            except Exception:
-                pass
+        system_prompt = (
+            "You are a senior staff engineer authoring a realistic Code Review Arena challenge. "
+            "Return ONLY valid JSON with keys: title, summary, code (15-40 lines), rubric (3-4 items), "
+            "questions (5 items covering tracing, bug_spotting, edge_cases, performance_design, clarity_security). "
+            "All start_line/end_line numbers MUST be exact 1-based line numbers matching `code`."
+        )
+        user_prompt = (
+            f"Language: {norm_lang}\n"
+            f"Difficulty: {norm_diff}\n"
+            f"Mode: {norm_mode}\n"
+            f"Topic Context: {topic_context or 'General production software engineering'}\n"
+            f"Avoid repeating these titles: {', '.join(existing_titles[:10]) or 'None'}\n"
+            "Include realistic multi-category defects (bug, edge_case, performance, security/style)."
+        )
+        ctx = TurnContext(
+            prompt=user_prompt,
+            system_prompt=system_prompt,
+            mode="explain",
+            read_only=True,
+            metadata={
+                "task": "review_challenge",
+                "needs_whole_reply": True,
+                "language": norm_lang,
+                "difficulty": norm_diff,
+                "mode": norm_mode,
+            },
+        )
+        try:
+            raw_text = await provider.complete_turn(ctx)
+            parsed = _extract_json_block(raw_text)
+            if parsed is not None:
+                validated = _validate_provider_challenge(
+                    parsed,
+                    language=norm_lang,
+                    difficulty=norm_diff,
+                )
+                if validated is not None:
+                    validated["mode"] = norm_mode
+                    return validated
+        except ProviderError as exc:
+            raise HTTPException(429 if exc.rate_limited else 503, exc.message) from exc
+        except (TypeError, ValueError, KeyError) as exc:
+            raise HTTPException(502, "Invalid challenge from the selected model.") from exc
+        raise HTTPException(502, "The model did not return a valid review challenge.")
 
     selected = _select_from_bank(
         language=norm_lang,

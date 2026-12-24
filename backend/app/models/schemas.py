@@ -38,6 +38,7 @@ class ProviderInfo(BaseModel):
 
 class ProvidersResponse(BaseModel):
     default_provider: str
+    task_providers: dict[str, str]
     providers: list[ProviderInfo]
 
 
@@ -252,7 +253,7 @@ class CheckOut(BaseModel):
     kind: Literal["quick", "prereq"]
     provider: str
     status: Literal["open", "graded"]
-    # "offline" = fixed questions / keyword grader (mock provider or unusable model reply)
+    # "offline" = fixed questions / keyword grader (explicit mock provider)
     question_source: Literal["model", "offline"] = "offline"
     grader: Literal["model", "offline"] | None = None
     questions: list[CheckQuestionOut]
@@ -394,6 +395,7 @@ class SaveFileResponse(BaseModel):
 
 
 class RunTestsResponse(BaseModel):
+    outcome: Literal["passed", "failed", "inconclusive"]
     passed: bool
     exit_code: int
     stdout: str

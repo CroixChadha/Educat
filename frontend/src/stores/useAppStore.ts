@@ -12,6 +12,7 @@ import type {
   NavView,
   Note,
   ProviderInfo,
+  ProvidersResponse,
   RecallSummaryStats,
   Reminder,
   Resource,
@@ -59,6 +60,8 @@ interface AppState {
   // Providers & Tutor
   providers: ProviderInfo[];
   selectedProvider: string;
+  providerOverride: string | null;
+  taskProviders: ProvidersResponse["task_providers"];
   tutorMode: TutorMode;
 
   // Topics & Concepts
@@ -224,6 +227,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   providers: [],
   selectedProvider: "mock",
+  providerOverride: null,
+  taskProviders: { tutor: "mock", voice: "mock", review: "mock", lab: "mock", roadmap: "mock" },
   tutorMode: "explain",
 
   topics: [],
@@ -293,7 +298,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
     set({ tutorialStageIndex: 0, completedTutorialStages: [] });
   },
-  setSelectedProvider: (selectedProvider) => set({ selectedProvider }),
+  setSelectedProvider: (id) => set((state) => ({
+    providerOverride: id || null,
+    selectedProvider: id || state.taskProviders.tutor,
+  })),
   setTutorMode: (tutorMode) => set({ tutorMode }),
   setActiveConceptId: (activeConceptId) => set({ activeConceptId }),
   setActiveExerciseId: (activeExerciseId) => set({ activeExerciseId }),
@@ -355,7 +363,8 @@ export const useAppStore = create<AppState>((set, get) => ({
         backendConnected: health.status === "ok",
         backendVersion: health.version,
         providers: providersRes.providers,
-        selectedProvider: providersRes.default_provider || "mock",
+        taskProviders: providersRes.task_providers,
+        selectedProvider: get().providerOverride ?? providersRes.task_providers.tutor,
         topics,
         reminders,
         reviewProfile,
@@ -377,17 +386,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   refreshProviders: async () => {
     try {
       const providersRes = await api.getProviders();
-      set((state) => {
-        const currentStillExists = providersRes.providers.some(
-          (p) => p.id === state.selectedProvider
-        );
-        return {
-          providers: providersRes.providers,
-          selectedProvider: currentStillExists
-            ? state.selectedProvider
-            : providersRes.default_provider || "mock",
-        };
-      });
+      // Never silently replace a pinned model after endpoint removal.
+      set((state) => ({
+        providers: providersRes.providers,
+        taskProviders: providersRes.task_providers,
+        selectedProvider: state.providerOverride ?? providersRes.task_providers.tutor,
+      }));
     } catch {
       // ignore transient errors
     }
@@ -549,11 +553,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   regenerateActiveRoadmap: async () => {
-    const { activeTopicId, selectedProvider } = get();
+    const { activeTopicId, providerOverride } = get();
     if (!activeTopicId) return;
     set({ loadingTopic: true });
     try {
-      const detail = await api.regenerateRoadmap(activeTopicId, selectedProvider);
+      const detail = await api.regenerateRoadmap(activeTopicId, providerOverride ?? undefined);
       set({
         activeTopic: detail,
         activeConceptId: detail.concepts[0]?.id ?? null,

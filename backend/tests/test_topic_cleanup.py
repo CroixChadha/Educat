@@ -48,7 +48,6 @@ def test_delete_topic_cascades_db_fts_comments_reminders_and_disk_workspaces(env
     assert target.status_code == 201
     topic = target.json()
     topic_id = topic["id"]
-    topic_slug = topic["slug"]
     concept_id = topic["concepts"][0]["id"]
 
     # Create a sibling topic to guarantee cascade deletion is strictly scoped
@@ -109,7 +108,7 @@ def test_delete_topic_cascades_db_fts_comments_reminders_and_disk_workspaces(env
     exercise = ex_resp.json()
     exercise_id = exercise["id"]
     exercise_ws = Path(exercise["workspace_path"])
-    topic_ws_dir = (ws_dir / topic_slug).resolve()
+    topic_ws_dir = (ws_dir / topic_id).resolve()
     assert exercise_ws.is_dir()
     assert (exercise_ws / "solution.py").is_file()
     assert topic_ws_dir.is_dir()
@@ -285,7 +284,6 @@ def test_delete_topic_never_removes_paths_outside_workspaces_dir(env: dict) -> N
         },
     ).json()
     topic_id = topic["id"]
-    topic_slug = topic["slug"]
     concept_a = topic["concepts"][0]["id"]
     concept_b = topic["concepts"][1]["id"]
     concept_c = topic["concepts"][2]["id"]
@@ -335,14 +333,9 @@ def test_delete_topic_never_removes_paths_outside_workspaces_dir(env: dict) -> N
         conn.commit()
 
     del_resp = client.delete(f"/api/topics/{topic_id}")
-    assert del_resp.status_code == 200
-    body = del_resp.json()
-    assert body["deleted"] is True
-
-    # Legitimate topic workspace directory inside WORKSPACES_DIR IS removed
-    topic_ws_dir = (ws_dir / topic_slug).resolve()
-    assert not topic_ws_dir.exists()
-    assert str(topic_ws_dir) in body["removed_workspace_dirs"]
+    assert del_resp.status_code == 409
+    assert client.get(f"/api/topics/{topic_id}").status_code == 200
+    assert (ws_dir / topic_id).is_dir()
 
     # Protected external paths and WORKSPACES_DIR root MUST remain untouched
     assert outside_dir.is_dir()
@@ -350,9 +343,6 @@ def test_delete_topic_never_removes_paths_outside_workspaces_dir(env: dict) -> N
     assert symlink_target.is_dir()
     assert symlink_sentinel.read_text(encoding="utf-8") == "do not traverse symlinks"
     assert ws_dir.is_dir()
-    assert str(outside_dir.resolve()) not in body["removed_workspace_dirs"]
-    assert str(symlink_target.resolve()) not in body["removed_workspace_dirs"]
-    assert str(ws_dir.resolve()) not in body["removed_workspace_dirs"]
 
 
 def test_delete_topic_cleans_up_long_slug_workspace(env: dict) -> None:

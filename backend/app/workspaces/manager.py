@@ -12,9 +12,10 @@ import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
+from uuid import UUID
 
 from app.config import get_workspaces_dir
-from app.db.helpers import new_id, slugify
+from app.db.helpers import new_id
 from app.providers.base import subprocess_extra_kwargs
 from app.workspaces.sandbox import SandboxUnavailable, sandboxed
 
@@ -50,6 +51,13 @@ def count_test_results(language: str, stdout: str, stderr: str) -> tuple[int, in
     for name, n in _NODE_COUNT.findall(stdout):
         counts[name] = int(n)
     return counts["pass"], counts["fail"] + counts["cancelled"]
+
+
+def runner_problem(result: dict[str, Any]) -> str | None:
+    """Startup failures are neither learner mistakes nor defective generated exercises."""
+    if result["exit_code"] in (126, 127) or result["stderr"].lstrip().startswith("sandbox-exec:"):
+        return result["stderr"].strip()[:500] or "Lab runner unavailable."
+    return None
 
 
 def resolve_godot_binary() -> str | None:
@@ -154,13 +162,25 @@ def resolve_safe_path(workspace_path: str | Path, rel_path: str) -> Path:
     return resolved
 
 
+def allocate_workspace(topic_id: str, exercise_id: str) -> Path:
+    """Stable identifiers are the only directory names. Never reuse a lab."""
+    root = get_workspaces_dir().resolve()
+    parent = root / str(UUID(topic_id))
+    parent.mkdir(exist_ok=True)
+    if parent.is_symlink() or parent.is_junction() or parent.resolve() != parent:
+        raise ValueError("Linked topic folder refused")
+    path = parent / str(UUID(exercise_id))
+    path.mkdir()
+    return path
+
+
 class WorkspaceManager:
     """Manages local coding lab workspaces, read-only locks, and safe test execution."""
 
     def scaffold_exercise(
         self,
         *,
-        topic_slug: str,
+        topic_id: str,
         concept_title: str,
         concept_summary: str,
         language: str = "python",
@@ -170,10 +190,7 @@ class WorkspaceManager:
         if lang not in ("python", "javascript", "typescript", "gdscript"):
             lang = "python"
 
-        short_id = (exercise_id or new_id()).replace("-", "")[:8]
-        concept_slug = slugify(concept_title, max_length=40)
-        ws_dir = get_workspaces_dir() / slugify(topic_slug, max_length=48) / f"{concept_slug}-{short_id}"
-        ws_dir.mkdir(parents=True, exist_ok=True)
+        ws_dir = allocate_workspace(topic_id, exercise_id or new_id())
 
         title = "Warm-up: tidy a list of text"
         prompt = (
@@ -351,17 +368,14 @@ class WorkspaceManager:
     def create_generated_lab(
         self,
         *,
-        topic_slug: str,
-        concept_title: str,
+        topic_id: str,
         exercise_id: str,
         title: str,
         readme: str,
         write_files: Callable[[Path], None],
     ) -> str:
         """Create the folder for a verified model-written lab; returns its path."""
-        name = f"{slugify(concept_title, max_length=40)}-{exercise_id.replace('-', '')[:8]}"
-        ws_dir = get_workspaces_dir() / slugify(topic_slug, max_length=48) / name
-        ws_dir.mkdir(parents=True, exist_ok=True)
+        ws_dir = allocate_workspace(topic_id, exercise_id)
         write_files(ws_dir)
         (ws_dir / "README.md").write_text(f"# {title}\n\n{readme}\n", encoding="utf-8")
         return str(ws_dir.resolve())
@@ -415,10 +429,10 @@ class WorkspaceManager:
         timeout_seconds: float = 30.0,
     ) -> dict[str, Any]:
         root = Path(workspace_path).resolve()
-        if not root.exists():
+        if not root.is_dir():
             return {
                 "passed": False,
-                "exit_code": -1,
+                "exit_code": 127,
                 "stdout": "",
                 "stderr": f"Workspace directory does not exist: {root}",
                 "duration_ms": 0,
@@ -511,7 +525,7 @@ class WorkspaceManager:
                 **subprocess_extra_kwargs(),
                 **group_kwargs,
             )
-        except FileNotFoundError as exc:
+        except OSError as exc:
             return {
                 "passed": False,
                 "exit_code": 127,

@@ -346,19 +346,19 @@ def build_fallback_roadmap(topic_title: str, topic_goal: str) -> dict[str, Any]:
                 "concepts": [
                     {
                         "key": "c3",
-                        "title": f"State, Composition & Abstraction Boundaries",
+                        "title": "State, Composition & Abstraction Boundaries",
                         "summary": f"Compose clean components in {clean_title} while isolating state and side effects.",
                         "prerequisites": ["c2"],
                     },
                     {
                         "key": "c4",
-                        "title": f"Edge Cases, Failure Modes & Error Handling",
+                        "title": "Edge Cases, Failure Modes & Error Handling",
                         "summary": f"Anticipate boundary conditions, invalid inputs, and failure recovery in {clean_title}.",
                         "prerequisites": ["c2"],
                     },
                     {
                         "key": "c5",
-                        "title": f"Performance, Complexity & Trade-Off Analysis",
+                        "title": "Performance, Complexity & Trade-Off Analysis",
                         "summary": f"Evaluate time/space bottlenecks and architectural trade-offs in {clean_title}.",
                         "prerequisites": ["c3", "c4"],
                     },
@@ -370,13 +370,13 @@ def build_fallback_roadmap(topic_title: str, topic_goal: str) -> dict[str, Any]:
                 "concepts": [
                     {
                         "key": "c6",
-                        "title": f"Testing, Verification & Debugging Workflows",
+                        "title": "Testing, Verification & Debugging Workflows",
                         "summary": f"Write deterministic tests and systematically diagnose defects in {clean_title}.",
                         "prerequisites": ["c4", "c5"],
                     },
                     {
                         "key": "c7",
-                        "title": f"End-to-End Capstone Architecture",
+                        "title": "End-to-End Capstone Architecture",
                         "summary": f"Apply {clean_title} cohesively to deliver: {clean_goal}.",
                         "prerequisites": ["c5", "c6"],
                     },
@@ -406,116 +406,39 @@ def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
     return parsed if isinstance(parsed, dict) else None
 
 
-def _is_acyclic_adding_edge(
-    adj: dict[str, set[str]], src: str, dst: str
-) -> bool:
-    """Return True if adding edge src -> dst does not introduce a cycle."""
-    if src == dst:
-        return False
-    # If dst can already reach src, adding src -> dst creates a cycle.
-    stack = [dst]
-    visited: set[str] = set()
-    while stack:
-        node = stack.pop()
-        if node == src:
-            return False
-        if node in visited:
-            continue
-        visited.add(node)
-        stack.extend(adj.get(node, ()))
-    return True
-
-
 def parse_and_validate_roadmap(
-    raw_text: str,
-    topic_title: str,
-    topic_goal: str,
+    raw_text: str, topic_title: str, topic_goal: str,
 ) -> dict[str, Any]:
-    """Parse strict JSON roadmap, strip fences, validate acyclic DAG, or return fallback."""
+    """Require a complete ordered DAG. Only the explicit offline provider builds templates."""
     parsed = _extract_json_object(raw_text)
-    if not parsed or not isinstance(parsed.get("modules"), list) or not parsed["modules"]:
-        return build_fallback_roadmap(topic_title, topic_goal)
-
-    cleaned_modules: list[dict[str, Any]] = []
-    seen_keys: set[str] = set()
-    ordered_keys: list[str] = []
-    raw_prereqs_by_key: dict[str, list[str]] = {}
-    concept_refs: dict[str, dict[str, Any]] = {}
-
-    counter = 1
-    for mod_idx, mod in enumerate(parsed["modules"]):
-        if not isinstance(mod, dict):
-            continue
-        raw_concepts = mod.get("concepts")
-        if not isinstance(raw_concepts, list) or not raw_concepts:
-            continue
-        cleaned_concepts: list[dict[str, Any]] = []
-        for concept in raw_concepts:
-            if not isinstance(concept, dict):
-                continue
-            title = str(concept.get("title") or "").strip()
-            if not title:
-                continue
-            key = str(concept.get("key") or f"c{counter}").strip()
-            if not key or key in seen_keys:
-                key = f"c{counter}"
-                while key in seen_keys:
-                    counter += 1
-                    key = f"c{counter}"
-            seen_keys.add(key)
-            ordered_keys.append(key)
-            counter += 1
-
-            summary = str(concept.get("summary") or f"Core concept covering {title}.").strip()
-            prereqs = concept.get("prerequisites")
-            prereq_list = (
-                [str(p).strip() for p in prereqs if isinstance(p, (str, int))]
-                if isinstance(prereqs, list)
-                else []
-            )
-            raw_prereqs_by_key[key] = prereq_list
-
-            item = {
-                "key": key,
-                "title": title,
-                "summary": summary,
-                "prerequisites": [],
-            }
-            concept_refs[key] = item
-            cleaned_concepts.append(item)
-
-        if cleaned_concepts:
-            cleaned_modules.append(
-                {
-                    "title": str(mod.get("title") or f"Module {mod_idx + 1}").strip(),
-                    "description": str(mod.get("description") or "").strip(),
-                    "concepts": cleaned_concepts,
-                }
-            )
-
-    if not cleaned_modules or len(ordered_keys) < 2:
-        return build_fallback_roadmap(topic_title, topic_goal)
-
-    # Validate acyclic edges (ignore self-loops, unknown keys, forward/cyclic edges)
-    key_position = {k: idx for idx, k in enumerate(ordered_keys)}
-    adj: dict[str, set[str]] = {k: set() for k in ordered_keys}
-
-    for key in ordered_keys:
-        valid_prereqs: list[str] = []
-        for prereq in raw_prereqs_by_key.get(key, []):
-            if prereq not in key_position or prereq == key:
-                continue
-            # Prefer topological forward order (earlier -> later) and guarantee acyclicity
-            if key_position[prereq] >= key_position[key]:
-                continue
-            if prereq in valid_prereqs:
-                continue
-            if _is_acyclic_adding_edge(adj, prereq, key):
-                adj[prereq].add(key)
-                valid_prereqs.append(prereq)
-        concept_refs[key]["prerequisites"] = valid_prereqs
-
-    return {"modules": cleaned_modules}
+    modules = parsed.get("modules") if parsed else None
+    if not isinstance(modules, list) or not modules:
+        raise ValueError("No roadmap modules were returned.")
+    seen: set[str] = set()
+    for module in modules:
+        if not isinstance(module, dict) or not isinstance(module.get("title"), str) or not module["title"].strip():
+            raise ValueError("A roadmap module is missing its title.")
+        concepts = module.get("concepts")
+        if not isinstance(concepts, list) or not concepts:
+            raise ValueError("A roadmap module is empty.")
+        for item in concepts:
+            if not isinstance(item, dict) or not all(
+                isinstance(item.get(field), str) and item[field].strip() for field in ("key", "title")
+            ):
+                raise ValueError("Every concept needs a key and title.")
+            key = item["key"].strip()
+            requires = item.get("prerequisites", [])
+            if key in seen:
+                raise ValueError("Duplicate concept key.")
+            if (not isinstance(requires, list)
+                    or any(not isinstance(k, str) or k not in seen for k in requires)
+                    or len(set(requires)) != len(requires)):
+                raise ValueError("Prerequisites must refer to distinct earlier concepts.")
+            seen.add(key)
+            item["key"] = key
+    if len(seen) < 2:
+        raise ValueError("Incomplete roadmap.")
+    return {"modules": modules}
 
 
 def build_handoff_brief(

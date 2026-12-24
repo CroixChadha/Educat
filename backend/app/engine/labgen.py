@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Mapping, Sequence
 
-from app.workspaces.manager import count_test_results, is_read_only_path, workspace_manager
+from app.workspaces.manager import count_test_results, is_read_only_path, runner_problem, workspace_manager
 
 LabKind = Literal["concept", "debug", "boss"]
 MAX_ATTEMPTS = 3
@@ -392,8 +392,9 @@ async def _run(package: LabPackage, sources: Mapping[str, str]) -> dict[str, Any
         result = await workspace_manager.run_tests(
             folder, package.language, timeout_seconds=VERIFY_TIMEOUT_S
         )
-        if result["exit_code"] in (126, 127):  # no sandbox / no Godot or Node: not the lab's fault
-            raise RuntimeError(result["stderr"])
+        problem = runner_problem(result)
+        if problem:
+            raise RuntimeError(problem)
         return result
     finally:
         shutil.rmtree(folder, ignore_errors=True)

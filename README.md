@@ -64,6 +64,10 @@ Builds `frontend/dist` if missing (pass `--rebuild` to force a fresh build) and 
 ./scripts/start.sh --rebuild
 ```
 
+### Profile safety
+
+See [the recovery instructions](HOW_TO_RUN.md#protecting-and-restoring-a-profile) before an upgrade. Existing roadmaps are protected from replacement. Select another model explicitly if your chosen model is unavailable. Lab execution and generated lab verification require supported macOS isolation. Windows supports studying and editing saved exercises while local execution is disabled.
+
 ### Windows Quickstart (PowerShell)
 ```powershell
 .\scripts\setup.ps1

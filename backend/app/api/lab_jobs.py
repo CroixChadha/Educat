@@ -43,6 +43,7 @@ from app.models.schemas import (
 from app.providers.base import AgentProvider, ProviderError, TurnContext
 from app.providers.registry import get_provider, get_task_provider_id
 from app.workspaces.manager import workspace_manager
+from app.workspaces.sandbox import require_sandbox, SandboxUnavailable
 
 router = APIRouter(prefix="/api", tags=["labs"])
 logger = logging.getLogger(__name__)
@@ -72,6 +73,10 @@ class _Job:
 _jobs: OrderedDict[str, _Job] = OrderedDict()
 
 
+def topic_has_running_job(topic_id: str) -> bool:
+    return any(job.running and job.topic["id"] == topic_id for job in _jobs.values())
+
+
 async def cancel_all() -> None:
     """Stop every running job (app shutdown)."""
     tasks = [j.task for j in _jobs.values() if j.task and not j.task.done()]
@@ -91,8 +96,7 @@ async def _save_lab(job: _Job, package: LabPackage, detail: dict[str, Any]) -> E
     if not title.lower().startswith((prefix.lower(), "practice lab")):
         title = f"{prefix}: {title}"
     path = workspace_manager.create_generated_lab(
-        topic_slug=job.topic["slug"],
-        concept_title=anchor["title"],
+        topic_id=job.topic["id"],
         exercise_id=exercise_id,
         title=title,
         readme=f"{package.task}\n\n{_GUARDRAILS}",
@@ -234,11 +238,10 @@ def _start_job(
     module_id: str | None = None,
 ) -> LabJobOut:
     provider = get_provider(get_task_provider_id("lab", provider_id))
-    if not provider.is_available():
-        raise HTTPException(
-            status_code=503,
-            detail=f"{provider.name} isn't available right now. Pick another model and try again.",
-        )
+    try:
+        require_sandbox()
+    except SandboxUnavailable as exc:
+        raise HTTPException(503, str(exc)) from exc
     if provider.id == "mock" and language != "python":
         raise HTTPException(
             status_code=400, detail="The offline tutor only has Python labs. Pick another model."

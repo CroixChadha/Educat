@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-import json
 from typing import Any
+
+from fastapi import HTTPException
 
 try:
     from mcp.server.mcpserver import MCPServer as FastMCP
@@ -12,7 +13,7 @@ from app.db.database import init_db, open_db
 from app.db.helpers import (
     get_topic_detail,
     new_id,
-    replace_topic_roadmap,
+    initialize_topic_roadmap,
     row_to_editor_comment,
     row_to_exercise,
     row_to_misconception,
@@ -20,7 +21,8 @@ from app.db.helpers import (
     utc_now_iso,
 )
 from app.editor.live_context import live_editor_store
-from app.engine.mastery import record_event, record_lab_run, set_level_by_hand
+from app.engine.lab_runs import run_attempt
+from app.engine.mastery import record_event, set_level_by_hand
 from app.engine.pedagogy import parse_and_validate_roadmap
 from app.workspaces.manager import workspace_manager
 
@@ -89,8 +91,12 @@ async def propose_roadmap(topic_id: str, roadmap_json: str) -> dict[str, Any]:
         if topic is None:
             return {"error": f"Topic '{topic_id}' not found."}
 
-        roadmap = parse_and_validate_roadmap(roadmap_json, topic["title"], topic["goal"])
-        detail = await replace_topic_roadmap(db, topic_id, roadmap)
+        try:
+            roadmap = parse_and_validate_roadmap(roadmap_json, topic["title"], topic["goal"])
+            detail = await initialize_topic_roadmap(db, topic_id, roadmap)
+        except ValueError as exc:
+            return {"error": str(exc)}
+        await db.commit()
         return detail
 
 
@@ -193,7 +199,7 @@ async def scaffold_lab(concept_id: str, language: str = "python") -> dict[str, A
 
         ex_id = new_id()
         scaffolded = workspace_manager.scaffold_exercise(
-            topic_slug=row["topic_slug"],
+            topic_id=row["topic_id"],
             concept_title=row["title"],
             concept_summary=row["summary"],
             language=language,
@@ -234,37 +240,10 @@ async def scaffold_lab(concept_id: str, language: str = "python") -> dict[str, A
 async def run_lab_tests(exercise_id: str) -> dict[str, Any]:
     """Run an exercise's automated test suite and return structured pass/fail output."""
     async with open_db() as db:
-        cur = await db.execute("SELECT * FROM exercises WHERE id = ?", (exercise_id,))
-        ex = await cur.fetchone()
-        if ex is None:
-            return {"error": f"Exercise '{exercise_id}' not found."}
-
-        result = await workspace_manager.run_tests(ex["workspace_path"], ex["language"])
-        combined_output = "\n".join(
-            part for part in (result["stdout"].strip(), result["stderr"].strip()) if part
-        )
-        new_status = "passed" if result["passed"] else "in_progress"
-        now = utc_now_iso()
-
-        await db.execute(
-            """
-            UPDATE exercises
-            SET status = ?, last_run_output = ?, updated_at = ?
-            WHERE id = ?
-            """,
-            (new_status, combined_output, now, exercise_id),
-        )
-        await record_lab_run(db, dict(ex), passed=bool(result["passed"]))
-        if result["passed"]:
-            await db.execute(
-                "UPDATE exercises SET solution_unlocked = 1 WHERE id = ?", (exercise_id,)
-            )
-        await touch_topic_last_studied(db, ex["topic_id"])
-        await db.commit()
-
-        ex_cur = await db.execute("SELECT * FROM exercises WHERE id = ?", (exercise_id,))
-        updated_ex = row_to_exercise(await ex_cur.fetchone())
-        return {**result, "exercise": updated_ex}
+        try:
+            return await run_attempt(db, exercise_id)
+        except HTTPException as exc:
+            return {"error": exc.detail, "status": exc.status_code}
 
 
 @mcp.tool()
