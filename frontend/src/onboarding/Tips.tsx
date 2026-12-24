@@ -13,7 +13,7 @@ const TIPS: Record<TipId, { icon: React.ComponentType<{ className?: string }>; t
     text: "You feel sure about something that nothing backs up yet. A two-minute check settles it.",
   },
   cards: { icon: Brain, title: "Cards to recall", text: "These are from what you studied. Answer in your own words." },
-  voice: { icon: Mic, title: "Welcome back", text: "You can also talk it through. Turn on Voice Mode above your tutor." },
+  voice: { icon: Mic, title: "Welcome back", text: "You can also talk it through. The microphone in the answer box turns voice on." },
 };
 
 /** One small tip, the first time something comes up, and never more than one per visit. */
@@ -34,8 +34,8 @@ export const Tips: React.FC = () => {
   return (
     <aside
       role="status"
-      // In Study, on the tutor's side: the tips there are about the lab on the right
-      className={`fixed bottom-5 ${activeView === "study" ? "left-[112px]" : "right-5"} z-40 w-[330px] px-[18px] py-4 flex gap-3.5 rounded-[11px] border border-ink/60 bg-pick-soft text-ink shadow-xl`}
+      // In Study, on the tutor's side and above the answer box: the tips there are about the lab
+      className={`fixed ${activeView === "study" ? "bottom-[152px] left-[112px]" : "bottom-5 right-5"} z-40 w-[330px] px-[18px] py-4 flex gap-3.5 rounded-[11px] border border-ink/60 bg-pick-soft text-ink shadow-xl`}
     >
       <Icon className="h-[25px] w-[25px] shrink-0 mt-0.5" />
       <div className="flex flex-col items-start gap-1">

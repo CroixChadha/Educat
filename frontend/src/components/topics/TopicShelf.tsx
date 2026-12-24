@@ -1,16 +1,11 @@
 import React from "react";
 import { AlertTriangle, ArrowRight, Bug, Check, FlaskConical, NotePage, Swords } from "../icons";
 import { useAppStore } from "../../stores/useAppStore";
-import type { BossFight, Exercise, ExerciseStatus } from "../../types/api";
-import { formatDay } from "../../utils/format";
+import type { BossFight, Exercise } from "../../types/api";
+import { LAB_STATUS, formatDay } from "../../utils/format";
 
 type IconType = React.ComponentType<{ className?: string }>;
 
-const LAB_STATUS: Record<ExerciseStatus, string> = {
-  not_started: "Not started",
-  in_progress: "Started",
-  passed: "Passed",
-};
 const LAB_ICONS: Record<string, IconType> = { boss: Swords, debug: Bug };
 
 /** Along the bottom: the labs, notes and mistakes of the whole topic. */

@@ -110,6 +110,9 @@ export interface InteractiveCodeEditorProps {
   externalHighlights?: EditorHighlight[];
   revealLineRequest?: { line: number; nonce: number } | null;
   injectedComments?: EditorComment[];
+  /** Only a few small buttons over the code, instead of the bar above it. */
+  quiet?: boolean;
+  fontSize?: number;
 }
 
 interface ComposerState {
@@ -305,6 +308,8 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
   externalHighlights,
   revealLineRequest,
   injectedComments,
+  quiet = false,
+  fontSize = 13,
 }) => {
   // Monaco refs
   const editorRef = useRef<MonacoCodeEditor | null>(null);
@@ -1204,6 +1209,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
   return (
     <div className="flex flex-col w-full h-full min-h-0 bg-[#211410]" style={{ height }}>
       {/* Subtle Live Sync, Highlights & Comment Action Strip */}
+      {!quiet && (
       <div className="shrink-0 px-3.5 py-2 border-b border-hairline bg-sidebar flex items-center justify-between gap-2 flex-wrap text-1xs">
         <div className="flex items-center gap-2.5 min-w-0">
           {/* WS Telemetry Status */}
@@ -1318,9 +1324,50 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
           </button>
         </div>
       </div>
+      )}
 
       {/* Main Editor Viewport + ViewZone-Synced Inline Comment Overlay */}
       <div className="flex-1 min-h-0 relative overflow-hidden">
+        {quiet && (
+          <div className="always-dark absolute top-1.5 right-4 z-30 flex items-center gap-1 text-ink">
+            {(wsStatus === "offline" || wsStatus === "reconnecting") && (
+              <span
+                title="Your tutor can’t point at lines in your code until this is back. Your code is still saved."
+                className="px-2 text-[14px] text-ink-muted"
+              >
+                {wsBadgeMeta[wsStatus].text}
+              </span>
+            )}
+            {agentHighlights.length > 0 && (
+              <button type="button" onClick={() => setAgentHighlights([])} className="btn-tool min-h-[36px] bg-canvas">
+                Clear highlights
+              </button>
+            )}
+            {fileComments.length > 0 && (
+              <button
+                type="button"
+                aria-pressed={showCommentsDrawer}
+                onClick={() => setShowCommentsDrawer((v) => !v)}
+                title="All comments on this file"
+                className="btn-tool min-h-[36px] bg-canvas"
+              >
+                <MessageSquare className="h-[17px] w-[17px]" />
+                {fileComments.length}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() =>
+                openComposer(selectionRange.startLine || cursorLine, selectionRange.endLine || cursorLine)
+              }
+              title={`Comment on ${composerTargetLabel}`}
+              aria-label={`Comment on ${composerTargetLabel}`}
+              className="btn-icon grid place-items-center h-9 w-9 bg-canvas"
+            >
+              <MessageSquarePlus className="h-[19px] w-[19px]" />
+            </button>
+          </div>
+        )}
         <Editor
           path={`${contextId}/${filePath}`}
           height="100%"
@@ -1348,8 +1395,8 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
             readOnly,
             glyphMargin: true,
             minimap: { enabled: false },
-            fontSize: 13,
-            lineHeight: 20,
+            fontSize,
+            lineHeight: Math.round(fontSize * 1.55),
             fontFamily: EDITOR_FONT,
             scrollBeyondLastLine: false,
             automaticLayout: true,
