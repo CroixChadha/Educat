@@ -13,7 +13,7 @@ import {
   Settings,
   ShieldCheck,
   Trash2,
-} from "lucide-react";
+} from "./icons";
 import { useAppStore } from "../stores/useAppStore";
 import { useThemeStore } from "../stores/useThemeStore";
 import type { NavView } from "../types/api";
@@ -85,7 +85,7 @@ export const Sidebar: React.FC = () => {
           type="button"
           data-tour="new-topic-btn"
           onClick={() => setNewTopicModalOpen(true)}
-          className="app-no-drag mt-4 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+          className="btn-main app-no-drag mt-4 w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium"
         >
           <Plus className="h-3.5 w-3.5" />
           New Topic
@@ -94,7 +94,7 @@ export const Sidebar: React.FC = () => {
 
       {/* Primary Navigation */}
       <div className="px-3 py-3.5 border-b border-hairline">
-        <div className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+        <div className="px-2 pb-1.5 text-2xs font-semibold uppercase tracking-wider text-ink-faint">
           Workspace
         </div>
         <nav className="space-y-1" data-tour="sidebar-nav">
@@ -138,13 +138,13 @@ export const Sidebar: React.FC = () => {
                 </span>
                 {badge !== null && (
                   <span
-                    className={`px-1.5 py-0.5 text-[10px] rounded-full font-semibold ${
+                    className={`px-1.5 py-0.5 text-2xs rounded-full font-semibold ${
                       isRecallDueBadge
                         ? active
                           ? "bg-accent text-accent-fg"
-                          : "bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-600/30 dark:border-amber-400/35"
+                          : "bg-check-soft text-check-ink border border-ink/25"
                         : active
-                        ? "bg-accent/15 text-accent"
+                        ? "bg-pick text-accent"
                         : "bg-elevated text-ink-muted"
                     }`}
                   >
@@ -160,7 +160,7 @@ export const Sidebar: React.FC = () => {
       {/* Topics List */}
       <div className="flex-1 overflow-y-auto px-3 py-3.5">
         <div className="flex items-center justify-between px-2 pb-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+          <span className="text-2xs font-semibold uppercase tracking-wider text-ink-faint">
             Topics ({topics.length})
           </span>
         </div>
@@ -218,7 +218,7 @@ export const Sidebar: React.FC = () => {
                       >
                         {topic.title}
                       </p>
-                      <div className="mt-1 flex items-center gap-2 text-[10px] text-ink-faint">
+                      <div className="mt-1 flex items-center gap-2 text-2xs text-ink-faint">
                         <span>
                           {topic.mastered_count}/{topic.concept_count} mastered
                         </span>
@@ -235,7 +235,7 @@ export const Sidebar: React.FC = () => {
                           setConfirmDeleteId(null);
                           void deleteTopic(topic.id);
                         }}
-                        className="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35 text-[10px] font-medium hover:bg-rose-500/25"
+                        className="px-1.5 py-0.5 rounded-md bg-alert-soft text-alert-ink border border-ink/25 text-2xs font-medium hover:bg-alert-soft"
                       >
                         Delete?
                       </button>
@@ -247,7 +247,7 @@ export const Sidebar: React.FC = () => {
                           e.stopPropagation();
                           setConfirmDeleteId(topic.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-ink-faint hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-opacity"
+                        className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-ink-faint hover:text-alert-ink hover:bg-alert-soft transition-opacity"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -257,13 +257,7 @@ export const Sidebar: React.FC = () => {
                   {/* Mastery progress bar */}
                   <div className="mt-2 h-1 w-full rounded-full bg-elevated overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        pct >= 80
-                          ? "bg-emerald-500"
-                          : pct >= 35
-                          ? "bg-amber-500"
-                          : "bg-accent"
-                      }`}
+                      className="h-full rounded-full transition-all duration-300 bg-accent"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -295,7 +289,7 @@ export const Sidebar: React.FC = () => {
             />
             <span>Settings</span>
           </span>
-          <span className="text-[10px] text-ink-faint">Models &amp; SSH</span>
+          <span className="text-2xs text-ink-faint">Models &amp; SSH</span>
         </button>
 
         <div className="flex items-center gap-1.5">
@@ -305,7 +299,7 @@ export const Sidebar: React.FC = () => {
             title="Customize theme, colors, and UI typography"
             className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors border ${
               customizerOpen
-                ? "bg-accent/15 text-accent border-accent/30"
+                ? "bg-pick text-accent border-accent/30"
                 : "bg-card text-ink-muted hover:text-ink hover:bg-elevated border-hairline"
             }`}
           >
@@ -319,7 +313,7 @@ export const Sidebar: React.FC = () => {
             title="Toggle interactive step-by-step tutorial"
             className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors border ${
               tutorialOpen
-                ? "bg-accent/15 text-accent border-accent/30"
+                ? "bg-pick text-accent border-accent/30"
                 : "bg-card text-ink-muted hover:text-ink hover:bg-elevated border-hairline"
             }`}
           >

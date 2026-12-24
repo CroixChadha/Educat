@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Loader2, Sparkles, X } from "lucide-react";
+import { Loader2, Sparkles, X } from "./icons";
 import { useAppStore } from "../stores/useAppStore";
 
 const PRESETS = [
@@ -97,14 +97,14 @@ export const NewTopicModal: React.FC = () => {
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-hairline bg-sidebar/50">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-accent/15 border border-accent/25 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-xl bg-pick border border-accent/25 flex items-center justify-center">
               <Sparkles className="h-4 w-4 text-accent" />
             </div>
             <div>
               <h3 className="font-editorial text-base font-semibold text-ink">
                 Create Learning Topic
               </h3>
-              <p className="text-[11px] text-ink-muted">
+              <p className="text-1xs text-ink-muted">
                 Synthesize a structured prerequisite DAG and interactive lab track
               </p>
             </div>
@@ -113,7 +113,7 @@ export const NewTopicModal: React.FC = () => {
             type="button"
             disabled={submitting}
             onClick={() => setNewTopicModalOpen(false)}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
+            className="btn-icon p-1.5"
           >
             <X className="h-4 w-4" />
           </button>
@@ -122,7 +122,7 @@ export const NewTopicModal: React.FC = () => {
         <form onSubmit={(e) => void handleSubmit(e)} className="p-5 space-y-4">
           {/* Quick Presets */}
           <div data-tour="modal-topic-presets">
-            <span className="text-[11px] font-medium text-ink-muted">
+            <span className="text-1xs font-medium text-ink-muted">
               Quick presets:
             </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -134,7 +134,7 @@ export const NewTopicModal: React.FC = () => {
                     setTitle(preset.title);
                     setGoal(preset.goal);
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[11px] bg-elevated/80 hover:bg-elevated text-ink-muted hover:text-ink border border-hairline transition-colors"
+                  className="px-2.5 py-1 rounded-lg text-1xs bg-elevated/80 hover:bg-elevated text-ink-muted hover:text-ink border border-hairline transition-colors"
                 >
                   {preset.title}
                 </button>
@@ -213,7 +213,7 @@ export const NewTopicModal: React.FC = () => {
           </div>
 
           {error && (
-            <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2 text-xs text-rose-700 dark:text-rose-300">
+            <div className="rounded-xl bg-alert-soft border border-ink/25 px-3.5 py-2 text-xs text-alert-ink">
               {error}
             </div>
           )}
@@ -231,7 +231,7 @@ export const NewTopicModal: React.FC = () => {
               type="submit"
               data-tour="modal-topic-submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors"
+              className="btn-main flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-50"
             >
               {submitting ? (
                 <>

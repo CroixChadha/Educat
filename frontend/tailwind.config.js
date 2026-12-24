@@ -4,6 +4,12 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      borderRadius: { md: "5px", lg: "7px", xl: "8px", "2xl": "10px" },
+      fontSize: {
+        "2xs": ["11.5px", "16px"],
+        "1xs": ["12.5px", "17px"],
+        xs: ["13.5px", "19px"],
+      },
       fontFamily: {
         editorial: ["var(--lh-font-heading)", "Georgia", "serif"],
         sans: [
@@ -13,6 +19,7 @@ export default {
           "sans-serif",
         ],
         mono: [
+          "Reddit Mono Variable",
           "SF Mono",
           "JetBrains Mono",
           "Fira Code",
@@ -36,6 +43,23 @@ export default {
           DEFAULT: "rgb(var(--lh-accent) / <alpha-value>)",
           fg: "rgb(var(--lh-accent-fg) / <alpha-value>)",
         },
+        // Selected or switched on
+        pick: {
+          DEFAULT: "rgb(var(--lh-pick) / <alpha-value>)",
+          soft: "rgb(var(--lh-pick-soft) / <alpha-value>)",
+        },
+        // Logo colors, one meaning each (see LOGO_COLORS in useThemeStore.ts).
+        // `-ink` is the readable version for text and icons, `-soft` the background behind it.
+        ...Object.fromEntries(
+          ["learn", "go", "alert", "check"].map((role) => [
+            role,
+            {
+              DEFAULT: `rgb(var(--lh-${role}) / <alpha-value>)`,
+              ink: `rgb(var(--lh-${role}-ink) / <alpha-value>)`,
+              soft: `rgb(var(--lh-${role}-soft) / <alpha-value>)`,
+            },
+          ])
+        ),
         surface: {
           950: "rgb(var(--lh-canvas) / <alpha-value>)",
           900: "rgb(var(--lh-sidebar) / <alpha-value>)",

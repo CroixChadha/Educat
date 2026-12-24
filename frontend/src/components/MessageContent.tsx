@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { BookmarkPlus, Code2, Loader2 } from "lucide-react";
+import { BookmarkPlus, Code2, Loader2 } from "./icons";
+import { LOGO_COLORS } from "../stores/useThemeStore";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useThemeStore } from "../stores/useThemeStore";
@@ -26,7 +27,23 @@ async function loadMermaid(): Promise<MermaidApi> {
   const mermaid = await mermaidPromise;
   const theme = currentTheme();
   if (initializedTheme !== theme) {
-    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme });
+    const dark = theme === "dark";
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: "base",
+      themeVariables: {
+        darkMode: dark,
+        fontFamily: "Bricolage Grotesque Variable, sans-serif",
+        background: dark ? "#2D1C16" : "#FFFDF9",
+        primaryColor: dark ? "#573B43" : LOGO_COLORS.learn,
+        secondaryColor: dark ? "#3A261E" : "#FDEFD3",
+        tertiaryColor: dark ? "#3A261E" : "#FBEACB",
+        primaryTextColor: dark ? "#FDEFD3" : "#46241A",
+        primaryBorderColor: dark ? "#ECB6DC" : "#643A27",
+        lineColor: dark ? "#CDB3A0" : "#643A27",
+      },
+    });
     initializedTheme = theme;
   }
   return mermaid;
@@ -62,14 +79,14 @@ const MermaidDiagram: React.FC<{
   return (
     <div className="rounded-xl border border-hairline bg-canvas font-sans not-italic">
       <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-hairline">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+        <span className="text-2xs font-semibold uppercase tracking-wider text-ink-faint">
           Diagram
         </span>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => setShowSource((v) => !v)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] text-ink-muted hover:bg-elevated"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-2xs text-ink-muted hover:bg-elevated"
             title="Show the Mermaid source"
           >
             <Code2 className="h-3 w-3" />
@@ -79,7 +96,7 @@ const MermaidDiagram: React.FC<{
             <button
               type="button"
               onClick={() => onSave(code)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] text-accent hover:bg-elevated"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-2xs text-accent hover:bg-elevated"
               title="Append this diagram to the concept's note"
             >
               <BookmarkPlus className="h-3 w-3" />
@@ -90,7 +107,7 @@ const MermaidDiagram: React.FC<{
       </div>
       <div className="p-3 overflow-x-auto">
         {error ? (
-          <div className="text-[11px] text-rose-600 dark:text-rose-300">
+          <div className="text-1xs text-alert-ink">
             Could not draw this diagram ({error.split("\n")[0]}). Source below.
           </div>
         ) : svg ? (
@@ -100,12 +117,12 @@ const MermaidDiagram: React.FC<{
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         ) : (
-          <div className="inline-flex items-center gap-2 text-[11px] text-ink-muted">
+          <div className="inline-flex items-center gap-2 text-1xs text-ink-muted">
             <Loader2 className="h-3 w-3 animate-spin" /> Drawing diagram…
           </div>
         )}
         {(showSource || error) && (
-          <pre className="mt-2 text-[11px] font-mono whitespace-pre overflow-x-auto text-ink-muted">
+          <pre className="mt-2 text-1xs font-mono whitespace-pre overflow-x-auto text-ink-muted">
             {code}
           </pre>
         )}
@@ -135,9 +152,9 @@ const CodeBlock: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
     return <MermaidDiagram code={code} onSave={onSaveDiagram} />;
   }
   return (
-    <pre className="rounded-xl border border-hairline bg-canvas px-3 py-2 text-[12px] leading-relaxed font-mono whitespace-pre overflow-x-auto">
+    <pre className="rounded-xl border border-hairline bg-canvas px-3 py-2 text-xs leading-relaxed font-mono whitespace-pre overflow-x-auto">
       {lang && (
-        <span className="block text-[9px] uppercase tracking-wider text-ink-faint mb-1 font-sans">
+        <span className="block text-2xs uppercase tracking-wider text-ink-faint mb-1 font-sans">
           {lang}
         </span>
       )}

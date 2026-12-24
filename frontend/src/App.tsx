@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { RefreshCw, WifiOff } from "lucide-react";
+import { RefreshCw, WifiOff } from "./components/icons";
 import { buildWsUrl } from "./api/client";
 import { ConceptCheckModal } from "./components/ConceptCheckModal";
 import { NewTopicModal } from "./components/NewTopicModal";
@@ -182,9 +182,9 @@ export const App: React.FC = () => {
         <TopBar />
 
         {bootstrapped && !backendConnected && (
-          <div className="shrink-0 px-6 py-2 bg-rose-500/10 border-b border-rose-500/25 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-rose-800 dark:text-rose-200">
-              <WifiOff className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+          <div className="shrink-0 px-6 py-2 bg-alert-soft border-b border-ink/25 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-alert-ink">
+              <WifiOff className="h-3.5 w-3.5 text-alert-ink shrink-0" />
               <span>
                 The Educat backend is not reachable at{" "}
                 <code className="font-mono">127.0.0.1:8420</code>. Start the
@@ -194,7 +194,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={() => void bootstrap()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-100 border border-rose-500/35 shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-1xs font-medium bg-alert-soft hover:bg-alert-soft text-alert-ink border border-ink/25 shrink-0 transition-colors"
             >
               <RefreshCw className="h-3 w-3" />
               Retry

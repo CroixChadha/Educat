@@ -8,6 +8,8 @@ import type {
   TutorMode,
 } from "../types/api";
 
+import { LOGO_COLORS } from "../stores/useThemeStore";
+
 // CRITICAL: JS/cron weekday indexing (0 = Sun, 1 = Mon, ..., 6 = Sat)
 export const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 export const DEFAULT_WEEKLY_DAYS: number[] = [1, 3, 5]; // Mon, Wed, Fri
@@ -33,30 +35,27 @@ export const MASTERY_META: Record<
   },
   exposed: {
     label: "Exposed",
-    badgeClass:
-      "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-600/25 dark:border-sky-400/30",
-    dotClass: "bg-sky-600 dark:bg-sky-400",
-    ringClass: "border-sky-600/35 dark:border-sky-400/40",
-    barClass: "bg-sky-600 dark:bg-sky-400",
-    hex: "#0284c7",
+    badgeClass: "bg-check-soft text-check-ink border-ink/25",
+    dotClass: "bg-check",
+    ringClass: "border-ink/35",
+    barClass: "bg-check",
+    hex: LOGO_COLORS.check,
   },
   practicing: {
     label: "Practicing",
-    badgeClass:
-      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/30",
-    dotClass: "bg-amber-500 dark:bg-amber-400",
-    ringClass: "border-amber-600/35 dark:border-amber-400/40",
-    barClass: "bg-amber-500 dark:bg-amber-400",
-    hex: "#d97706",
+    badgeClass: "bg-go-soft text-go-ink border-ink/25",
+    dotClass: "bg-go",
+    ringClass: "border-ink/35",
+    barClass: "bg-go",
+    hex: LOGO_COLORS.go,
   },
   mastered: {
     label: "Mastered",
-    badgeClass:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30",
-    dotClass: "bg-emerald-600 dark:bg-emerald-400",
-    ringClass: "border-emerald-600/40 dark:border-emerald-400/45",
-    barClass: "bg-emerald-600 dark:bg-emerald-400",
-    hex: "#059669",
+    badgeClass: "bg-learn-soft text-learn-ink border-ink/25",
+    dotClass: "bg-learn",
+    ringClass: "border-ink/35",
+    barClass: "bg-learn",
+    hex: LOGO_COLORS.learn,
   },
 };
 
@@ -67,25 +66,22 @@ export const TUTOR_MODE_META: Record<
   explain: {
     label: "Explain",
     shortDesc: "Crisp mental models, minimal example & comprehension check",
-    accentClass: "text-accent bg-accent/10 border-accent/35",
+    accentClass: "text-accent bg-pick border-accent/35",
   },
   socratic: {
     label: "Socratic",
     shortDesc: "Guided questions that probe edge cases without spoiling answers",
-    accentClass:
-      "text-violet-700 dark:text-violet-300 bg-violet-500/10 border-violet-600/25 dark:border-violet-400/35",
+    accentClass: "text-accent bg-pick border-accent/35",
   },
   feynman: {
     label: "Feynman",
     shortDesc: "Teach it back in plain words; coach spots jargon & gaps",
-    accentClass:
-      "text-amber-800 dark:text-amber-300 bg-amber-500/15 border-amber-600/25 dark:border-amber-400/35",
+    accentClass: "text-accent bg-pick border-accent/35",
   },
   lab_coach: {
     label: "Lab Coach",
     shortDesc: "Read-only pair mentor inspecting your code & test failures",
-    accentClass:
-      "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-600/25 dark:border-emerald-400/35",
+    accentClass: "text-accent bg-pick border-accent/35",
   },
 };
 
@@ -100,12 +96,12 @@ export const EXERCISE_STATUS_META: Record<
   in_progress: {
     label: "In Progress",
     badgeClass:
-      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/30",
+      "bg-check-soft text-check-ink border-ink/25",
   },
   passed: {
     label: "Passed",
     badgeClass:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30",
+      "bg-go-soft text-go-ink border-ink/25",
   },
 };
 
@@ -121,13 +117,13 @@ export const RESOURCE_STATUS_META: Record<
   in_progress: {
     label: "In Progress",
     badgeClass:
-      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/30",
+      "bg-check-soft text-check-ink border-ink/25",
     next: "done",
   },
   done: {
     label: "Done",
     badgeClass:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30",
+      "bg-go-soft text-go-ink border-ink/25",
     next: "todo",
   },
 };
@@ -165,7 +161,7 @@ export const FRESHNESS_META: Record<
   due: {
     label: "Due",
     title: "Time to review this",
-    badgeClass: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-600/25 dark:border-rose-400/30",
+    badgeClass: "bg-alert-soft text-alert-ink border-ink/25",
   },
 };
 

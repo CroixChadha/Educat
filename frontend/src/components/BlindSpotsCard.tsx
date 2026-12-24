@@ -45,7 +45,7 @@ export const BlindSpotsCard: React.FC = () => {
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-ink">
                   {spot.title}{" "}
-                  <span className="font-mono text-[11px] font-normal text-ink-muted">
+                  <span className="font-mono text-1xs font-normal text-ink-muted">
                     {Math.round(spot.confidence_score * 100)}% confident
                   </span>
                 </p>
@@ -58,7 +58,7 @@ export const BlindSpotsCard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openCheck(spot.concept_id)}
-                className="shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+                className="btn-second shrink-0 px-3 py-1.5 text-xs font-medium"
               >
                 Test me
               </button>

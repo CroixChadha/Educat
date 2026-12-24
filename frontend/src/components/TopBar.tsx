@@ -16,7 +16,7 @@ import {
   Sun,
   Wifi,
   WifiOff,
-} from "lucide-react";
+} from "./icons";
 import { api } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
 import { useThemeStore } from "../stores/useThemeStore";
@@ -169,10 +169,10 @@ export const TopBar: React.FC = () => {
   const renderTopicDropdownMenu = () => (
     <div className="absolute left-0 mt-1.5 w-80 rounded-2xl bg-card border border-hairline shadow-xl py-1.5 z-50">
       <div className="px-3.5 py-2 border-b border-hairline flex items-center justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+        <p className="text-2xs font-semibold uppercase tracking-wider text-ink-muted">
           Switch Topic
         </p>
-        <span className="text-[10px] font-mono text-ink-faint">
+        <span className="text-2xs font-mono text-ink-faint">
           {topics.length} {topics.length === 1 ? "track" : "tracks"}
         </span>
       </div>
@@ -196,7 +196,7 @@ export const TopBar: React.FC = () => {
                 }
               }}
               className={`w-full text-left px-3.5 py-2 flex items-center justify-between gap-2.5 transition-colors ${
-                isSelected ? "bg-accent/10" : "hover:bg-elevated/70"
+                isSelected ? "bg-pick-soft" : "hover:bg-elevated/70"
               }`}
             >
               <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -207,13 +207,13 @@ export const TopBar: React.FC = () => {
                   <p className="text-xs font-medium text-ink truncate">
                     {topic.title}
                   </p>
-                  <p className="text-[10px] text-ink-faint truncate">
+                  <p className="text-2xs text-ink-faint truncate">
                     {topic.mastered_count}/{topic.concept_count} mastered •{" "}
                     <span className="font-mono">{topic.provider}</span>
                   </p>
                 </div>
               </div>
-              <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 shrink-0">
+              <span className="px-1.5 py-0.5 rounded-md text-2xs font-mono font-semibold bg-go-soft text-go-ink border border-ink/25 shrink-0">
                 {pct}%
               </span>
             </button>
@@ -283,8 +283,7 @@ export const TopBar: React.FC = () => {
               {topicMenuOpen && renderTopicDropdownMenu()}
             </div>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 shrink-0">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-1xs font-medium bg-learn-soft text-learn-ink border border-ink/25 shrink-0">
               {Math.round(activeTopic.mastery_percent)}% Mastery
             </span>
             <span className="hidden xl:inline-block text-xs text-ink-faint truncate max-w-[240px]">
@@ -307,7 +306,7 @@ export const TopBar: React.FC = () => {
                 }}
                 aria-expanded={topicMenuOpen}
                 aria-haspopup="listbox"
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-card hover:bg-elevated border border-hairline text-ink shadow-sm transition-colors"
+                className="btn-second inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium"
               >
                 <FolderKanban className="h-3.5 w-3.5 text-accent" />
                 <span>Select Topic</span>
@@ -344,13 +343,13 @@ export const TopBar: React.FC = () => {
                   aria-expanded={topicMenuOpen}
                   aria-haspopup="listbox"
                   title="Quick-switch active topic"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-card hover:bg-elevated border border-hairline text-ink-muted hover:text-ink shadow-sm transition-colors max-w-[240px]"
+                  className="btn-second inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium max-w-[240px]"
                 >
                   <span className="truncate">
                     {activeTopic ? activeTopic.title : "Select Topic"}
                   </span>
                   {activeTopic && (
-                    <span className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 shrink-0">
+                    <span className="text-2xs font-mono font-semibold text-go-ink shrink-0">
                       {Math.round(activeTopic.mastery_percent)}%
                     </span>
                   )}
@@ -383,13 +382,13 @@ export const TopBar: React.FC = () => {
               if (!providerMenuOpen) void refreshProviders();
               setProviderMenuOpen((v) => !v);
             }}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-card hover:bg-elevated border border-hairline text-ink shadow-sm transition-colors"
+            className="btn-second flex items-center gap-2 px-3 py-1.5 text-xs font-medium"
             title="Switch AI provider (mid-session switches automatically hand off context)"
           >
             <Cpu className="h-3.5 w-3.5 text-accent" />
             <span
               className={`h-2 w-2 rounded-full ${
-                currentProviderInfo.available ? "bg-emerald-500" : "bg-amber-500"
+                currentProviderInfo.available ? "bg-go" : "bg-check"
               }`}
             />
             <span className="capitalize">{currentProviderInfo.name}</span>
@@ -399,10 +398,10 @@ export const TopBar: React.FC = () => {
           {providerMenuOpen && (
             <div className="absolute right-0 mt-1.5 w-72 rounded-2xl bg-card border border-hairline shadow-xl py-1.5 z-50">
               <div className="px-3.5 py-2 border-b border-hairline">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                <p className="text-2xs font-semibold uppercase tracking-wider text-ink-muted">
                   AI Provider
                 </p>
-                <p className="text-[11px] text-ink-faint mt-0.5">
+                <p className="text-1xs text-ink-faint mt-0.5">
                   Choose an override for this session or use your task settings.
                 </p>
               </div>
@@ -431,7 +430,7 @@ export const TopBar: React.FC = () => {
                         });
                       }}
                       className={`w-full text-left px-3.5 py-2 flex items-start justify-between gap-2 transition-colors ${
-                        selected ? "bg-accent/10" : "hover:bg-elevated/70"
+                        selected ? "bg-pick-soft" : "hover:bg-elevated/70"
                       }`}
                     >
                       <div className="min-w-0">
@@ -439,7 +438,7 @@ export const TopBar: React.FC = () => {
                           <span
                             className={`h-2 w-2 rounded-full shrink-0 ${
                               provider.available
-                                ? "bg-emerald-500"
+                                ? "bg-go"
                                 : "bg-ink-faint/50"
                             }`}
                           />
@@ -447,21 +446,21 @@ export const TopBar: React.FC = () => {
                             {provider.name}
                           </span>
                           {!provider.id.startsWith("endpoint:") && (
-                            <span className="text-[10px] font-mono text-ink-faint">
+                            <span className="text-2xs font-mono text-ink-faint">
                               {provider.id}
                             </span>
                           )}
                         </div>
                         {provider.notes && (
-                          <p className="text-[10px] text-ink-faint mt-0.5 pl-4 truncate">
+                          <p className="text-2xs text-ink-faint mt-0.5 pl-4 truncate">
                             {provider.notes}
                           </p>
                         )}
                       </div>
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded-md font-medium shrink-0 ${
+                        className={`text-2xs px-1.5 py-0.5 rounded-md font-medium shrink-0 ${
                           provider.available
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-go-soft text-go-ink"
                             : "bg-elevated text-ink-faint"
                         }`}
                       >
@@ -492,7 +491,7 @@ export const TopBar: React.FC = () => {
         <button
           type="button"
           onClick={toggleMode}
-          className="p-2 rounded-xl bg-card hover:bg-elevated border border-hairline text-ink-muted hover:text-ink shadow-sm transition-colors"
+          className="btn-icon p-2"
           title={
             mode === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"
           }
@@ -503,7 +502,7 @@ export const TopBar: React.FC = () => {
           {mode === "light" ? (
             <Moon className="h-3.5 w-3.5" />
           ) : (
-            <Sun className="h-3.5 w-3.5 text-amber-400" />
+            <Sun className="h-3.5 w-3.5 text-check-ink" />
           )}
         </button>
 
@@ -514,7 +513,7 @@ export const TopBar: React.FC = () => {
           onClick={toggleTutorial}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border shadow-sm transition-colors ${
             tutorialOpen
-              ? "bg-accent/15 text-accent border-accent/35"
+              ? "bg-pick text-accent border-accent/35"
               : "bg-card hover:bg-elevated border-hairline text-ink"
           }`}
           title="Toggle the interactive step-by-step tutorial guide"
@@ -532,7 +531,7 @@ export const TopBar: React.FC = () => {
               setProviderMenuOpen(false);
               setMoreMenuOpen((v) => !v);
             }}
-            className="relative p-2 rounded-xl bg-card hover:bg-elevated border border-hairline text-ink-muted hover:text-ink shadow-sm transition-colors"
+            className="btn-icon relative p-2"
             title="More workspace actions & connection status"
             aria-label="More workspace actions"
           >
@@ -543,7 +542,7 @@ export const TopBar: React.FC = () => {
             )}
             {!backendConnected && (
               <span
-                className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-canvas"
+                className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-alert ring-2 ring-canvas"
                 aria-label="Backend offline"
               />
             )}
@@ -594,20 +593,20 @@ export const TopBar: React.FC = () => {
               <div className="my-1.5 border-t border-hairline" />
 
               <div className="px-3.5 py-2 space-y-1">
-                <div className="flex items-center justify-between gap-2 text-[11px]">
+                <div className="flex items-center justify-between gap-2 text-1xs">
                   <span className="flex items-center gap-1.5 font-medium text-ink-muted">
                     {backendConnected ? (
-                      <Wifi className="h-3.5 w-3.5 text-emerald-500" />
+                      <Wifi className="h-3.5 w-3.5 text-go-ink" />
                     ) : (
-                      <WifiOff className="h-3.5 w-3.5 text-rose-500" />
+                      <WifiOff className="h-3.5 w-3.5 text-alert-ink" />
                     )}
                     Educat Backend
                   </span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium ${
+                    className={`px-1.5 py-0.5 rounded-md text-2xs font-medium ${
                       backendConnected
-                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                        : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                        ? "bg-go-soft text-go-ink"
+                        : "bg-alert-soft text-alert-ink"
                     }`}
                   >
                     {backendConnected ? "Connected" : "Offline"}
@@ -615,7 +614,7 @@ export const TopBar: React.FC = () => {
                 </div>
 
                 {isElectron && (
-                  <div className="flex items-center gap-1.5 text-[10px] text-ink-faint">
+                  <div className="flex items-center gap-1.5 text-2xs text-ink-faint">
                     <Monitor className="h-3 w-3 text-accent" />
                     <span>Desktop Shell Active</span>
                   </div>

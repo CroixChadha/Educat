@@ -41,7 +41,7 @@ import {
   WifiOff,
   X,
   Zap,
-} from "lucide-react";
+} from "../components/icons";
 import { api } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
 import {
@@ -1102,7 +1102,7 @@ export const SettingsView: React.FC = () => {
               type="button"
               onClick={() => void loadAllSettings(true)}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-card hover:bg-elevated border border-hairline text-ink-muted hover:text-ink shadow-sm transition-colors disabled:opacity-50"
+              className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-accent" : ""}`}
@@ -1136,7 +1136,7 @@ export const SettingsView: React.FC = () => {
                   />
                   <span>{tab.label}</span>
                   {tab.badge && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-accent/15 text-accent">
+                    <span className="px-1.5 py-0.5 rounded-full text-2xs font-mono bg-pick text-accent">
                       {tab.badge}
                     </span>
                   )}
@@ -1171,7 +1171,7 @@ export const SettingsView: React.FC = () => {
                           <h2 className="font-editorial text-lg font-semibold text-ink">
                             Local &amp; Remote Model Endpoints
                           </h2>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-elevated text-ink-muted border border-hairline">
+                          <span className="px-2 py-0.5 rounded-full text-2xs font-mono bg-elevated text-ink-muted border border-hairline">
                             {endpoints.length} configured
                           </span>
                         </div>
@@ -1186,7 +1186,7 @@ export const SettingsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openNewEndpointForm()}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+                        className="btn-main inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add Model Endpoint
@@ -1195,7 +1195,7 @@ export const SettingsView: React.FC = () => {
 
                     {/* Quick-fill templates strip */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-medium text-ink-faint mr-1">
+                      <span className="text-1xs font-medium text-ink-faint mr-1">
                         Quick templates:
                       </span>
                       {ENDPOINT_TEMPLATES.map((tpl) => (
@@ -1207,11 +1207,11 @@ export const SettingsView: React.FC = () => {
                               ? applyTemplateToForm(tpl)
                               : openNewEndpointForm(tpl)
                           }
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-card hover:bg-elevated border border-hairline text-ink-muted hover:text-ink transition-colors"
+                          className="btn-second inline-flex items-center gap-1.5 px-2.5 py-1 text-1xs font-medium"
                         >
                           <Zap className="h-3 w-3 text-accent" />
                           <span>{tpl.label}</span>
-                          <span className="font-mono text-[10px] text-ink-faint">
+                          <span className="font-mono text-2xs text-ink-faint">
                             {tpl.badge}
                           </span>
                         </button>
@@ -1231,7 +1231,7 @@ export const SettingsView: React.FC = () => {
                                 ? "Edit Model Endpoint"
                                 : "New Model Endpoint"}
                             </h3>
-                            <p className="text-[11px] text-ink-muted">
+                            <p className="text-1xs text-ink-muted">
                               Test reachability and auto-discover served model
                               IDs from <code className="font-mono">/v1/models</code>.
                             </p>
@@ -1244,7 +1244,7 @@ export const SettingsView: React.FC = () => {
                               setAdhocTestResult(null);
                             }}
                             aria-label="Close model endpoint form"
-                            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
+                            className="btn-icon p-1.5"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -1349,7 +1349,7 @@ export const SettingsView: React.FC = () => {
                                   API Key / Bearer Token (Optional)
                                 </span>
                                 {editingEndpoint?.has_api_key && (
-                                  <label className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted cursor-pointer">
+                                  <label className="inline-flex items-center gap-1.5 text-1xs text-ink-muted cursor-pointer">
                                     <input
                                       type="checkbox"
                                       checked={endpointForm.clear_api_key}
@@ -1410,7 +1410,7 @@ export const SettingsView: React.FC = () => {
                                   testingAdhoc || !endpointForm.base_url.trim()
                                 }
                                 onClick={() => void handleTestFormEndpoint()}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-elevated hover:bg-elevated/80 border border-hairline text-ink transition-colors disabled:opacity-50"
+                                className="btn-second inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium disabled:opacity-50"
                               >
                                 {testingAdhoc ? (
                                   <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
@@ -1421,7 +1421,7 @@ export const SettingsView: React.FC = () => {
                               </button>
 
                               {adhocTestResult && adhocTestResult.ok && (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium border bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-1xs font-medium border bg-go-soft text-go-ink border-ink/25">
                                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                                   <span>
                                     Connected •{" "}
@@ -1441,7 +1441,7 @@ export const SettingsView: React.FC = () => {
                           </div>
 
                           {adhocTestResult && !adhocTestResult.ok && (
-                            <div className="rounded-xl bg-rose-500/10 border border-rose-500/25 px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-rose-700 dark:text-rose-300">
+                            <div className="rounded-xl bg-alert-soft border border-ink/25 px-3.5 py-2.5 flex items-start gap-2 text-1xs text-alert-ink">
                               <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                               <div className="min-w-0 space-y-0.5">
                                 <p className="font-semibold">
@@ -1450,7 +1450,7 @@ export const SettingsView: React.FC = () => {
                                     ? ` (${adhocTestResult.latency_ms} ms)`
                                     : ""}
                                 </p>
-                                <p className="font-mono text-[11px] break-words select-text leading-relaxed">
+                                <p className="font-mono text-1xs break-words select-text leading-relaxed">
                                   {adhocTestResult.error ||
                                     "Unreachable endpoint (no details returned)."}
                                 </p>
@@ -1531,7 +1531,7 @@ export const SettingsView: React.FC = () => {
                                 <span className="text-xs font-medium text-ink">
                                   Temperature
                                 </span>
-                                <span className="text-[11px] font-mono text-ink-muted">
+                                <span className="text-1xs font-mono text-ink-muted">
                                   {endpointForm.temperature.toFixed(2)}
                                 </span>
                               </div>
@@ -1556,7 +1556,7 @@ export const SettingsView: React.FC = () => {
                                 <span className="text-xs font-medium text-ink">
                                   Max Tokens
                                 </span>
-                                <span className="text-[10px] font-mono text-ink-faint">
+                                <span className="text-2xs font-mono text-ink-faint">
                                   256 – 32768
                                 </span>
                               </div>
@@ -1585,7 +1585,7 @@ export const SettingsView: React.FC = () => {
                                 >
                                   History Depth
                                 </span>
-                                <span className="text-[10px] font-mono text-ink-faint">
+                                <span className="text-2xs font-mono text-ink-faint">
                                   1 – 200 messages
                                 </span>
                               </div>
@@ -1613,7 +1613,7 @@ export const SettingsView: React.FC = () => {
                                 <p className="text-xs font-medium text-ink">
                                   Supports Images
                                 </p>
-                                <p className="text-[10px] text-ink-faint">
+                                <p className="text-2xs text-ink-faint">
                                   Vision model: can read pasted screenshots
                                 </p>
                               </div>
@@ -1650,7 +1650,7 @@ export const SettingsView: React.FC = () => {
                                 <p className="text-xs font-medium text-ink">
                                   Enabled
                                 </p>
-                                <p className="text-[10px] text-ink-faint">
+                                <p className="text-2xs text-ink-faint">
                                   Show in Provider Picker
                                 </p>
                               </div>
@@ -1697,7 +1697,7 @@ export const SettingsView: React.FC = () => {
                             <button
                               type="submit"
                               disabled={savingEndpoint}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors disabled:opacity-50"
+                              className="btn-main inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium disabled:opacity-50"
                             >
                               {savingEndpoint ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1720,7 +1720,7 @@ export const SettingsView: React.FC = () => {
                         <p className="text-xs font-medium text-ink">
                           No local or remote model endpoints configured yet
                         </p>
-                        <p className="text-[11px] text-ink-muted max-w-md mx-auto">
+                        <p className="text-1xs text-ink-muted max-w-md mx-auto">
                           Add a vLLM server on your DGX Spark, a local Ollama or
                           Docker model container, or a remote HTTPS/Tailscale
                           endpoint using one of the quick templates above.
@@ -1743,8 +1743,8 @@ export const SettingsView: React.FC = () => {
                           const statusDotClass = !ep.enabled
                             ? "bg-ink-faint/40"
                             : linkedTunnel && linkedTunnel.status !== "connected"
-                            ? "bg-amber-500"
-                            : "bg-emerald-500";
+                            ? "bg-check"
+                            : "bg-go";
 
                           return (
                             <div
@@ -1764,26 +1764,26 @@ export const SettingsView: React.FC = () => {
                                     <h3 className="text-sm font-semibold text-ink truncate">
                                       {ep.name}
                                     </h3>
-                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-elevated text-ink-muted border border-hairline">
+                                    <span className="px-2 py-0.5 rounded-md text-2xs font-medium bg-elevated text-ink-muted border border-hairline">
                                       {PROVIDER_TYPE_LABELS[ep.provider_type] ??
                                         ep.provider_type}
                                     </span>
-                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-mono text-ink-faint bg-canvas border border-hairline">
+                                    <span className="px-2 py-0.5 rounded-md text-2xs font-mono text-ink-faint bg-canvas border border-hairline">
                                       {ep.provider_id}
                                     </span>
                                     {isCurrentProvider && (
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent/15 text-accent border border-accent/25">
+                                      <span className="px-2 py-0.5 rounded-full text-2xs font-semibold bg-pick text-accent border border-accent/25">
                                         Active Provider
                                       </span>
                                     )}
                                     {!ep.enabled && (
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-elevated text-ink-faint">
+                                      <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-elevated text-ink-faint">
                                         Disabled
                                       </span>
                                     )}
                                   </div>
 
-                                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-muted pl-4">
+                                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-1xs text-ink-muted pl-4">
                                     <span className="inline-flex items-center gap-1 font-mono text-ink">
                                       <Cpu className="h-3 w-3 text-ink-faint" />
                                       {ep.model_id}
@@ -1794,10 +1794,10 @@ export const SettingsView: React.FC = () => {
                                     </span>
                                     {linkedTunnel && (
                                       <span
-                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border ${
+                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-medium border ${
                                           linkedTunnel.status === "connected"
-                                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20"
-                                            : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20"
+                                            ? "bg-go-soft text-go-ink border-ink/25"
+                                            : "bg-check-soft text-check-ink border-ink/25"
                                         }`}
                                       >
                                         <Link2 className="h-2.5 w-2.5" />
@@ -1806,18 +1806,18 @@ export const SettingsView: React.FC = () => {
                                       </span>
                                     )}
                                     {ep.has_api_key && (
-                                      <span className="inline-flex items-center gap-1 text-[10px] text-ink-faint">
+                                      <span className="inline-flex items-center gap-1 text-2xs text-ink-faint">
                                         <KeyRound className="h-2.5 w-2.5" />
                                         Key set
                                       </span>
                                     )}
-                                    <span className="text-[10px] text-ink-faint font-mono">
+                                    <span className="text-2xs text-ink-faint font-mono">
                                       temp {ep.temperature.toFixed(2)} •{" "}
                                       {ep.max_tokens} tok • history{" "}
                                       {ep.history_depth ?? 6}
                                     </span>
                                     {ep.supports_vision && (
-                                      <span className="inline-flex items-center gap-1 text-[10px] text-accent">
+                                      <span className="inline-flex items-center gap-1 text-2xs text-accent">
                                         <ImageIcon className="h-2.5 w-2.5" />
                                         Images
                                       </span>
@@ -1827,7 +1827,7 @@ export const SettingsView: React.FC = () => {
                                   {testRes && (
                                     <div className="pl-4 pt-1">
                                       {testRes.ok ? (
-                                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-medium border bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20">
+                                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-1xs font-medium border bg-go-soft text-go-ink border-ink/25">
                                           <CheckCircle2 className="h-3 w-3" />
                                           <span>
                                             {testRes.latency_ms} ms
@@ -1837,7 +1837,7 @@ export const SettingsView: React.FC = () => {
                                           </span>
                                         </span>
                                       ) : (
-                                        <div className="rounded-xl bg-rose-500/10 border border-rose-500/25 px-3 py-2 flex items-start gap-2 text-[11px] text-rose-700 dark:text-rose-300">
+                                        <div className="rounded-xl bg-alert-soft border border-ink/25 px-3 py-2 flex items-start gap-2 text-1xs text-alert-ink">
                                           <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                                           <div className="min-w-0 space-y-0.5">
                                             <p className="font-semibold">
@@ -1846,7 +1846,7 @@ export const SettingsView: React.FC = () => {
                                                 ? ` after ${testRes.latency_ms} ms`
                                                 : ""}
                                             </p>
-                                            <p className="font-mono text-[11px] break-words select-text leading-relaxed">
+                                            <p className="font-mono text-1xs break-words select-text leading-relaxed">
                                               {testRes.error ||
                                                 "Endpoint could not be reached."}
                                             </p>
@@ -1865,7 +1865,7 @@ export const SettingsView: React.FC = () => {
                                     onClick={() =>
                                       void handleTestSavedEndpoint(ep)
                                     }
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-canvas hover:bg-elevated border border-hairline text-ink-muted hover:text-ink transition-colors disabled:opacity-50"
+                                    className="btn-second inline-flex items-center gap-1 px-2.5 py-1.5 text-1xs font-medium disabled:opacity-50"
                                   >
                                     {isTesting ? (
                                       <Loader2 className="h-3 w-3 animate-spin text-accent" />
@@ -1887,10 +1887,10 @@ export const SettingsView: React.FC = () => {
                                           "Next tutor turn will hand off context automatically.",
                                       });
                                     }}
-                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors ${
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-1xs font-medium ${
                                       isCurrentProvider
-                                        ? "bg-accent/15 text-accent border-accent/30 cursor-default"
-                                        : "bg-accent text-accent-fg border-accent hover:bg-accent/90 disabled:opacity-40"
+                                        ? "rounded-lg bg-pick text-accent border border-accent/30 cursor-default"
+                                        : "btn-main disabled:opacity-40"
                                     }`}
                                   >
                                     {isCurrentProvider ? (
@@ -1917,7 +1917,7 @@ export const SettingsView: React.FC = () => {
                                         ? "Disable endpoint"
                                         : "Enable endpoint"
                                     }
-                                    className="p-1.5 rounded-lg bg-canvas hover:bg-elevated border border-hairline text-ink-muted hover:text-ink transition-colors disabled:opacity-50"
+                                    className="btn-icon p-1.5 disabled:opacity-50"
                                   >
                                     {isToggling ? (
                                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1925,7 +1925,7 @@ export const SettingsView: React.FC = () => {
                                       <Power
                                         className={`h-3.5 w-3.5 ${
                                           ep.enabled
-                                            ? "text-emerald-500"
+                                            ? "text-go-ink"
                                             : "text-ink-faint"
                                         }`}
                                       />
@@ -1936,7 +1936,7 @@ export const SettingsView: React.FC = () => {
                                     type="button"
                                     onClick={() => openEditEndpointForm(ep)}
                                     title="Edit endpoint"
-                                    className="p-1.5 rounded-lg bg-canvas hover:bg-elevated border border-hairline text-ink-muted hover:text-ink transition-colors"
+                                    className="btn-icon p-1.5"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
                                   </button>
@@ -1947,7 +1947,7 @@ export const SettingsView: React.FC = () => {
                                       onClick={() =>
                                         void handleDeleteEndpoint(ep)
                                       }
-                                      className="px-2 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35 hover:bg-rose-500/25 transition-colors"
+                                      className="px-2 py-1 rounded-lg text-1xs font-medium bg-alert-soft text-alert-ink border border-ink/25 hover:bg-alert-soft transition-colors"
                                     >
                                       Delete?
                                     </button>
@@ -1958,7 +1958,7 @@ export const SettingsView: React.FC = () => {
                                         setConfirmDeleteEndpointId(ep.id)
                                       }
                                       title="Delete endpoint"
-                                      className="p-1.5 rounded-lg bg-canvas hover:bg-rose-500/10 border border-hairline text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                                      className="btn-icon p-1.5 hover:bg-alert-soft hover:text-alert-ink"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -1983,7 +1983,7 @@ export const SettingsView: React.FC = () => {
                           <h2 className="font-editorial text-lg font-semibold text-ink">
                             Remote SSH Tunnel Manager
                           </h2>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-elevated text-ink-muted border border-hairline">
+                          <span className="px-2 py-0.5 rounded-full text-2xs font-mono bg-elevated text-ink-muted border border-hairline">
                             {connectedTunnelsCount}/{tunnels.length} connected
                           </span>
                         </div>
@@ -1997,7 +1997,7 @@ export const SettingsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={openNewTunnelForm}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-card hover:bg-elevated border border-hairline text-ink shadow-sm transition-colors"
+                        className="btn-second inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
                       >
                         <Plus className="h-3.5 w-3.5 text-accent" />
                         Add SSH Tunnel
@@ -2007,7 +2007,7 @@ export const SettingsView: React.FC = () => {
                     {/* Concise Connectivity Tip */}
                     <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-sidebar border border-hairline">
                       <Terminal className="h-4 w-4 text-accent shrink-0 mt-0.5" />
-                      <p className="text-[11px] text-ink-muted leading-relaxed">
+                      <p className="text-1xs text-ink-muted leading-relaxed">
                         <strong className="font-medium text-ink">
                           Flexible remote access:
                         </strong>{" "}
@@ -2034,7 +2034,7 @@ export const SettingsView: React.FC = () => {
                                 ? "Edit SSH Tunnel Profile"
                                 : "New SSH Tunnel Profile"}
                             </h3>
-                            <p className="text-[11px] text-ink-muted">
+                            <p className="text-1xs text-ink-muted">
                               Forwards{" "}
                               <code className="font-mono text-ink">
                                 http://127.0.0.1:{tunnelForm.local_port || 18001}
@@ -2054,7 +2054,7 @@ export const SettingsView: React.FC = () => {
                               setEditingTunnelId(null);
                             }}
                             aria-label="Close SSH tunnel form"
-                            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
+                            className="btn-icon p-1.5"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -2268,7 +2268,7 @@ export const SettingsView: React.FC = () => {
                               <button
                                 type="submit"
                                 disabled={savingTunnel}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors disabled:opacity-50"
+                                className="btn-main inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium disabled:opacity-50"
                               >
                                 {savingTunnel ? (
                                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2292,7 +2292,7 @@ export const SettingsView: React.FC = () => {
                         <p className="text-xs font-medium text-ink">
                           No SSH tunnel profiles saved yet
                         </p>
-                        <p className="text-[11px] text-ink-muted max-w-md mx-auto">
+                        <p className="text-1xs text-ink-muted max-w-md mx-auto">
                           Create an SSH tunnel to securely forward your remote
                           DGX Spark vLLM or Ollama port to localhost in one
                           click.
@@ -2309,11 +2309,11 @@ export const SettingsView: React.FC = () => {
                             confirmDeleteTunnelId === tunnel.id;
 
                           const statusPillClass = isConnected
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                            ? "bg-go-soft text-go-ink border-ink/25"
                             : isConnecting
-                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25"
+                            ? "bg-check-soft text-check-ink border-ink/25"
                             : isError
-                            ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25"
+                            ? "bg-alert-soft text-alert-ink border-ink/25"
                             : "bg-elevated text-ink-muted border-hairline";
 
                           const sshTarget = `${
@@ -2332,7 +2332,7 @@ export const SettingsView: React.FC = () => {
                                       {tunnel.name}
                                     </h3>
                                     <span
-                                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${statusPillClass}`}
+                                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-2xs font-semibold border capitalize ${statusPillClass}`}
                                     >
                                       {isConnecting ? (
                                         <Loader2 className="h-2.5 w-2.5 animate-spin" />
@@ -2340,9 +2340,9 @@ export const SettingsView: React.FC = () => {
                                         <span
                                           className={`h-1.5 w-1.5 rounded-full ${
                                             isConnected
-                                              ? "bg-emerald-500"
+                                              ? "bg-go"
                                               : isError
-                                              ? "bg-rose-500"
+                                              ? "bg-alert"
                                               : "bg-ink-faint"
                                           }`}
                                         />
@@ -2353,25 +2353,25 @@ export const SettingsView: React.FC = () => {
                                         : ""}
                                     </span>
                                     {tunnel.auto_connect && (
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-canvas text-ink-faint border border-hairline">
+                                      <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-canvas text-ink-faint border border-hairline">
                                         Auto-connect
                                       </span>
                                     )}
                                   </div>
 
-                                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-muted">
+                                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-1xs text-ink-muted">
                                     <span className="font-mono text-ink">
                                       {sshTarget}
                                     </span>
                                     {tunnel.proxy_jump && (
-                                      <span className="font-mono text-[10px] text-ink-faint">
+                                      <span className="font-mono text-2xs text-ink-faint">
                                         via {tunnel.proxy_jump}
                                       </span>
                                     )}
                                     <span className="font-mono text-ink-faint">
                                       → {tunnel.remote_host}:{tunnel.remote_port}
                                     </span>
-                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-canvas border border-hairline font-mono text-[11px] text-ink">
+                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-canvas border border-hairline font-mono text-1xs text-ink">
                                       {tunnel.local_url}
                                       <button
                                         type="button"
@@ -2386,7 +2386,7 @@ export const SettingsView: React.FC = () => {
                                         className="text-ink-faint hover:text-ink"
                                       >
                                         {copiedKey === `tunnel-${tunnel.id}` ? (
-                                          <Check className="h-3 w-3 text-emerald-500" />
+                                          <Check className="h-3 w-3 text-go-ink" />
                                         ) : (
                                           <Copy className="h-3 w-3" />
                                         )}
@@ -2403,10 +2403,10 @@ export const SettingsView: React.FC = () => {
                                     onClick={() =>
                                       void handleToggleTunnelConnection(tunnel)
                                     }
-                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium border transition-colors disabled:opacity-50 ${
+                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-1xs font-medium border transition-colors disabled:opacity-50 ${
                                       isConnected || isConnecting
-                                        ? "bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/30"
-                                        : "bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                                        ? "bg-alert-soft hover:bg-alert-soft text-alert-ink border-ink/25"
+                                        : "bg-go-soft hover:bg-go-soft text-go-ink border-ink/25"
                                     }`}
                                   >
                                     {isBusy ? (
@@ -2426,7 +2426,7 @@ export const SettingsView: React.FC = () => {
                                     onClick={() =>
                                       openEndpointFormFromTunnel(tunnel)
                                     }
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-canvas hover:bg-elevated border border-hairline text-ink transition-colors"
+                                    className="btn-second inline-flex items-center gap-1 px-2.5 py-1.5 text-1xs font-medium"
                                     title="Pre-fill a new model endpoint pointed at this tunnel"
                                   >
                                     <Sparkles className="h-3 w-3 text-accent" />
@@ -2437,7 +2437,7 @@ export const SettingsView: React.FC = () => {
                                     type="button"
                                     onClick={() => openEditTunnelForm(tunnel)}
                                     title="Edit tunnel"
-                                    className="p-1.5 rounded-lg bg-canvas hover:bg-elevated border border-hairline text-ink-muted hover:text-ink transition-colors"
+                                    className="btn-icon p-1.5"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
                                   </button>
@@ -2448,7 +2448,7 @@ export const SettingsView: React.FC = () => {
                                       onClick={() =>
                                         void handleDeleteTunnel(tunnel)
                                       }
-                                      className="px-2 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35 hover:bg-rose-500/25 transition-colors"
+                                      className="px-2 py-1 rounded-lg text-1xs font-medium bg-alert-soft text-alert-ink border border-ink/25 hover:bg-alert-soft transition-colors"
                                     >
                                       Delete?
                                     </button>
@@ -2459,7 +2459,7 @@ export const SettingsView: React.FC = () => {
                                         setConfirmDeleteTunnelId(tunnel.id)
                                       }
                                       title="Delete tunnel"
-                                      className="p-1.5 rounded-lg bg-canvas hover:bg-rose-500/10 border border-hairline text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                                      className="btn-icon p-1.5 hover:bg-alert-soft hover:text-alert-ink"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -2468,8 +2468,8 @@ export const SettingsView: React.FC = () => {
                               </div>
 
                               {tunnel.last_error && (
-                                <div className="rounded-xl bg-rose-500/10 border border-rose-500/25 px-3 py-2 flex items-start gap-2 text-[11px] text-rose-800 dark:text-rose-200">
-                                  <AlertCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                                <div className="rounded-xl bg-alert-soft border border-ink/25 px-3 py-2 flex items-start gap-2 text-1xs text-alert-ink">
+                                  <AlertCircle className="h-3.5 w-3.5 text-alert-ink shrink-0 mt-0.5" />
                                   <span className="font-mono break-all">
                                     {tunnel.last_error}
                                   </span>
@@ -2496,7 +2496,7 @@ export const SettingsView: React.FC = () => {
                               Cloud CLIs &amp; Active Providers
                             </h3>
                           </div>
-                          <p className="text-[11px] text-ink-muted mt-0.5">
+                          <p className="text-1xs text-ink-muted mt-0.5">
                             Detected local CLIs alongside your enabled custom
                             GPU endpoints.
                           </p>
@@ -2504,7 +2504,7 @@ export const SettingsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void refreshProviders()}
-                          className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
+                          className="btn-icon p-1.5"
                           title="Re-scan available providers"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
@@ -2519,7 +2519,7 @@ export const SettingsView: React.FC = () => {
                               key={provider.id}
                               className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border ${
                                 active
-                                  ? "bg-accent/[0.06] border-accent/35"
+                                  ? "bg-pick-soft border-accent/35"
                                   : "bg-canvas border-hairline"
                               }`}
                             >
@@ -2528,7 +2528,7 @@ export const SettingsView: React.FC = () => {
                                   <span
                                     className={`h-2 w-2 rounded-full shrink-0 ${
                                       provider.available
-                                        ? "bg-emerald-500"
+                                        ? "bg-go"
                                         : "bg-ink-faint/50"
                                     }`}
                                   />
@@ -2536,13 +2536,13 @@ export const SettingsView: React.FC = () => {
                                     {provider.name}
                                   </span>
                                   {!provider.id.startsWith("endpoint:") && (
-                                    <span className="text-[10px] font-mono text-ink-faint">
+                                    <span className="text-2xs font-mono text-ink-faint">
                                       {provider.id}
                                     </span>
                                   )}
                                 </div>
                                 {(provider.notes || provider.path) && (
-                                  <p className="text-[10px] text-ink-faint pl-4 truncate mt-0.5">
+                                  <p className="text-2xs text-ink-faint pl-4 truncate mt-0.5">
                                     {provider.notes || provider.path}
                                   </p>
                                 )}
@@ -2550,9 +2550,9 @@ export const SettingsView: React.FC = () => {
 
                               <div className="flex items-center gap-2 shrink-0">
                                 <span
-                                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium ${
+                                  className={`px-1.5 py-0.5 rounded-md text-2xs font-medium ${
                                     provider.available
-                                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                      ? "bg-go-soft text-go-ink"
                                       : "bg-elevated text-ink-faint"
                                   }`}
                                 >
@@ -2569,9 +2569,9 @@ export const SettingsView: React.FC = () => {
                                       title: `Active provider: ${provider.name}`,
                                     });
                                   }}
-                                  className={`px-2 py-1 rounded-lg text-[10px] font-medium border transition-colors ${
+                                  className={`px-2 py-1 rounded-lg text-2xs font-medium border transition-colors ${
                                     active
-                                      ? "bg-accent/15 text-accent border-accent/30"
+                                      ? "bg-pick text-accent border-accent/30"
                                       : "bg-card hover:bg-elevated text-ink border-hairline"
                                   }`}
                                 >
@@ -2594,13 +2594,13 @@ export const SettingsView: React.FC = () => {
                               Task Model Routing
                             </h3>
                           </div>
-                          <p className="text-[11px] text-ink-muted mt-0.5">
+                          <p className="text-1xs text-ink-muted mt-0.5">
                             Assign specific local or cloud models to each
                             workflow stage.
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[11px]">
+                        <div className="flex items-center gap-1.5 text-1xs">
                           {savingRouting && (
                             <span className="inline-flex items-center gap-1 text-ink-muted">
                               <Loader2 className="h-3 w-3 animate-spin text-accent" />
@@ -2608,7 +2608,7 @@ export const SettingsView: React.FC = () => {
                             </span>
                           )}
                           {routingSavedNotice && !savingRouting && (
-                            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 text-go-ink">
                               <Check className="h-3 w-3" />
                               Saved
                             </span>
@@ -2628,7 +2628,7 @@ export const SettingsView: React.FC = () => {
                                 <span className="block text-xs font-medium text-ink">
                                   {field.label}
                                 </span>
-                                <span className="block text-[10px] text-ink-faint">
+                                <span className="block text-2xs text-ink-faint">
                                   {field.description}
                                 </span>
                               </div>
@@ -2692,7 +2692,7 @@ export const SettingsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setCustomizerOpen(true)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+                          className="btn-main inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
                         >
                           <Sliders className="h-3.5 w-3.5" />
                           Open Full Theme &amp; Font Studio
@@ -2707,7 +2707,7 @@ export const SettingsView: React.FC = () => {
                               title: "Reset theme to Claude Editorial default",
                             });
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-canvas hover:bg-elevated border border-hairline text-ink-muted hover:text-ink transition-colors"
+                          className="btn-second inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           Reset Default
@@ -2728,7 +2728,7 @@ export const SettingsView: React.FC = () => {
                             : "text-ink-muted hover:text-ink border border-transparent"
                         }`}
                       >
-                        <Sun className="h-3.5 w-3.5 text-amber-500" />
+                        <Sun className="h-3.5 w-3.5 text-check-ink" />
                         Light Mode
                       </button>
                       <button
@@ -2756,7 +2756,7 @@ export const SettingsView: React.FC = () => {
                         <h3 className="text-sm font-semibold text-ink">
                           Active Color Palette
                         </h3>
-                        <span className="text-[11px] text-ink-muted">
+                        <span className="text-1xs text-ink-muted">
                           {activePreset ? activePreset.name : "Custom Colors"}
                         </span>
                       </div>
@@ -2767,6 +2767,7 @@ export const SettingsView: React.FC = () => {
                             ["sidebar", "Sidebar"],
                             ["surface", "Surface"],
                             ["accent", "Accent"],
+                            ["highlight", "Highlight"],
                             ["ink", "Ink"],
                             ["border", "Border"],
                           ] as const
@@ -2780,10 +2781,10 @@ export const SettingsView: React.FC = () => {
                               style={{ backgroundColor: colors[key] }}
                             />
                             <div className="min-w-0">
-                              <p className="text-[11px] font-medium text-ink leading-tight">
+                              <p className="text-1xs font-medium text-ink leading-tight">
                                 {label}
                               </p>
-                              <p className="text-[10px] font-mono text-ink-faint truncate">
+                              <p className="text-2xs font-mono text-ink-faint truncate">
                                 {colors[key]}
                               </p>
                             </div>
@@ -2798,7 +2799,7 @@ export const SettingsView: React.FC = () => {
                           <h3 className="text-sm font-semibold text-ink">
                             UI &amp; Editorial Typography
                           </h3>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-elevated text-ink-muted border border-hairline">
+                          <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-elevated text-ink-muted border border-hairline">
                             {activeFontSummary}
                           </span>
                         </div>
@@ -2814,7 +2815,7 @@ export const SettingsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setCustomizerOpen(true)}
-                        className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-canvas hover:bg-elevated border border-hairline text-ink transition-colors"
+                        className="btn-second w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-medium"
                       >
                         <Palette className="h-3.5 w-3.5 text-accent" />
                         Customize Colors &amp; Fonts
@@ -2829,7 +2830,7 @@ export const SettingsView: React.FC = () => {
                         <h3 className="font-editorial text-base font-semibold text-ink">
                           Quick Theme Presets
                         </h3>
-                        <p className="text-[11px] text-ink-muted">
+                        <p className="text-1xs text-ink-muted">
                           Click any palette to preview live and persist to your
                           workspace.
                         </p>
@@ -2839,7 +2840,7 @@ export const SettingsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setAppearancePresetFilter("current")}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors capitalize ${
+                          className={`px-2.5 py-1 rounded-lg text-1xs font-medium transition-colors capitalize ${
                             appearancePresetFilter === "current"
                               ? "bg-card text-ink shadow-sm"
                               : "text-ink-muted hover:text-ink"
@@ -2850,7 +2851,7 @@ export const SettingsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setAppearancePresetFilter("all")}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+                          className={`px-2.5 py-1 rounded-lg text-1xs font-medium transition-colors ${
                             appearancePresetFilter === "all"
                               ? "bg-card text-ink shadow-sm"
                               : "text-ink-muted hover:text-ink"
@@ -2874,7 +2875,7 @@ export const SettingsView: React.FC = () => {
                             }}
                             className={`text-left rounded-xl p-3 border transition-all space-y-2 ${
                               selected
-                                ? "border-accent bg-accent/[0.06] ring-1 ring-accent/25"
+                                ? "border-accent bg-pick-soft ring-1 ring-accent/25"
                                 : "border-hairline bg-canvas hover:bg-elevated/60"
                             }`}
                           >
@@ -2905,7 +2906,7 @@ export const SettingsView: React.FC = () => {
                               <p className="text-xs font-semibold text-ink truncate">
                                 {preset.name}
                               </p>
-                              <p className="text-[10px] text-ink-faint truncate">
+                              <p className="text-2xs text-ink-faint truncate">
                                 {preset.tagline}
                               </p>
                             </div>
@@ -2956,27 +2957,27 @@ export const SettingsView: React.FC = () => {
                                 <span
                                   className={`h-2 w-2 rounded-full shrink-0 ${
                                     engine.available
-                                      ? "bg-emerald-500"
+                                      ? "bg-go"
                                       : "bg-ink-faint/50"
                                   }`}
                                 />
                                 <span className="text-xs font-medium text-ink">
                                   {engine.name}
                                 </span>
-                                <span className="text-[10px] font-mono text-ink-faint">
+                                <span className="text-2xs font-mono text-ink-faint">
                                   {engine.id}
                                 </span>
                               </div>
                               {engine.notes && (
-                                <p className="text-[10px] text-ink-faint pl-4 mt-0.5">
+                                <p className="text-2xs text-ink-faint pl-4 mt-0.5">
                                   {engine.notes}
                                 </p>
                               )}
                             </div>
                             <span
-                              className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium shrink-0 ${
+                              className={`px-1.5 py-0.5 rounded-md text-2xs font-medium shrink-0 ${
                                 engine.available
-                                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                  ? "bg-go-soft text-go-ink"
                                   : "bg-elevated text-ink-faint"
                               }`}
                             >
@@ -3012,27 +3013,27 @@ export const SettingsView: React.FC = () => {
                                 <span
                                   className={`h-2 w-2 rounded-full shrink-0 ${
                                     engine.available
-                                      ? "bg-emerald-500"
+                                      ? "bg-go"
                                       : "bg-ink-faint/50"
                                   }`}
                                 />
                                 <span className="text-xs font-medium text-ink">
                                   {engine.name}
                                 </span>
-                                <span className="text-[10px] font-mono text-ink-faint">
+                                <span className="text-2xs font-mono text-ink-faint">
                                   {engine.id}
                                 </span>
                               </div>
                               {engine.notes && (
-                                <p className="text-[10px] text-ink-faint pl-4 mt-0.5">
+                                <p className="text-2xs text-ink-faint pl-4 mt-0.5">
                                   {engine.notes}
                                 </p>
                               )}
                             </div>
                             <span
-                              className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium shrink-0 ${
+                              className={`px-1.5 py-0.5 rounded-md text-2xs font-medium shrink-0 ${
                                 engine.available
-                                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                  ? "bg-go-soft text-go-ink"
                                   : "bg-elevated text-ink-faint"
                               }`}
                             >
@@ -3060,13 +3061,13 @@ export const SettingsView: React.FC = () => {
                         <h3 className="font-editorial text-base font-semibold text-ink">
                           Speaking Mode Preferences
                         </h3>
-                        <p className="text-[11px] text-ink-muted">
+                        <p className="text-1xs text-ink-muted">
                           Choose active STT/TTS backends, voice persona, and
                           speech pacing.
                         </p>
                       </div>
                       {voiceDirty && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+                        <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-check-soft text-check-ink border border-ink/25">
                           Unsaved changes
                         </span>
                       )}
@@ -3154,7 +3155,7 @@ export const SettingsView: React.FC = () => {
                           <p className="text-xs font-medium text-ink">
                             Auto-Speak Replies
                           </p>
-                          <p className="text-[10px] text-ink-faint">
+                          <p className="text-2xs text-ink-faint">
                             Read tutor responses aloud automatically
                           </p>
                         </div>
@@ -3190,7 +3191,7 @@ export const SettingsView: React.FC = () => {
                           <p className="text-xs font-medium text-ink">
                             Hands-Free VAD
                           </p>
-                          <p className="text-[10px] text-ink-faint">
+                          <p className="text-2xs text-ink-faint">
                             Auto-detect pauses while speaking
                           </p>
                         </div>
@@ -3226,7 +3227,7 @@ export const SettingsView: React.FC = () => {
                           <span className="text-xs font-medium text-ink">
                             Speech Rate
                           </span>
-                          <span className="text-[11px] font-mono text-ink-muted">
+                          <span className="text-1xs font-mono text-ink-muted">
                             {voiceDraft.speech_rate.toFixed(2)}×
                           </span>
                         </div>
@@ -3251,7 +3252,7 @@ export const SettingsView: React.FC = () => {
                       <button
                         type="submit"
                         disabled={savingVoice}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors disabled:opacity-50"
+                        className="btn-main inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium disabled:opacity-50"
                       >
                         {savingVoice ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -3285,10 +3286,10 @@ export const SettingsView: React.FC = () => {
 
                       <div className="flex items-center gap-2">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-1xs font-medium border ${
                             backendConnected
-                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
-                              : "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25"
+                              ? "bg-go-soft text-go-ink border-ink/25"
+                              : "bg-alert-soft text-alert-ink border-ink/25"
                           }`}
                         >
                           {backendConnected ? (
@@ -3298,7 +3299,7 @@ export const SettingsView: React.FC = () => {
                           )}
                           {backendConnected ? "Connected" : "Offline"}
                         </span>
-                        <span className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-elevated text-ink-muted border border-hairline">
+                        <span className="px-2.5 py-1 rounded-full text-1xs font-mono bg-elevated text-ink-muted border border-hairline">
                           v{appSettings?.version || backendVersion || "—"}
                         </span>
                       </div>
@@ -3337,7 +3338,7 @@ export const SettingsView: React.FC = () => {
                             <p className="text-xs font-medium text-ink">
                               {row.label}
                             </p>
-                            <p className="text-[11px] font-mono text-ink-muted truncate mt-0.5">
+                            <p className="text-1xs font-mono text-ink-muted truncate mt-0.5">
                               {row.path || "Unavailable (backend offline)"}
                             </p>
                           </div>
@@ -3353,10 +3354,10 @@ export const SettingsView: React.FC = () => {
                                     row.label
                                   )
                                 }
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-card hover:bg-elevated border border-hairline text-ink-muted hover:text-ink transition-colors"
+                                className="btn-second inline-flex items-center gap-1 px-2.5 py-1.5 text-1xs font-medium"
                               >
                                 {copiedKey === `path-${row.id}` ? (
-                                  <Check className="h-3 w-3 text-emerald-500" />
+                                  <Check className="h-3 w-3 text-go-ink" />
                                 ) : (
                                   <Copy className="h-3 w-3" />
                                 )}
@@ -3372,7 +3373,7 @@ export const SettingsView: React.FC = () => {
                                     row.openTarget
                                   )
                                 }
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-card hover:bg-elevated border border-hairline text-ink transition-colors"
+                                className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-1xs font-medium"
                               >
                                 <FolderOpen className="h-3.5 w-3.5 text-accent" />
                                 Open in Finder
@@ -3384,7 +3385,7 @@ export const SettingsView: React.FC = () => {
                     </div>
 
                     {!isElectron && (
-                      <p className="text-[11px] text-ink-faint">
+                      <p className="text-1xs text-ink-faint">
                         Tip: Launch the macOS Desktop Electron app to enable
                         1-click <strong>Open in Finder</strong> buttons for
                         workspace folders.
@@ -3396,7 +3397,7 @@ export const SettingsView: React.FC = () => {
                   <section className="rounded-2xl bg-card border border-hairline p-5">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div className="flex items-start gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-accent/15 border border-accent/25 flex items-center justify-center shrink-0">
+                        <div className="h-10 w-10 rounded-xl bg-pick border border-accent/25 flex items-center justify-center shrink-0">
                           <GraduationCap className="h-5 w-5 text-accent" />
                         </div>
                         <div>
@@ -3408,7 +3409,7 @@ export const SettingsView: React.FC = () => {
                             topic, navigating roadmaps, coding labs, and code
                             reviews.
                           </p>
-                          <p className="text-[11px] text-ink-faint mt-1">
+                          <p className="text-1xs text-ink-faint mt-1">
                             {completedTutorialStages.length} walkthrough stage
                             {completedTutorialStages.length === 1 ? "" : "s"}{" "}
                             completed
@@ -3420,7 +3421,7 @@ export const SettingsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openTutorial(0)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+                          className="btn-main inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
                         >
                           <Play className="h-3.5 w-3.5" />
                           Replay Walkthrough
@@ -3436,7 +3437,7 @@ export const SettingsView: React.FC = () => {
                                 "Click Replay Walkthrough anytime to start from Step 1.",
                             });
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-canvas hover:bg-elevated border border-hairline text-ink-muted hover:text-ink transition-colors"
+                          className="btn-second inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           Reset Progress

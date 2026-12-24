@@ -20,7 +20,7 @@ import {
   ShieldAlert,
   Sparkles,
   Trash2,
-} from "lucide-react";
+} from "../components/icons";
 import { api } from "../api/client";
 import { MessageContent } from "../components/MessageContent";
 import { useAppStore } from "../stores/useAppStore";
@@ -51,31 +51,31 @@ const CARD_KIND_META: Record<
   explain: {
     label: "Explain",
     badgeClass:
-      "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-600/25 dark:border-sky-400/30",
+      "bg-go-soft text-go-ink border-ink/25",
     placeholder: "Explain the concept clearly in your own words, without looking at notes…",
   },
   predict: {
     label: "Predict",
     badgeClass:
-      "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-600/25 dark:border-violet-400/35",
+      "bg-learn-soft text-learn-ink border-ink/25",
     placeholder: "Predict the exact outcome, behavior, or output and briefly say why…",
   },
   contrast: {
     label: "Contrast",
     badgeClass:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30",
+      "bg-go-soft text-go-ink border-ink/25",
     placeholder: "Compare both mechanisms—when does each shine and where do they diverge?",
   },
   blank_page: {
     label: "Blank-Page Recall",
-    badgeClass: "bg-accent/10 text-accent border-accent/35",
+    badgeClass: "bg-pick-soft text-accent border-accent/35",
     placeholder:
       "Brain dump from a blank page: core mental model, key invariants, edge cases, and a quick example…",
   },
   misconception_trap: {
     label: "Misconception Trap",
     badgeClass:
-      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/30 dark:border-amber-400/35",
+      "bg-check-soft text-check-ink border-ink/25",
     placeholder:
       "Compare both mechanisms—when does each shine and where do they diverge?",
   },
@@ -98,28 +98,28 @@ const RATING_OPTIONS: {
     label: "Again",
     hint: "Forgot / missed core point",
     activeClass:
-      "bg-rose-500/15 text-rose-800 dark:text-rose-200 border-rose-600/40 dark:border-rose-400/45",
+      "bg-alert-soft text-alert-ink border-ink/35",
   },
   {
     id: "hard",
     label: "Hard",
     hint: "Recalled with effort or gaps",
     activeClass:
-      "bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-600/40 dark:border-amber-400/45",
+      "bg-check-soft text-check-ink border-ink/35",
   },
   {
     id: "good",
     label: "Good",
     hint: "Solid recall from memory",
     activeClass:
-      "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-600/40 dark:border-emerald-400/45",
+      "bg-go-soft text-go-ink border-ink/35",
   },
   {
     id: "easy",
     label: "Easy",
     hint: "Instant, effortless mastery",
     activeClass:
-      "bg-sky-500/15 text-sky-800 dark:text-sky-200 border-sky-600/40 dark:border-sky-400/45",
+      "bg-go-soft text-go-ink border-ink/35",
   },
 ];
 
@@ -549,7 +549,7 @@ export const RecallView: React.FC = () => {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-xl bg-pick-soft border border-accent/25 flex items-center justify-center shrink-0">
                 <Brain className="h-5 w-5 text-accent" />
               </div>
               <div>
@@ -575,7 +575,7 @@ export const RecallView: React.FC = () => {
             >
               5-Min Recall Session
               {stats.due_count > 0 && (
-                <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/20 text-amber-800 dark:text-amber-200">
+                <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-2xs font-mono font-semibold bg-check-soft text-check-ink">
                   {stats.due_count}
                 </span>
               )}
@@ -590,7 +590,7 @@ export const RecallView: React.FC = () => {
               }`}
             >
               Card Deck
-              <span className="ml-1.5 font-mono text-[10px] text-ink-faint">
+              <span className="ml-1.5 font-mono text-2xs text-ink-faint">
                 ({stats.total_cards})
               </span>
             </button>
@@ -600,16 +600,16 @@ export const RecallView: React.FC = () => {
         {/* Header Metrics Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="rounded-2xl bg-card border border-hairline shadow-sm px-4 py-3.5">
-            <p className="text-[11px] font-medium text-ink-muted">Due Now</p>
+            <p className="text-1xs font-medium text-ink-muted">Due Now</p>
             <div className="mt-1 flex items-baseline justify-between gap-2">
               <span className="font-editorial text-2xl font-semibold text-ink">
                 {stats.due_count}
               </span>
               <span
-                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                className={`text-2xs font-semibold px-2 py-0.5 rounded-full border ${
                   stats.due_count > 0
-                    ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/35"
-                    : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30"
+                    ? "bg-check-soft text-check-ink border-ink/25"
+                    : "bg-go-soft text-go-ink border-ink/25"
                 }`}
               >
                 {stats.due_count > 0 ? "Ready" : "Clear"}
@@ -618,7 +618,7 @@ export const RecallView: React.FC = () => {
           </div>
 
           <div className="rounded-2xl bg-card border border-hairline shadow-sm px-4 py-3.5">
-            <p className="text-[11px] font-medium text-ink-muted">Reviewed Today</p>
+            <p className="text-1xs font-medium text-ink-muted">Reviewed Today</p>
             <div className="mt-1 flex items-baseline justify-between gap-2">
               <span className="font-editorial text-2xl font-semibold text-ink">
                 {stats.reviewed_today}
@@ -628,7 +628,7 @@ export const RecallView: React.FC = () => {
           </div>
 
           <div className="rounded-2xl bg-card border border-hairline shadow-sm px-4 py-3.5">
-            <p className="text-[11px] font-medium text-ink-muted">Total Cards</p>
+            <p className="text-1xs font-medium text-ink-muted">Total Cards</p>
             <div className="mt-1 flex items-baseline justify-between gap-2">
               <span className="font-editorial text-2xl font-semibold text-ink">
                 {stats.total_cards}
@@ -638,7 +638,7 @@ export const RecallView: React.FC = () => {
           </div>
 
           <div className="rounded-2xl bg-card border border-hairline shadow-sm px-4 py-3.5">
-            <p className="text-[11px] font-medium text-ink-muted">Active Traps</p>
+            <p className="text-1xs font-medium text-ink-muted">Active Traps</p>
             <div className="mt-1 flex items-baseline justify-between gap-2">
               <span className="font-editorial text-2xl font-semibold text-ink">
                 {stats.active_traps}
@@ -646,7 +646,7 @@ export const RecallView: React.FC = () => {
               <ShieldAlert
                 className={`h-4 w-4 ${
                   stats.active_traps > 0
-                    ? "text-amber-600 dark:text-amber-400"
+                    ? "text-check-ink"
                     : "text-ink-faint"
                 }`}
               />
@@ -654,23 +654,23 @@ export const RecallView: React.FC = () => {
           </div>
 
           <div className="col-span-2 lg:col-span-1 rounded-2xl bg-card border border-hairline shadow-sm px-4 py-3.5">
-            <p className="text-[11px] font-medium text-ink-muted">FSRS Freshness</p>
-            <div className="mt-2 flex items-center gap-1.5 flex-wrap text-[10px] font-semibold">
+            <p className="text-1xs font-medium text-ink-muted">FSRS Freshness</p>
+            <div className="mt-2 flex items-center gap-1.5 flex-wrap text-2xs font-semibold">
               <span
                 title="Fresh concepts"
-                className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25 dark:border-emerald-400/30"
+                className="px-1.5 py-0.5 rounded-md bg-go-soft text-go-ink border border-ink/25"
               >
                 {stats.fresh_concepts} Fresh
               </span>
               <span
                 title="Fading concepts"
-                className="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-600/25 dark:border-amber-400/30"
+                className="px-1.5 py-0.5 rounded-md bg-check-soft text-check-ink border border-ink/25"
               >
                 {stats.fading_concepts} Fading
               </span>
               <span
                 title="Due concepts"
-                className="px-1.5 py-0.5 rounded-md bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-600/25 dark:border-rose-400/30"
+                className="px-1.5 py-0.5 rounded-md bg-alert-soft text-alert-ink border border-ink/25"
               >
                 {stats.due_concepts} Due
               </span>
@@ -708,7 +708,7 @@ export const RecallView: React.FC = () => {
                   disabled={loadingSession || submittingAnswer}
                   onClick={() => void loadDueSession(sessionTopicId)}
                   title="Reload due cards"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-canvas hover:bg-elevated text-ink-muted hover:text-ink border border-hairline disabled:opacity-40 transition-colors"
+                  className="btn-second inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium disabled:opacity-40"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loadingSession ? "animate-spin" : ""}`} />
                   Refresh
@@ -720,9 +720,9 @@ export const RecallView: React.FC = () => {
                 <div
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-mono text-xs font-semibold ${
                     timerRemainingSec === 0
-                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/30"
+                      ? "bg-go-soft text-go-ink border-ink/25"
                       : timerRunning
-                      ? "bg-accent/10 text-accent border-accent/35"
+                      ? "bg-pick-soft text-accent border-accent/35"
                       : "bg-canvas text-ink border-hairline"
                   }`}
                 >
@@ -741,7 +741,7 @@ export const RecallView: React.FC = () => {
                     }
                   }}
                   title={timerRunning ? "Pause 5-minute timer" : "Start 5-minute timer"}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-canvas hover:bg-elevated text-ink border border-hairline transition-colors"
+                  className="btn-second inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium"
                 >
                   {timerRunning ? (
                     <>
@@ -764,7 +764,7 @@ export const RecallView: React.FC = () => {
                   }}
                   title="Reset timer"
                   aria-label="Reset 5-minute timer"
-                  className="p-1.5 rounded-xl bg-canvas hover:bg-elevated text-ink-muted hover:text-ink border border-hairline transition-colors"
+                  className="btn-icon p-1.5"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
@@ -772,7 +772,7 @@ export const RecallView: React.FC = () => {
             </div>
 
             {timerRemainingSec === 0 && !sessionFinished && sessionCards.length > 0 && (
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-600/25 dark:border-emerald-400/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-800 dark:text-emerald-200">
+              <div className="rounded-xl bg-go-soft border border-ink/25 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-go-ink">
                 <span>
                   5 minutes up! Great daily habit—finish this card or wrap up whenever you're ready.
                 </span>
@@ -780,7 +780,7 @@ export const RecallView: React.FC = () => {
                   type="button"
                   disabled={submittingAnswer}
                   onClick={() => setSessionFinished(true)}
-                  className="shrink-0 px-2.5 py-1 rounded-lg bg-card text-ink border border-hairline text-[11px] font-medium hover:bg-elevated"
+                  className="btn-second shrink-0 px-2.5 py-1 text-1xs font-medium"
                 >
                   Wrap up
                 </button>
@@ -794,12 +794,12 @@ export const RecallView: React.FC = () => {
                 <p className="text-xs text-ink-muted">Loading your due recall queue…</p>
               </div>
             ) : sessionError ? (
-              <div className="rounded-2xl bg-card border border-rose-600/30 p-8 text-center space-y-3">
-                <p className="text-xs text-rose-700 dark:text-rose-300">{sessionError}</p>
+              <div className="rounded-2xl bg-card border border-ink/25 p-8 text-center space-y-3">
+                <p className="text-xs text-alert-ink">{sessionError}</p>
                 <button
                   type="button"
                   onClick={() => void loadDueSession(sessionTopicId)}
-                  className="px-4 py-2 rounded-xl text-xs font-medium bg-accent text-accent-fg"
+                  className="btn-main px-4 py-2 text-xs font-medium"
                 >
                   Retry
                 </button>
@@ -807,8 +807,8 @@ export const RecallView: React.FC = () => {
             ) : sessionFinished ? (
               /* Completed Session Summary */
               <div className="rounded-2xl bg-card border border-hairline shadow-sm p-8 lg:p-10 text-center space-y-6">
-                <div className="h-14 w-14 rounded-2xl bg-emerald-500/10 border border-emerald-600/30 dark:border-emerald-400/35 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="h-7 w-7 text-emerald-600 dark:text-emerald-400" />
+                <div className="h-14 w-14 rounded-2xl bg-go-soft border border-ink/25 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="h-7 w-7 text-go-ink" />
                 </div>
 
                 <div className="space-y-1.5 max-w-md mx-auto">
@@ -823,20 +823,20 @@ export const RecallView: React.FC = () => {
 
                 <div className="grid grid-cols-3 gap-3 max-w-lg mx-auto">
                   <div className="rounded-xl bg-canvas border border-hairline p-3.5">
-                    <p className="text-[11px] text-ink-muted">Reviewed</p>
+                    <p className="text-1xs text-ink-muted">Reviewed</p>
                     <p className="mt-1 font-editorial text-2xl font-semibold text-ink">
                       {sessionCompleted.length}
                     </p>
                   </div>
                   <div className="rounded-xl bg-canvas border border-hairline p-3.5">
-                    <p className="text-[11px] text-ink-muted">Avg Score</p>
-                    <p className="mt-1 font-editorial text-2xl font-semibold text-emerald-700 dark:text-emerald-300">
+                    <p className="text-1xs text-ink-muted">Avg Score</p>
+                    <p className="mt-1 font-editorial text-2xl font-semibold text-go-ink">
                       {sessionAvgScore}%
                     </p>
                   </div>
                   <div className="rounded-xl bg-canvas border border-hairline p-3.5">
-                    <p className="text-[11px] text-ink-muted">Traps Reopened</p>
-                    <p className="mt-1 font-editorial text-2xl font-semibold text-amber-700 dark:text-amber-300">
+                    <p className="text-1xs text-ink-muted">Traps Reopened</p>
+                    <p className="mt-1 font-editorial text-2xl font-semibold text-check-ink">
                       {sessionReopenedCount}
                     </p>
                   </div>
@@ -847,7 +847,7 @@ export const RecallView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void loadDueSession(sessionTopicId)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+                      className="btn-main inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                       Review Next Batch ({stats.due_count} due)
@@ -856,7 +856,7 @@ export const RecallView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSubTab("deck")}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+                    className="btn-second inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
                   >
                     <Layers className="h-3.5 w-3.5 text-accent" />
                     Browse Card Deck
@@ -864,7 +864,7 @@ export const RecallView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveView("study")}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors"
+                    className="btn-second inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
                   >
                     <Code2 className="h-3.5 w-3.5 text-ink-muted" />
                     Back to Study Studio
@@ -874,7 +874,7 @@ export const RecallView: React.FC = () => {
             ) : !activeCard || !shownCard ? (
               /* Empty State: Nothing Due */
               <div className="rounded-2xl bg-card border border-dashed border-hairline shadow-sm p-10 lg:p-12 text-center space-y-5">
-                <div className="h-14 w-14 rounded-2xl bg-accent/10 border border-accent/25 flex items-center justify-center mx-auto">
+                <div className="h-14 w-14 rounded-2xl bg-pick-soft border border-accent/25 flex items-center justify-center mx-auto">
                   <Sparkles className="h-7 w-7 text-accent" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
@@ -904,7 +904,7 @@ export const RecallView: React.FC = () => {
                       setSubTab("deck");
                       if (stats.total_cards === 0) setManualFormOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+                    className="btn-main inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     {stats.total_cards === 0 ? "Add First Card" : "Open Card Deck"}
@@ -912,7 +912,7 @@ export const RecallView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveView("study")}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+                    className="btn-second inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
                   >
                     <Code2 className="h-3.5 w-3.5 text-accent" />
                     Generate Cards in Study Studio
@@ -929,7 +929,7 @@ export const RecallView: React.FC = () => {
                       Card <strong className="text-ink">{cardIndex + 1}</strong> of{" "}
                       {sessionCards.length}
                     </span>
-                    <span className="font-mono text-[11px] text-ink-faint">
+                    <span className="font-mono text-1xs text-ink-faint">
                       {progressPct}% complete
                     </span>
                   </div>
@@ -945,21 +945,21 @@ export const RecallView: React.FC = () => {
                 <div
                   className={`rounded-2xl bg-card border shadow-sm overflow-hidden ${
                     shownCard.kind === "misconception_trap"
-                      ? "border-amber-600/35 dark:border-amber-400/40"
+                      ? "border-ink/25"
                       : "border-hairline"
                   }`}
                 >
                   {/* Card Metadata Strip */}
                   <div className="px-6 py-3.5 border-b border-hairline bg-sidebar/60 flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-elevated text-ink-muted border border-hairline">
+                      <span className="px-2.5 py-0.5 rounded-full text-1xs font-medium bg-elevated text-ink-muted border border-hairline">
                         {activeCard.topic_title}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-card text-ink border border-hairline">
+                      <span className="px-2.5 py-0.5 rounded-full text-1xs font-semibold bg-card text-ink border border-hairline">
                         {activeCard.concept_title}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-1xs font-semibold border ${
                           CARD_KIND_META[shownCard.kind]?.badgeClass ??
                           "bg-elevated text-ink-muted border-hairline"
                         }`}
@@ -971,7 +971,7 @@ export const RecallView: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-[11px] text-ink-faint font-mono">
+                    <div className="flex items-center gap-2 text-1xs text-ink-faint font-mono">
                       <span>Reps: {activeCard.reps}</span>
                       {activeCard.retrievability !== null && (
                         <>
@@ -992,7 +992,7 @@ export const RecallView: React.FC = () => {
                     {!gradedResult && (
                       <div className="flex items-center justify-between gap-3 flex-wrap">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-medium text-ink-muted">
+                          <span className="text-1xs font-medium text-ink-muted">
                             Confidence (optional):
                           </span>
                           <div className="inline-flex items-center gap-1.5">
@@ -1008,9 +1008,9 @@ export const RecallView: React.FC = () => {
                                       prev === opt.value ? null : opt.value
                                     )
                                   }
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
+                                  className={`px-2.5 py-1 rounded-lg text-1xs font-medium border transition-colors ${
                                     selected
-                                      ? "bg-accent/15 text-accent border-accent/40 font-semibold"
+                                      ? "bg-pick text-accent border-accent/40 font-semibold"
                                       : "bg-canvas text-ink-muted border-hairline hover:text-ink hover:bg-elevated"
                                   }`}
                                 >
@@ -1021,13 +1021,13 @@ export const RecallView: React.FC = () => {
                           </div>
                         </div>
 
-                        <label className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
+                        <label className="inline-flex items-center gap-1.5 text-1xs text-ink-muted">
                           <span>Grader</span>
                           <select
                             value={gradingProvider}
                             disabled={submittingAnswer}
                             onChange={(e) => setGradingProvider(e.target.value)}
-                            className="rounded-lg bg-canvas border border-hairline px-2 py-1 text-[11px] text-ink focus:outline-none focus:border-accent max-w-[180px]"
+                            className="rounded-lg bg-canvas border border-hairline px-2 py-1 text-1xs text-ink focus:outline-none focus:border-accent max-w-[180px]"
                           >
                             {providers
                               .filter((p) => p.available || p.id === gradingProvider)
@@ -1079,7 +1079,7 @@ export const RecallView: React.FC = () => {
                     {submitError && (
                       <div
                         role="alert"
-                        className="rounded-xl border border-rose-600/30 dark:border-rose-400/35 bg-rose-500/10 px-4 py-3 text-xs text-rose-800 dark:text-rose-200 leading-relaxed"
+                        className="rounded-xl border border-ink/25 bg-alert-soft px-4 py-3 text-xs text-alert-ink leading-relaxed"
                       >
                         {submitError}
                       </div>
@@ -1088,9 +1088,9 @@ export const RecallView: React.FC = () => {
                     {/* Submit Action */}
                     {!gradedResult && (
                       <div className="flex items-center justify-between gap-3 pt-1">
-                        <span className="text-[11px] text-ink-faint">
+                        <span className="text-1xs text-ink-faint">
                           Press{" "}
-                          <kbd className="px-1.5 py-0.5 rounded bg-elevated border border-hairline font-mono text-[10px] text-ink-muted">
+                          <kbd className="px-1.5 py-0.5 rounded bg-elevated border border-hairline font-mono text-2xs text-ink-muted">
                             ⌘/Ctrl + Enter
                           </kbd>{" "}
                           to grade
@@ -1099,7 +1099,7 @@ export const RecallView: React.FC = () => {
                           type="button"
                           disabled={submittingAnswer || !answerText.trim()}
                           onClick={() => void handleSubmitAnswer()}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-45 transition-colors"
+                          className="btn-main inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold disabled:opacity-45"
                         >
                           {submittingAnswer ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1121,14 +1121,14 @@ export const RecallView: React.FC = () => {
                       {gradedResult.misconception_reopened && (
                         <div
                           role="alert"
-                          className="rounded-xl border border-rose-600/35 dark:border-rose-400/40 bg-rose-500/10 p-4 flex items-start gap-3"
+                          className="rounded-xl border border-ink/25 bg-alert-soft p-4 flex items-start gap-3"
                         >
-                          <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                          <AlertTriangle className="h-5 w-5 text-alert-ink shrink-0 mt-0.5" />
                           <div className="space-y-1">
-                            <p className="text-xs font-semibold text-rose-900 dark:text-rose-200">
+                            <p className="text-xs font-semibold text-alert-ink">
                               Misconception Reopened
                             </p>
-                            <p className="text-xs text-rose-800/90 dark:text-rose-200/90 leading-relaxed">
+                            <p className="text-xs text-alert-ink leading-relaxed">
                               This misconception trap caught a slip. The misconception has been
                               reopened in your Notes &amp; Ledger and its verification schedule was
                               reset so you can lock it down next time.
@@ -1143,16 +1143,16 @@ export const RecallView: React.FC = () => {
                           <div
                             className={`h-14 w-14 rounded-2xl border flex flex-col items-center justify-center shrink-0 ${
                               normalizeScorePct(gradedResult.score) >= 75
-                                ? "bg-emerald-500/10 border-emerald-600/30 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-300"
+                                ? "bg-go-soft border-ink/25 text-go-ink"
                                 : normalizeScorePct(gradedResult.score) >= 50
-                                ? "bg-amber-500/15 border-amber-600/30 dark:border-amber-400/35 text-amber-800 dark:text-amber-300"
-                                : "bg-rose-500/10 border-rose-600/30 dark:border-rose-400/35 text-rose-700 dark:text-rose-300"
+                                ? "bg-check-soft border-ink/25 text-check-ink"
+                                : "bg-alert-soft border-ink/25 text-alert-ink"
                             }`}
                           >
                             <span className="font-mono text-lg font-bold leading-none">
                               {normalizeScorePct(gradedResult.score)}%
                             </span>
-                            <span className="text-[9px] uppercase tracking-wider opacity-80 mt-0.5">
+                            <span className="text-2xs uppercase tracking-wider opacity-80 mt-0.5">
                               Score
                             </span>
                           </div>
@@ -1162,12 +1162,12 @@ export const RecallView: React.FC = () => {
                               <span className="text-xs font-semibold text-ink">
                                 Grader Feedback
                               </span>
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-elevated text-ink-muted border border-hairline capitalize">
+                              <span className="px-2 py-0.5 rounded-md text-2xs font-mono bg-elevated text-ink-muted border border-hairline capitalize">
                                 {gradedResult.grader} grader
                               </span>
                               {gradedResult.freshness && (
                                 <span
-                                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                  className={`px-2 py-0.5 rounded-full text-2xs font-semibold border ${
                                     FRESHNESS_META[gradedResult.freshness].badgeClass
                                   }`}
                                 >
@@ -1175,7 +1175,7 @@ export const RecallView: React.FC = () => {
                                 </span>
                               )}
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                className={`px-2 py-0.5 rounded-full text-2xs font-semibold border ${
                                   MASTERY_META[gradedResult.mastery_level].badgeClass
                                 }`}
                               >
@@ -1205,18 +1205,18 @@ export const RecallView: React.FC = () => {
                         <div
                           className={`rounded-xl border p-4 space-y-2 ${
                             activeCard.kind === "blank_page"
-                              ? "bg-amber-500/10 border-amber-600/30 dark:border-amber-400/35"
+                              ? "bg-check-soft border-ink/25"
                               : "bg-card border-hairline"
                           }`}
                         >
                           <p className="text-xs font-semibold text-ink flex items-center gap-1.5">
-                            <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                            <AlertTriangle className="h-3.5 w-3.5 text-check-ink" />
                             Gaps to Review ({gradedResult.gaps.length})
                           </p>
                           <ul className="space-y-1.5 text-xs text-ink-muted">
                             {gradedResult.gaps.map((gap, idx) => (
                               <li key={idx} className="flex items-start gap-2">
-                                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-amber-600 dark:bg-amber-400 shrink-0" />
+                                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-check shrink-0" />
                                 <span className="leading-relaxed">{gap}</span>
                               </li>
                             ))}
@@ -1227,7 +1227,7 @@ export const RecallView: React.FC = () => {
                       {/* Revealed Reference Answer Key */}
                       {gradedResult.card.answer_key && (
                         <div className="rounded-xl bg-card border border-hairline p-4 space-y-1.5">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+                          <p className="text-1xs font-semibold uppercase tracking-wider text-accent">
                             Reference Answer Key
                           </p>
                           <div className="font-editorial text-[13.5px] leading-relaxed text-ink-muted">
@@ -1239,7 +1239,7 @@ export const RecallView: React.FC = () => {
                       {/* Override Rating Controls + Next Card CTA */}
                       <div className="pt-2 border-t border-hairline flex items-center justify-between gap-4 flex-wrap">
                         <div className="space-y-1.5">
-                          <div className="flex items-center gap-2 text-[11px] text-ink-muted">
+                          <div className="flex items-center gap-2 text-1xs text-ink-muted">
                             <span title="Mastery still follows the graded score">
                               Rating (changes when you see this again, not your mastery):
                             </span>
@@ -1282,7 +1282,7 @@ export const RecallView: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleNextCard}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+                          className="btn-main inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold"
                         >
                           <span>
                             {cardIndex + 1 >= sessionCards.length
@@ -1345,7 +1345,7 @@ export const RecallView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setManualFormOpen((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+                className="btn-main inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {manualFormOpen ? "Close Form" : "Add Manual Card"}
@@ -1362,7 +1362,7 @@ export const RecallView: React.FC = () => {
                   <h3 className="font-editorial text-base font-semibold text-ink">
                     New Manual Recall Card
                   </h3>
-                  <span className="text-[11px] text-ink-faint">
+                  <span className="text-1xs text-ink-faint">
                     Enters your FSRS schedule immediately
                   </span>
                 </div>
@@ -1470,7 +1470,7 @@ export const RecallView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setManualFormOpen(false)}
-                        className="px-3.5 py-2 rounded-xl text-xs font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+                        className="btn-second px-3.5 py-2 text-xs font-medium"
                       >
                         Cancel
                       </button>
@@ -1482,7 +1482,7 @@ export const RecallView: React.FC = () => {
                           !manualPrompt.trim() ||
                           !manualAnswerKey.trim()
                         }
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-45 transition-colors"
+                        className="btn-main inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold disabled:opacity-45"
                       >
                         {creatingManual ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1528,31 +1528,31 @@ export const RecallView: React.FC = () => {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-elevated text-ink-muted border border-hairline">
+                          <span className="px-2 py-0.5 rounded-md text-2xs font-medium bg-elevated text-ink-muted border border-hairline">
                             {card.topic_title}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-canvas text-ink border border-hairline">
+                          <span className="px-2 py-0.5 rounded-md text-2xs font-semibold bg-canvas text-ink border border-hairline">
                             {card.concept_title}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                            className={`px-2 py-0.5 rounded-full text-2xs font-semibold border ${
                               CARD_KIND_META[card.kind]?.badgeClass ??
                               "bg-elevated text-ink-muted border-hairline"
                             }`}
                           >
                             {cardKindLabel(card)}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono text-ink-faint bg-sidebar border border-hairline">
+                          <span className="px-2 py-0.5 rounded-md text-2xs font-mono text-ink-faint bg-sidebar border border-hairline">
                             {card.source}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                            className={`px-2 py-0.5 rounded-full text-2xs font-semibold border ${
                               isDue
-                                ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/30 dark:border-amber-400/35"
-                                : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30"
+                                ? "bg-check-soft text-check-ink border-ink/25"
+                                : "bg-go-soft text-go-ink border-ink/25"
                             }`}
                           >
                             {isDue ? "Due now" : `Due ${formatRelativeTime(card.due_at)}`}
@@ -1564,14 +1564,14 @@ export const RecallView: React.FC = () => {
                                 type="button"
                                 disabled={deletingCardId === card.id}
                                 onClick={() => void handleDeleteCard(card.id)}
-                                className="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35 text-[10px] font-semibold hover:bg-rose-500/25"
+                                className="px-2 py-0.5 rounded-lg bg-alert-soft text-alert-ink border border-ink/25 text-2xs font-semibold hover:bg-alert-soft"
                               >
                                 {deletingCardId === card.id ? "Deleting…" : "Confirm"}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-1.5 py-0.5 rounded-lg text-[10px] text-ink-muted hover:text-ink"
+                                className="px-1.5 py-0.5 rounded-lg text-2xs text-ink-muted hover:text-ink"
                               >
                                 Cancel
                               </button>
@@ -1581,7 +1581,7 @@ export const RecallView: React.FC = () => {
                               type="button"
                               onClick={() => setConfirmDeleteId(card.id)}
                               title="Delete card"
-                              className="p-1.5 rounded-lg text-ink-faint hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10 transition-colors"
+                              className="p-1.5 rounded-lg text-ink-faint hover:text-alert-ink hover:bg-alert-soft transition-colors"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1603,7 +1603,7 @@ export const RecallView: React.FC = () => {
                                 [card.id]: !prev[card.id],
                               }))
                             }
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted hover:text-ink transition-colors"
+                            className="inline-flex items-center gap-1 text-1xs font-medium text-ink-muted hover:text-ink transition-colors"
                           >
                             {isExpanded ? (
                               <ChevronUp className="h-3.5 w-3.5" />
@@ -1621,7 +1621,7 @@ export const RecallView: React.FC = () => {
                       )}
 
                       {/* FSRS Metrics Footer */}
-                      <div className="pt-2.5 border-t border-hairline flex items-center gap-4 flex-wrap text-[11px] text-ink-faint font-mono">
+                      <div className="pt-2.5 border-t border-hairline flex items-center gap-4 flex-wrap text-1xs text-ink-faint font-mono">
                         <span>
                           Stability:{" "}
                           <strong className="text-ink-muted">

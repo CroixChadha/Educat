@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { ArrowLeft, ArrowRight, Check, Maximize2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Maximize2 } from "./icons";
 
 export interface RoadmapModuleNavItem {
   id: string;
@@ -114,8 +114,8 @@ export const RoadmapNavigator: React.FC<RoadmapNavigatorProps> = ({
                       aria-label="Stage mastered"
                       className={`inline-flex items-center justify-center h-3.5 w-3.5 rounded-full shrink-0 ${
                         isActive
-                          ? "bg-emerald-300/25 text-emerald-100 ring-1 ring-emerald-200/60"
-                          : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/35"
+                          ? "bg-accent-fg/20 text-accent-fg ring-1 ring-accent-fg/40"
+                          : "bg-learn text-learn-ink ring-1 ring-ink/25"
                       }`}
                     >
                       <Check className="h-2.5 w-2.5 stroke-[3]" />
@@ -125,11 +125,11 @@ export const RoadmapNavigator: React.FC<RoadmapNavigatorProps> = ({
                   <span className="max-w-[152px] truncate">{stageLabel}</span>
 
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono tabular-nums leading-none ${
+                    className={`px-1.5 py-0.5 rounded-full text-2xs font-mono tabular-nums leading-none ${
                       isActive
                         ? "bg-accent-fg/15 text-accent-fg"
                         : isComplete
-                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                          ? "bg-learn-soft text-learn-ink"
                           : "bg-card/90 text-ink-faint group-hover:text-ink-muted border border-hairline/70"
                     }`}
                   >
@@ -172,7 +172,7 @@ export const RoadmapNavigator: React.FC<RoadmapNavigatorProps> = ({
           }
           className="flex items-center gap-2 px-1.5 min-w-0 max-w-[190px]"
         >
-          <span className="text-[11px] font-mono tabular-nums font-medium text-ink shrink-0">
+          <span className="text-1xs font-mono tabular-nums font-medium text-ink shrink-0">
             {counterLabel}
           </span>
           {currentConceptTitle && (
