@@ -478,7 +478,7 @@ export const NotesView: React.FC = () => {
                       void handleSaveNote();
                     }
                   }}
-                  placeholder={`Write durable Markdown notes for "${selectedConcept.title}"…\n\nTip: Export to Obsidian anytime from the top bar to preserve [[wikilinks]] and Mermaid DAGs.`}
+                  placeholder={`Write durable Markdown notes for "${selectedConcept.title}"…\n\nTip: Export to Obsidian anytime from the settings menu to preserve [[wikilinks]] and Mermaid DAGs.`}
                   className="flex-1 w-full rounded-2xl bg-card border border-hairline shadow-sm p-5 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-faint focus:outline-none focus:border-accent/50 resize-none"
                 />
               </>

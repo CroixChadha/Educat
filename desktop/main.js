@@ -572,7 +572,7 @@ function createMainWindow() {
 
   if (process.platform === "darwin") {
     windowOptions.titleBarStyle = "hiddenInset";
-    windowOptions.trafficLightPosition = { x: 14, y: 14 };
+    windowOptions.trafficLightPosition = { x: 18, y: 23 };
   }
 
   mainWindow = new BrowserWindow(windowOptions);

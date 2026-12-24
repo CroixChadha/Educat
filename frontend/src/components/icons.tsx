@@ -70,6 +70,16 @@ const GLYPHS = {
     patch: "M7.2 4h9.6a3.2 3.2 0 0 1 3.2 3.2v9.6a3.2 3.2 0 0 1 -3.2 3.2h-9.6a3.2 3.2 0 0 1 -3.2 -3.2v-9.6a3.2 3.2 0 0 1 3.2 -3.2z",
     tint: "check",
   },
+  blind: {
+    line: "M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6zM9.4 12a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0zM4.5 4.5l15 15",
+    patch: "M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6z",
+    tint: "check",
+  },
+  note: {
+    line: "M6.5 3.5h8L19 8v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5zM14 3.7V8.5h4.8M8.5 13h7M8.5 16.5h4.5",
+    patch: "M6.5 3.5h8L19 8v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z",
+    tint: "note",
+  },
   search: {
     line: "M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0zM15.3 15.3l5.2 5.2",
     patch: "M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0z",
@@ -211,6 +221,8 @@ export const Award = icon("boss");
 export const GitPullRequest = icon("review");
 export const ShieldCheck = icon("review");
 export const ClipboardCheck = icon("test");
+export const BlindSpot = icon("blind");
+export const NotePage = icon("note");
 export const Search = icon("search");
 export const Bell = icon("bell");
 export const BellRing = icon("bell");

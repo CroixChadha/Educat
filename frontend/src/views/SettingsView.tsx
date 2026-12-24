@@ -630,7 +630,7 @@ export const SettingsView: React.FC = () => {
         pushToast({
           kind: "success",
           title: `Added "${created.name}"`,
-          description: `Available immediately in the TopBar Provider Picker.`,
+          description: `You can pick it now from the model menu at the top right.`,
         });
       }
 
@@ -1179,7 +1179,7 @@ export const SettingsView: React.FC = () => {
                           Connect DGX Spark vLLM, Ollama, llama.cpp, Docker
                           containers, or remote OpenAI-compatible HTTPS/Tailscale
                           endpoints. Enabled models appear immediately in the
-                          TopBar picker.
+                          model menu at the top right.
                         </p>
                       </div>
 
@@ -2764,7 +2764,7 @@ export const SettingsView: React.FC = () => {
                         {(
                           [
                             ["canvas", "Canvas"],
-                            ["sidebar", "Sidebar"],
+                            ["sidebar", "Side panels"],
                             ["surface", "Surface"],
                             ["accent", "Accent"],
                             ["highlight", "Highlight"],
@@ -2923,7 +2923,7 @@ export const SettingsView: React.FC = () => {
                       <strong className="font-medium text-ink">
                         Monaco Code Editor protection:
                       </strong>{" "}
-                      The interactive code editor in Study Studio and Code
+                      The interactive code editor in Study and Code
                       Review Arena always preserves its dedicated monospace font
                       and dark syntax theme across every appearance preset.
                     </p>

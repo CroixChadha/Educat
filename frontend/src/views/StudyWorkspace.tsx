@@ -246,7 +246,10 @@ export const StudyWorkspace: React.FC = () => {
   }, [topicText]);
 
   // The starter belongs to the concept it was opened on
+  const starterConceptRef = useRef(activeConceptId);
   useEffect(() => {
+    if (starterConceptRef.current === activeConceptId) return;
+    starterConceptRef.current = activeConceptId;
     setLabStarterOpen(false);
   }, [activeConceptId, setLabStarterOpen]);
 

@@ -44,7 +44,7 @@ const COLOR_CONTROLS: Array<{
   hint: string;
 }> = [
   { key: "canvas", label: "Canvas Background", hint: "Main workspace backdrop" },
-  { key: "sidebar", label: "Sidebar Surface", hint: "Left navigation rail" },
+  { key: "sidebar", label: "Side Panels", hint: "Side panels & hovered rows" },
   { key: "surface", label: "Card Surface", hint: "Cards, modals & panels" },
   {
     key: "accent",

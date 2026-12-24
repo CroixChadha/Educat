@@ -16,7 +16,9 @@ export const LabStarter: React.FC<{
 }> = ({ language, onLanguageChange, onWarmUp, warmUpBusy, onBack }) => {
   const { activeTopic, activeConceptId, providers, labJob, startLab, cancelLab, dismissLabJob } =
     useAppStore();
-  const [kind, setKind] = useState<LabKind>("concept");
+  const labStarterKind = useAppStore((state) => state.labStarterKind);
+  const [kind, setKind] = useState<LabKind>(labStarterKind);
+  useEffect(() => setKind(labStarterKind), [labStarterKind]);
   const [writer, setWriter] = useState("");
   const [fights, setFights] = useState<BossFight[]>([]);
 

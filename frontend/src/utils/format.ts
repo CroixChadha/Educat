@@ -151,12 +151,12 @@ export const FRESHNESS_META: Record<
   fresh: {
     label: "Fresh",
     title: "You probably still remember this well",
-    badgeClass: MASTERY_META.mastered.badgeClass,
+    badgeClass: MASTERY_META.practicing.badgeClass,
   },
   fading: {
     label: "Fading",
     title: "Starting to fade: review it soon",
-    badgeClass: MASTERY_META.practicing.badgeClass,
+    badgeClass: MASTERY_META.exposed.badgeClass,
   },
   due: {
     label: "Due",

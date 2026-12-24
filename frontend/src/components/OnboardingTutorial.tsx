@@ -62,13 +62,13 @@ export const TOUR_STAGES: TourStage[] = [
     shortLabel: "Start",
     title: "Create Your First Topic",
     blurb:
-      "Click **+ New Topic** to create your first learning track—the tutorial will step inside with you.",
+      "Click **New topic** to create your first learning track. The tutorial will step inside with you.",
     tip: "Click the highlighted button directly, or press Next to open the modal now.",
     icon: Plus,
     selectors: ['[data-tour="new-topic-btn"]'],
-    view: "roadmap",
+    view: "home",
     preferredSide: "right",
-    reactiveHint: "Auto-advances when you click + New Topic",
+    reactiveHint: "Auto-advances when you click New topic",
   },
   {
     id: "modal-title",
@@ -125,16 +125,15 @@ export const TOUR_STAGES: TourStage[] = [
     shortLabel: "Topics",
     title: "Your Topics & Projects Hub",
     blurb:
-      "Every subject you create lives here in **Topics**. Switch roadmaps anytime from here or the top-bar dropdown, or delete a topic cleanly.",
-    tip: "Click **Open Roadmap** on any topic card (or Roadmap in the sidebar) to continue.",
+      "Every subject you create lives under **Topics** in the top menu. Open its roadmap, study it, or delete it from here.",
+    tip: "Click **Open Roadmap** on any topic card to continue.",
     icon: FolderKanban,
     selectors: [
       '[data-tour="nav-topics"]',
-      '[data-tour="topic-switcher"]',
       '[data-tour="topics-hub"]',
     ],
     view: "topics",
-    preferredSide: "right",
+    preferredSide: "bottom",
     reactiveHint: "Auto-advances when you open a Roadmap",
   },
   {
@@ -148,7 +147,7 @@ export const TOUR_STAGES: TourStage[] = [
     selectors: [
       '[data-tour="roadmap-navigator"]',
       '[data-tour="roadmap-canvas"]',
-      '[data-tour="nav-roadmap"]',
+      '[data-tour="nav-topics"]',
     ],
     view: "roadmap",
     preferredSide: "top",
@@ -157,7 +156,7 @@ export const TOUR_STAGES: TourStage[] = [
   {
     id: "study-voice",
     shortLabel: "Study & Voice",
-    title: "Study Studio, Voice & Labs",
+    title: "Study, Voice & Labs",
     blurb:
       "Chat in Explain, Socratic, Feynman, or Lab Coach mode—or toggle **Voice Mode** (`Alt + Space`) to talk hands-free while coding in locked Monaco labs on the right.",
     tip: "Hover any code line gutter (`+`) to ask the AI about that exact line, and use L1–L4 hints when stuck.",
@@ -165,7 +164,7 @@ export const TOUR_STAGES: TourStage[] = [
     selectors: [
       '[data-tour="study-tutor-pane"]',
       '[data-tour="voice-mode-btn"]',
-      '[data-tour="nav-study"]',
+      '[data-tour="nav-home"]',
     ],
     view: "study",
     preferredSide: "right",
@@ -187,10 +186,10 @@ export const TOUR_STAGES: TourStage[] = [
     shortLabel: "Retain & Replay",
     title: "Retain, Customize & Replay",
     blurb:
-      "Track searchable notes in Notes & Ledger, schedule macOS Menu Bar study nudges here, customize themes in Appearance, and reopen this guide anytime via **Tutorial**.",
+      "Keep searchable notes under **Notes** and set study reminders here. This settings button has **Theme and fonts**, dark mode, and **Tutorial** to reopen this guide anytime.",
     tip: "Press `Cmd + R` or click **Send Test Notification** in Reminders to test native alerts.",
     icon: Bell,
-    selectors: ['[data-tour="tutorial-toggle-btn"]'],
+    selectors: ['[data-tour="settings-menu"]'],
     view: "reminders",
     preferredSide: "bottom",
   },
@@ -774,7 +773,7 @@ export const OnboardingTutorial: React.FC = () => {
         setActiveView("topics");
         setTutorialStage(4);
       } else {
-        setActiveView("roadmap");
+        setActiveView("home");
         setTutorialStage(0);
       }
       return;
@@ -946,12 +945,12 @@ export const OnboardingTutorial: React.FC = () => {
 
   const effectiveBlurb =
     safeIndex === 5 && stage5Inspected
-      ? "Nice! Mark concepts Exposed → Practicing → Mastered here, or click **Start Studying** to jump into Study Studio."
+      ? "Nice! Mark concepts Exposed → Practicing → Mastered here, or click **Start Studying** to start on this one."
       : stage.blurb;
 
   const effectiveTip =
     safeIndex === 5 && stage5Inspected
-      ? "Click **Start Studying** below to launch Study Studio—the tutorial follows you there."
+      ? "Click **Start Studying** below and the tutorial follows you there."
       : stage.tip;
 
   const effectiveReactiveHint =
@@ -1032,6 +1031,8 @@ export const OnboardingTutorial: React.FC = () => {
 
   useLayoutEffect(() => {
     if (!tutorialOpen) return;
+    // The home page can be taller than the window
+    findVisibleTarget(effectiveSelectors)?.scrollIntoView({ block: "nearest" });
     measureAll();
     const t1 = window.setTimeout(measureAll, 60);
     const t2 = window.setTimeout(measureAll, 190);
@@ -1061,6 +1062,7 @@ export const OnboardingTutorial: React.FC = () => {
     stage5Inspected,
     activeTopic?.id,
     activeConceptId,
+    effectiveSelectors,
     measureAll,
   ]);
 
@@ -1311,7 +1313,7 @@ export const OnboardingTutorial: React.FC = () => {
           <button
             type="button"
             onClick={closeTutorial}
-            title="Close guide (reopen anytime via Tutorial in Top Bar)"
+            title="Close guide (reopen anytime via the settings menu)"
             aria-label="Close tutorial"
             className="btn-icon p-1"
           >

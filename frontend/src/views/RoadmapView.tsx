@@ -35,6 +35,7 @@ import {
   type RoadmapModuleNavItem,
 } from "../components/RoadmapNavigator";
 import { useAppStore } from "../stores/useAppStore";
+import { orderConcepts } from "../utils/concepts";
 import { useThemeStore } from "../stores/useThemeStore";
 import type { Concept, MasteryLevel } from "../types/api";
 import { MASTERY_META } from "../utils/format";
@@ -132,8 +133,7 @@ const RoadmapCanvas: React.FC = () => {
     setNewTopicModalOpen,
     regenerateActiveRoadmap,
     updateConceptMastery,
-    loadConceptExercises,
-    ensureSessionForConcept,
+    studyConcept,
     openCheck,
   } = useAppStore();
 
@@ -157,14 +157,7 @@ const RoadmapCanvas: React.FC = () => {
   }, [activeTopic]);
 
   const orderedConcepts = useMemo(() => {
-    if (!activeTopic) return [] as Concept[];
-    const modOrder = new Map(activeTopic.modules.map((m) => [m.id, m.order_index]));
-    return [...activeTopic.concepts].sort((a, b) => {
-      const ma = modOrder.get(a.module_id) ?? 0;
-      const mb = modOrder.get(b.module_id) ?? 0;
-      if (ma !== mb) return ma - mb;
-      return a.order_index - b.order_index;
-    });
+    return activeTopic ? orderConcepts(activeTopic) : ([] as Concept[]);
   }, [activeTopic]);
 
   const moduleNavItems = useMemo<RoadmapModuleNavItem[]>(() => {
@@ -318,6 +311,9 @@ const RoadmapCanvas: React.FC = () => {
   );
 
   const firstConceptId = orderedConcepts[0]?.id ?? null;
+  // Open on the concept the learner is on, or the first one
+  const startConceptIdRef = useRef<string | null>(null);
+  startConceptIdRef.current = selectedConcept?.id ?? firstConceptId;
   const focusKey =
     activeTopic && firstConceptId ? `${activeTopic.id}:${firstConceptId}` : null;
 
@@ -331,28 +327,29 @@ const RoadmapCanvas: React.FC = () => {
   const handleFlowInit = useCallback(
     (instance: ReactFlowInstance<ConceptFlowNode, Edge>) => {
       setFlowReady(true);
-      if (!firstConceptId) return;
-      const node = nodeByIdRef.current.get(firstConceptId);
-      if (!node) return;
-      setActiveConceptId(firstConceptId);
+      const startId = startConceptIdRef.current;
+      const node = startId ? nodeByIdRef.current.get(startId) : undefined;
+      if (!startId || !node) return;
+      setActiveConceptId(startId);
       void instance.setCenter(
         node.position.x + CARD_HALF_WIDTH,
         node.position.y + CARD_HALF_HEIGHT,
         { zoom: 1.02, duration: 0 }
       );
     },
-    [firstConceptId, setActiveConceptId]
+    [setActiveConceptId]
   );
 
   useEffect(() => {
-    if (!flowReady || !focusKey || !firstConceptId) return;
+    const startId = startConceptIdRef.current;
+    if (!flowReady || !focusKey || !startId) return;
     if (lastFocusedKeyRef.current === focusKey) return;
-    const node = nodeByIdRef.current.get(firstConceptId);
+    const node = nodeByIdRef.current.get(startId);
     if (!node) return;
 
     const isFirstLoad = lastFocusedKeyRef.current === null;
     lastFocusedKeyRef.current = focusKey;
-    setActiveConceptId(firstConceptId);
+    setActiveConceptId(startId);
 
     const targetX = node.position.x + CARD_HALF_WIDTH;
     const targetY = node.position.y + CARD_HALF_HEIGHT;
@@ -375,7 +372,7 @@ const RoadmapCanvas: React.FC = () => {
       window.cancelAnimationFrame(rafId);
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
-  }, [flowReady, focusKey, firstConceptId, setActiveConceptId, setCenter]);
+  }, [flowReady, focusKey, setActiveConceptId, setCenter]);
 
   const currentConceptIndex = useMemo(() => {
     if (!selectedConcept) return -1;
@@ -425,15 +422,6 @@ const RoadmapCanvas: React.FC = () => {
   const handleFitAll = useCallback(() => {
     void fitView({ padding: 0.2, duration: 420 });
   }, [fitView]);
-
-  const handleStartStudying = async (concept: Concept) => {
-    setActiveConceptId(concept.id);
-    setActiveView("study");
-    await Promise.all([
-      loadConceptExercises(concept.id),
-      ensureSessionForConcept(concept.id),
-    ]);
-  };
 
   const handleMasteryChange = async (level: MasteryLevel) => {
     if (!selectedConcept) return;
@@ -762,7 +750,7 @@ const RoadmapCanvas: React.FC = () => {
           <div className="p-4 border-t border-hairline space-y-2 bg-sidebar/50">
             <button
               type="button"
-              onClick={() => void handleStartStudying(selectedConcept)}
+              onClick={() => void studyConcept(selectedConcept.id)}
               className="btn-main w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold"
             >
               Start Studying

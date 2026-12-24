@@ -867,7 +867,7 @@ export const RecallView: React.FC = () => {
                     className="btn-second inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
                   >
                     <Code2 className="h-3.5 w-3.5 text-ink-muted" />
-                    Back to Study Studio
+                    Back to studying
                   </button>
                 </div>
               </div>
@@ -885,7 +885,7 @@ export const RecallView: React.FC = () => {
                   </h3>
                   <p className="text-xs text-ink-muted leading-relaxed">
                     {stats.total_cards === 0
-                      ? "Generate self-writing recall cards from Study Studio or Code Review Arena, or add a card manually in the Card Deck tab."
+                      ? "Generate self-writing recall cards while you study or after a code review, or add a card manually in the Card Deck tab."
                       : `No recall cards are due right now${
                           sessionTopicId ? " for this topic" : ""
                         }. You have ${stats.total_cards} scheduled ${
@@ -915,7 +915,7 @@ export const RecallView: React.FC = () => {
                     className="btn-second inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
                   >
                     <Code2 className="h-3.5 w-3.5 text-accent" />
-                    Generate Cards in Study Studio
+                    Suggest cards while studying
                   </button>
                 </div>
               </div>
@@ -1510,8 +1510,7 @@ export const RecallView: React.FC = () => {
                   No recall cards match this filter
                 </p>
                 <p className="text-xs text-ink-muted">
-                  Add a manual card above or draft cards straight from Study Studio or Code Review
-                  Arena.
+                  Add a manual card above or draft cards while studying or after a code review.
                 </p>
               </div>
             ) : (

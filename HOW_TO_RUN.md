@@ -147,7 +147,7 @@ Confirm the database and workspace paths in Settings, search a known note, open 
 
 ### Model, roadmap and lab behavior
 
-- The top bar can override task settings. Select **Use task settings** to return to the configured routes. The lab writer keeps its own selector. An unavailable model requires an explicit retry or another choice. Choose `mock` for offline practice.
+- The model menu at the top right can override task settings. Select **Use task settings** to return to the configured routes. The lab writer keeps its own selector. An unavailable model requires an explicit retry or another choice. Choose `mock` for offline practice.
 - Generate a roadmap for an empty topic. Existing roadmaps are protected against replacement, including through MCP. Create a separate topic to try another curriculum. New lab folders use topic and exercise IDs. Older exercises remain at their existing paths. A conflicting ownership check blocks deletion.
 - Isolated execution and generated lab verification currently require macOS and working `sandbox-exec`. Other hosts can still view and edit saved exercises. Missing runtimes and sandbox failures do not affect mastery. An inconclusive test report leaves the grade unchanged.
 - Pytest creates an isolated temporary profile and disables tunnel auto-connect. Run the full lab suite directly on macOS with the application's isolation enabled. A nested sandbox can deny `sandbox_apply`. Report that separately from learner failures and never disable isolation to make tests pass.
@@ -156,11 +156,11 @@ Confirm the database and workspace paths in Settings, search a known note, open 
 
 ### Connecting Local & Remote GPU Models (DGX Spark, Docker, vLLM, Ollama & SSH Tunnels)
 Educat natively supports any OpenAI-compatible local or remote model endpoint alongside cloud CLIs: (step-by-step checklist and troubleshooting: **[CONNECTING_MODELS.md](CONNECTING_MODELS.md)**)
-1. Open **Settings → Models & Connections** (bottom-left sidebar).
+1. Open **Settings → Models & Connections** (the settings button at the top right, then **All settings**).
 2. **Direct LAN / Docker / Tailscale / HTTPS Endpoint:** Click **+ Add Model Endpoint**, pick a quick template (*DGX Spark vLLM `:8000/v1`*, *Local Ollama `:11434/v1`*, *Docker OpenAI-Compat*, or *Remote Tailscale / HTTPS*), enter your Base URL, and click **Fetch Models & Test Connection** to auto-discover models and verify latency.
 3. **Remote SSH Tunnel (DGX Spark or Off-Network GPU Box):**
    - Under **Remote SSH Tunnels**, click **+ Add SSH Tunnel**, enter your SSH Host (IP, hostname, Tailscale MagicDNS, or `~/.ssh/config` alias), key path (e.g. `~/.ssh/id_ed25519`), optional `ProxyJump` bastion, remote model port (e.g. `8000`), and local forward port (e.g. `18001`).
-   - Click **Connect**, then click **Create Model Endpoint** on the tunnel card to link `http://127.0.0.1:18001/v1` directly into your Top Bar provider picker.
+   - Click **Connect**, then click **Create Model Endpoint** on the tunnel card to link `http://127.0.0.1:18001/v1` directly into the model menu at the top right.
    - All active SSH tunnels are automatically terminated when Educat quits.
 4. **Task Model Routing:** Assign a default provider or override providers per task (Roadmap, Tutor, Code Review, Speaking Mode) at the bottom of **Models & Connections**.
 
@@ -169,7 +169,7 @@ Educat natively supports any OpenAI-compatible local or remote model endpoint al
    - **Claude Code:** verify with `claude --version`
    - **OpenAI Codex:** verify with `codex --version`
    - **Gemini CLI:** verify with `gemini --version`
-2. Restart the app (or click the **Provider** dropdown in the top bar) and switch from `mock` to `claude`, `codex`, or `gemini`. You can even switch mid-conversation — Educat automatically hands off your context!
+2. Restart the app (or open the model menu at the top right) and switch from `mock` to `claude`, `codex`, or `gemini`. You can even switch mid-conversation — Educat automatically hands off your context!
 
 ### Upgrading Speaking Mode (Phase 2C Voice)
 Speaking Mode works immediately on macOS using **Browser Web Speech (STT)** + **macOS built-in `say` (WAV TTS)**. For fully offline local Whisper STT or neural TTS, you can optionally install them into `backend/.venv`:
