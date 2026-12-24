@@ -21,7 +21,7 @@ READ_ONLY_GUARDRAIL = (
 
 class GeminiCLIProvider(AgentProvider):
     id = "gemini"
-    name = "Gemini CLI"
+    name = "Gemini"
     binary = "gemini"
     notes = "Uses your Google account via official `gemini` CLI."
 

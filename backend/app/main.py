@@ -27,9 +27,10 @@ from app.api import (
 )
 from app.config import VERSION, ensure_directories
 from app.db.database import init_db, open_db
+from app.keychain import move_keys_out_of_database
 from app.providers.registry import sync_dynamic_providers
 from app.providers.ssh_tunnels import ssh_tunnel_manager
-from app.reminders.scheduler import reminder_scheduler
+from app.reminders.scheduler import correct_saved_run_times, reminder_scheduler
 from app.security import LocalRequestGuard, cors_allowed_origins
 
 
@@ -49,6 +50,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     await init_db()
     autoconnect_rows: list[dict] = []
     async with open_db() as db:
+        await move_keys_out_of_database(db)
+        await correct_saved_run_times(db)
         await sync_dynamic_providers(db)
         if os.environ.get("HARNESS_SKIP_AUTOCONNECT") != "1":
             cur = await db.execute(

@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 
 import httpx
 
+from app import keychain
 from app.models.schemas import ModelEndpointTestResponse
 from app.providers.base import AgentProvider, StreamEvent, TurnContext, detect_rate_limit
 from app.providers.ssh_tunnels import ssh_tunnel_manager
@@ -257,7 +258,7 @@ class OpenAICompatibleProvider(AgentProvider):
         self.name = name
         self.binary = None
         self.base_url = base_url
-        self.api_key = api_key
+        self.api_key = api_key  # as stored: the key, or a reference to the Keychain
         self.model_id = model_id
         self.provider_type = provider_type
         self.tunnel_id = tunnel_id
@@ -390,7 +391,11 @@ class OpenAICompatibleProvider(AgentProvider):
             "Content-Type": "application/json",
             "Accept": "text/event-stream, application/json",
         }
-        token = (self.api_key or "").strip()
+        try:
+            token = keychain.reveal(self.endpoint_id, (self.api_key or "").strip())
+        except keychain.KeychainError as exc:
+            yield StreamEvent(type="error", detail=str(exc), rate_limited=False)
+            return
         if token:
             headers["Authorization"] = f"Bearer {token}"
 

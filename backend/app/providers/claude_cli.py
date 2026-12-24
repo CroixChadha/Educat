@@ -57,7 +57,7 @@ def _extract_claude_text(payload: dict[str, Any], *, streamed_deltas: bool) -> s
 
 class ClaudeCLIProvider(AgentProvider):
     id = "claude"
-    name = "Claude Code CLI"
+    name = "Claude Code"
     binary = "claude"
     notes = "Uses your local Claude Pro/Max subscription via official `claude` CLI."
 

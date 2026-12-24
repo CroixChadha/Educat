@@ -15,7 +15,7 @@ from app.providers.base import (
 
 class CodexCLIProvider(AgentProvider):
     id = "codex"
-    name = "OpenAI Codex CLI"
+    name = "Codex"
     binary = "codex"
     notes = "Uses your ChatGPT Plus/Pro subscription via official `codex` CLI."
 
