@@ -186,6 +186,16 @@ const GLYPHS = {
     patch: "M7.2 10.5h9.6a2.2 2.2 0 0 1 2.2 2.2v5.6a2.2 2.2 0 0 1 -2.2 2.2h-9.6a2.2 2.2 0 0 1 -2.2 -2.2v-5.6a2.2 2.2 0 0 1 2.2 -2.2z",
     tint: "check",
   },
+  list: {
+    line: "M4.5 4.5h1.5a1 1 0 0 1 1 1v1.5a1 1 0 0 1 -1 1h-1.5a1 1 0 0 1 -1 -1v-1.5a1 1 0 0 1 1 -1zM4.5 10.25h1.5a1 1 0 0 1 1 1v1.5a1 1 0 0 1 -1 1h-1.5a1 1 0 0 1 -1 -1v-1.5a1 1 0 0 1 1 -1zM4.5 16h1.5a1 1 0 0 1 1 1v1.5a1 1 0 0 1 -1 1h-1.5a1 1 0 0 1 -1 -1v-1.5a1 1 0 0 1 1 -1zM10.5 6.25h10M10.5 12h10M10.5 17.75h10",
+    patch: "M4.5 4.5h1.5a1 1 0 0 1 1 1v1.5a1 1 0 0 1 -1 1h-1.5a1 1 0 0 1 -1 -1v-1.5a1 1 0 0 1 1 -1z",
+    tint: "go",
+  },
+  trash: {
+    line: "M4.5 6.5h15M9.5 6.5V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 6.5l.8 12.2a1.9 1.9 0 0 0 1.9 1.8h5.6a1.9 1.9 0 0 0 1.9-1.8l.8-12.2M10.2 10.5v6M13.8 10.5v6",
+    patch: "M6.5 6.5h11l-.8 12.2a1.9 1.9 0 0 1-1.9 1.8H9.2a1.9 1.9 0 0 1-1.9-1.8z",
+    tint: "alert",
+  },
 } satisfies Record<string, Glyph>;
 
 function icon(name: keyof typeof GLYPHS): LucideIcon {
@@ -262,6 +272,8 @@ export const GraduationCap = icon("cap");
 export const CheckCircle2 = icon("okay");
 export const XCircle = icon("nope");
 export const Lock = icon("lock");
+export const List = icon("list");
+export const Trash2 = icon("trash");
 
 /** Three sprinkles from the logo. They hop while something is working. */
 export const Loader2: LucideIcon = forwardRef<SVGSVGElement, LucideProps>(

@@ -14,6 +14,14 @@ import { LOGO_COLORS } from "../stores/useThemeStore";
 export const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 export const DEFAULT_WEEKLY_DAYS: number[] = [1, 3, 5]; // Mon, Wed, Fri
 
+/** How well a concept is known, in the words and colors of the redesigned screens. */
+export const LEVELS: Record<MasteryLevel, { label: string; cell: string; action: string }> = {
+  mastered: { label: "Learned", cell: "bg-learn", action: "Go over it" },
+  practicing: { label: "Practicing", cell: "bg-go", action: "Continue" },
+  exposed: { label: "Seen", cell: "bg-check", action: "Study" },
+  unseen: { label: "Not started", cell: "border-dashed text-ink", action: "Start" },
+};
+
 export const MASTERY_META: Record<
   MasteryLevel,
   {
@@ -188,6 +196,13 @@ export function formatRelativeTime(iso?: string | null): string {
   if (absHr < 24) return diffMs >= 0 ? `in ${absHr}h` : `${absHr}h ago`;
   const absDay = Math.round(absHr / 24);
   if (absDay < 14) return diffMs >= 0 ? `in ${absDay}d` : `${absDay}d ago`;
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+/** "Dec 20" */
+export function formatDay(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 

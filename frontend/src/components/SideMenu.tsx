@@ -16,24 +16,22 @@ import {
   Wifi,
   WifiOff,
 } from "./icons";
-import { api } from "../api/client";
 import cat from "../assets/cat.png";
 import { useOnboarding } from "../onboarding/store";
 import { useAppStore } from "../stores/useAppStore";
 import { useThemeStore } from "../stores/useThemeStore";
 import type { NavView } from "../types/api";
+import { exportTopic } from "../utils/exportTopic";
 import { isMacElectron } from "../utils/format";
 import { usePopover } from "../utils/usePopover";
 
-/** `also`: a screen without a menu item of its own that belongs under this one. */
 const MENU: {
   view: NavView;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
-  also?: NavView;
 }[] = [
   { view: "study", label: "Learn", icon: BookOpen },
-  { view: "topics", label: "Topics", icon: FolderKanban, also: "roadmap" },
+  { view: "topics", label: "Topics", icon: FolderKanban },
   { view: "review", label: "Practice", icon: Code2 },
   { view: "recall", label: "Recall", icon: Brain },
   { view: "notes", label: "Notes", icon: NotePage },
@@ -64,8 +62,8 @@ export const SideMenu: React.FC = () => {
       </button>
 
       <nav aria-label="Main" className="mt-3 flex flex-col gap-1.5">
-        {MENU.map(({ view, label, icon: Icon, also }) => {
-          const current = activeView === view || activeView === also;
+        {MENU.map(({ view, label, icon: Icon }) => {
+          const current = activeView === view;
           return (
             <button
               key={view}
@@ -114,38 +112,17 @@ export const SideMenu: React.FC = () => {
 
 /** Behind the settings button: how the app looks, the tour, export, and all settings. */
 const SettingsMenu: React.FC = () => {
-  const { activeTopic, activeView, backendConnected, pushToast, setActiveView } = useAppStore();
+  const { activeTopic, activeView, backendConnected, setActiveView } = useAppStore();
   const startTour = useOnboarding((state) => state.startTour);
   const { mode, toggleMode, setCustomizerOpen } = useThemeStore();
   const { open, setOpen, ref } = usePopover();
   const [exporting, setExporting] = useState(false);
 
-  const exportTopic = async () => {
+  const runExport = async () => {
     if (!activeTopic || exporting) return;
     setExporting(true);
-    try {
-      const result = await api.exportTopic(activeTopic.id);
-      const desktop = window.learningDesktop;
-      pushToast(
-        {
-          kind: "success",
-          title: `Exported ${activeTopic.title}`,
-          description: `${result.files.length} files written to ${result.export_dir}`,
-          action: desktop
-            ? { label: "Open folder", onClick: () => void desktop.openPath(result.export_dir) }
-            : undefined,
-        },
-        7000
-      );
-    } catch (err) {
-      pushToast({
-        kind: "error",
-        title: "Export failed",
-        description: err instanceof Error ? err.message : "Unknown error",
-      });
-    } finally {
-      setExporting(false);
-    }
+    await exportTopic(activeTopic);
+    setExporting(false);
   };
 
   const items: {
@@ -166,7 +143,7 @@ const SettingsMenu: React.FC = () => {
       label: "Export to Obsidian",
       note: activeTopic?.title,
       icon: Download,
-      onClick: () => void exportTopic(),
+      onClick: () => void runExport(),
       hidden: !activeTopic,
     },
     { label: "All settings", icon: Settings, onClick: () => setActiveView("settings") },

@@ -27,14 +27,13 @@ import type {
   BlindSpot as BlindSpotInfo,
   BossFight,
   Concept,
-  MasteryLevel,
   RecallCard,
   RecallSummaryStats,
   Reminder,
   TopicDetail,
 } from "../types/api";
 import { lessonConcept, orderConcepts } from "../utils/concepts";
-import { WEEKDAY_LABELS, formatRelativeTime } from "../utils/format";
+import { LEVELS, WEEKDAY_LABELS, formatRelativeTime } from "../utils/format";
 import { usePopover } from "../utils/usePopover";
 
 const TOPICS_SHOWN = 5;
@@ -54,13 +53,6 @@ function placeInOrder(index: number, total: number): string {
 }
 
 const count = (n: number, thing: string) => `${n} ${thing}${n === 1 ? "" : "s"}`;
-
-const LEVELS: Record<MasteryLevel, { label: string; cell: string; action: string }> = {
-  mastered: { label: "Learned", cell: "bg-learn", action: "Go over it" },
-  practicing: { label: "Practicing", cell: "bg-go", action: "Continue" },
-  exposed: { label: "Seen", cell: "bg-check", action: "Study" },
-  unseen: { label: "Not started", cell: "border-dashed text-ink", action: "Start" },
-};
 
 /** A topic with everything its row of squares needs. */
 interface TopicRow {
@@ -176,7 +168,7 @@ const Lesson: React.FC<{ topic: TopicDetail }> = ({ topic }) => {
             : `You’ve learned everything here, all ${topic.concepts.length} concepts.`
         }
       >
-        <button type="button" onClick={() => setActiveView("roadmap")} className="btn-main btn-lg">
+        <button type="button" onClick={() => setActiveView("topics")} className="btn-main btn-lg">
           Open the map
           <ArrowRight className="h-5 w-5" />
         </button>
@@ -197,7 +189,7 @@ const Lesson: React.FC<{ topic: TopicDetail }> = ({ topic }) => {
       icon: GitBranch,
       onClick: () => {
         setActiveConceptId(concept.id);
-        setActiveView("roadmap");
+        setActiveView("topics");
       },
     },
   ];
@@ -381,7 +373,7 @@ const Knowledge: React.FC<{ rows: TopicRow[] | null }> = ({ rows }) => {
             <button
               type="button"
               title={`Open the map for ${topic.title}`}
-              onClick={() => void openTopic(topic.id).then(() => setActiveView("roadmap"))}
+              onClick={() => void openTopic(topic.id).then(() => setActiveView("topics"))}
               className="w-[150px] min-[1180px]:w-[178px] shrink-0 text-left text-[15.5px] font-semibold leading-tight line-clamp-2 hover:underline underline-offset-4 decoration-2"
             >
               {topic.title}

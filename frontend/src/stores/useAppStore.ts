@@ -427,7 +427,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       activeTopicId: detail.id,
       activeTopic: detail,
       activeConceptId: detail.concepts[0]?.id ?? null,
-      activeView: "roadmap",
+      activeView: "topics",
       newTopicModalOpen: false,
       sessions: [],
       activeSessionId: null,

@@ -3,7 +3,8 @@ import { ArrowRight } from "../components/icons";
 import type { Concept, TopicDetail } from "../types/api";
 import { orderConcepts } from "../utils/concepts";
 import { TOPIC_PRESETS } from "../utils/topicPresets";
-import { Labeled, Segments, Step, Waiting } from "./parts";
+import { Segments } from "../components/Segments";
+import { Labeled, Step, Waiting } from "./parts";
 import { useOnboarding, type Level } from "./store";
 
 /** Where up to seven concepts sit on the little map, in percent. */

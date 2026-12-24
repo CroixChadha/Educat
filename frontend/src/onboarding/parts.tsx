@@ -208,38 +208,6 @@ export const CommandLine: React.FC<{ command: string }> = ({ command }) => {
   );
 };
 
-export function Segments<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: { id: T; name: string }[];
-  value: T;
-  onChange: (id: T) => void;
-}) {
-  const index = Math.max(0, options.findIndex((o) => o.id === value));
-  return (
-    <div role="group" aria-label={label} className="segments self-start">
-      <i
-        aria-hidden="true"
-        style={{ width: `calc((100% - 6px) / ${options.length})`, transform: `translateX(${index * 100}%)` }}
-      />
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          aria-pressed={option.id === value}
-          onClick={() => onChange(option.id)}
-        >
-          {option.name}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export const Labeled: React.FC<{ label: string; note?: React.ReactNode; children: React.ReactNode }> = ({
   label,
   note,

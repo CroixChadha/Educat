@@ -672,7 +672,7 @@ export const ReviewArenaView: React.FC = () => {
                 keepView: true,
                 conceptId: res.added_concept_id ?? undefined,
               }).then(() => {
-                setActiveView("roadmap");
+                setActiveView("topics");
               });
             },
           },
@@ -2047,7 +2047,7 @@ export const ReviewArenaView: React.FC = () => {
                                     type="button"
                                     onClick={() => {
                                       void selectTopic(applied.topicId, { keepView: true }).then(
-                                        () => setActiveView("roadmap")
+                                        () => setActiveView("topics")
                                       );
                                     }}
                                     className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-1xs font-semibold bg-go-soft hover:bg-go-soft text-go-ink border border-ink/25 transition-colors"

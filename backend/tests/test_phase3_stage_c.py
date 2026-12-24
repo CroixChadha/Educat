@@ -441,3 +441,18 @@ def test_boss_fight_unlocks_and_proves_the_whole_module(client: TestClient) -> N
         assert newest["source"] == "lab_pass" and newest["detail"]["kind"] == "boss"
     assert client.get(f"/api/topics/{topic['id']}/boss-fights").json()[0]["won"] is True
     assert client.post("/api/modules/missing/boss-fight", json={}).status_code == 404
+
+
+def test_topic_exercises_cover_every_concept_and_hide_solutions(client: TestClient) -> None:
+    topic = _topic(client)
+    other = _topic(client)
+    first, second = topic["concepts"][:2]
+    warm_up = client.post(f"/api/concepts/{first['id']}/exercises/scaffold", json={"language": "python"}).json()
+    lab = _generate(client, second["id"], kind="concept", language="python")["exercise"]
+
+    listed = client.get(f"/api/topics/{topic['id']}/exercises")
+    assert listed.status_code == 200
+    assert {e["id"] for e in listed.json()} == {warm_up["id"], lab["id"]}
+    assert "solution_json" not in listed.text
+    assert client.get(f"/api/topics/{other['id']}/exercises").json() == []
+    assert client.get("/api/topics/missing/exercises").status_code == 404
