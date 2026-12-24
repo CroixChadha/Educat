@@ -156,7 +156,7 @@ Confirm the database and workspace paths in Settings, search a known note, open 
 
 ### Connecting Local & Remote GPU Models (DGX Spark, Docker, vLLM, Ollama & SSH Tunnels)
 Educat natively supports any OpenAI-compatible local or remote model endpoint alongside cloud CLIs: (step-by-step checklist and troubleshooting: **[CONNECTING_MODELS.md](CONNECTING_MODELS.md)**)
-1. Open **Settings → Models & Connections** (the settings button at the top right, then **All settings**).
+1. Open **Settings → Models & Connections** (the settings button at the bottom left, then **All settings**).
 2. **Direct LAN / Docker / Tailscale / HTTPS Endpoint:** Click **+ Add Model Endpoint**, pick a quick template (*DGX Spark vLLM `:8000/v1`*, *Local Ollama `:11434/v1`*, *Docker OpenAI-Compat*, or *Remote Tailscale / HTTPS*), enter your Base URL, and click **Fetch Models & Test Connection** to auto-discover models and verify latency.
 3. **Remote SSH Tunnel (DGX Spark or Off-Network GPU Box):**
    - Under **Remote SSH Tunnels**, click **+ Add SSH Tunnel**, enter your SSH Host (IP, hostname, Tailscale MagicDNS, or `~/.ssh/config` alias), key path (e.g. `~/.ssh/id_ed25519`), optional `ProxyJump` bastion, remote model port (e.g. `8000`), and local forward port (e.g. `18001`).

@@ -67,7 +67,7 @@ export const TOUR_STAGES: TourStage[] = [
     icon: Plus,
     selectors: ['[data-tour="new-topic-btn"]'],
     view: "home",
-    preferredSide: "right",
+    preferredSide: "bottom",
     reactiveHint: "Auto-advances when you click New topic",
   },
   {
@@ -125,7 +125,7 @@ export const TOUR_STAGES: TourStage[] = [
     shortLabel: "Topics",
     title: "Your Topics & Projects Hub",
     blurb:
-      "Every subject you create lives under **Topics** in the top menu. Open its roadmap, study it, or delete it from here.",
+      "Every subject you create lives under **Topics** in the menu. Open its roadmap, study it, or delete it from here.",
     tip: "Click **Open Roadmap** on any topic card to continue.",
     icon: FolderKanban,
     selectors: [
@@ -133,7 +133,7 @@ export const TOUR_STAGES: TourStage[] = [
       '[data-tour="topics-hub"]',
     ],
     view: "topics",
-    preferredSide: "bottom",
+    preferredSide: "right",
     reactiveHint: "Auto-advances when you open a Roadmap",
   },
   {
@@ -164,7 +164,7 @@ export const TOUR_STAGES: TourStage[] = [
     selectors: [
       '[data-tour="study-tutor-pane"]',
       '[data-tour="voice-mode-btn"]',
-      '[data-tour="nav-home"]',
+      '[data-tour="nav-study"]',
     ],
     view: "study",
     preferredSide: "right",
@@ -191,7 +191,7 @@ export const TOUR_STAGES: TourStage[] = [
     icon: Bell,
     selectors: ['[data-tour="settings-menu"]'],
     view: "reminders",
-    preferredSide: "bottom",
+    preferredSide: "right",
   },
 ];
 

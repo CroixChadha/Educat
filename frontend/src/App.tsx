@@ -4,10 +4,10 @@ import { buildWsUrl } from "./api/client";
 import { ConceptCheckModal } from "./components/ConceptCheckModal";
 import { NewTopicModal } from "./components/NewTopicModal";
 import { OnboardingTutorial } from "./components/OnboardingTutorial";
+import { ScreenBar } from "./components/ScreenBar";
+import { SideMenu } from "./components/SideMenu";
 import { ThemeCustomizerModal } from "./components/ThemeCustomizerModal";
 import { ToastHost } from "./components/ToastHost";
-import { TopicBar } from "./components/TopicBar";
-import { TopMenu } from "./components/TopMenu";
 import { useAppStore } from "./stores/useAppStore";
 import type { GlobalWsEvent } from "./types/api";
 import { HomeView } from "./views/HomeView";
@@ -179,48 +179,48 @@ export const App: React.FC = () => {
   ]);
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-canvas text-ink">
-      <TopMenu />
+    <div className="h-screen w-screen flex overflow-hidden bg-canvas text-ink">
+      <SideMenu />
 
-      {bootstrapped && !backendConnected && (
-        <div className="shrink-0 px-6 py-2 bg-alert-soft border-b border-ink/25 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-alert-ink">
-            <WifiOff className="h-3.5 w-3.5 text-alert-ink shrink-0" />
-            <span>
-              The Educat backend is not reachable at{" "}
-              <code className="font-mono">127.0.0.1:8420</code>. Start the
-              backend to sync topics, labs, and reminders.
-            </span>
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+        {bootstrapped && !backendConnected && (
+          <div className="shrink-0 px-6 py-2 bg-alert-soft border-b border-ink/25 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-alert-ink">
+              <WifiOff className="h-3.5 w-3.5 text-alert-ink shrink-0" />
+              <span>
+                The Educat backend is not reachable at{" "}
+                <code className="font-mono">127.0.0.1:8420</code>. Start the
+                backend to sync topics, labs, and reminders.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void bootstrap()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-1xs font-medium bg-alert-soft hover:bg-alert-soft text-alert-ink border border-ink/25 shrink-0 transition-colors"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Retry
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => void bootstrap()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-1xs font-medium bg-alert-soft hover:bg-alert-soft text-alert-ink border border-ink/25 shrink-0 transition-colors"
-          >
-            <RefreshCw className="h-3 w-3" />
-            Retry
-          </button>
-        </div>
-      )}
+        )}
 
-      {(activeView === "roadmap" || activeView === "study" || activeView === "notes") && (
-        <TopicBar />
-      )}
+        {activeView !== "home" && <ScreenBar />}
 
-      <main
-        className="relative z-0 flex-1 min-h-0 overflow-hidden bg-canvas"
-        data-tour="main-workspace"
-      >
-        {activeView === "home" && <HomeView />}
-        {activeView === "topics" && <TopicsView />}
-        {activeView === "roadmap" && <RoadmapView />}
-        {activeView === "study" && <StudyWorkspace />}
-        {activeView === "review" && <ReviewArenaView />}
-        {activeView === "recall" && <RecallView />}
-        {activeView === "notes" && <NotesView />}
-        {activeView === "reminders" && <RemindersView />}
-        {activeView === "settings" && <SettingsView />}
-      </main>
+        <main
+          className="relative z-0 flex-1 min-h-0 overflow-hidden bg-canvas"
+          data-tour="main-workspace"
+        >
+          {activeView === "home" && <HomeView />}
+          {activeView === "topics" && <TopicsView />}
+          {activeView === "roadmap" && <RoadmapView />}
+          {activeView === "study" && <StudyWorkspace />}
+          {activeView === "review" && <ReviewArenaView />}
+          {activeView === "recall" && <RecallView />}
+          {activeView === "notes" && <NotesView />}
+          {activeView === "reminders" && <RemindersView />}
+          {activeView === "settings" && <SettingsView />}
+        </main>
+      </div>
 
       <NewTopicModal />
       <ConceptCheckModal />

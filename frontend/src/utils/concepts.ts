@@ -23,3 +23,13 @@ export function currentConcept(
   if (last && last.mastery_level !== "mastered") return last;
   return ordered.find((c) => c.mastery_level !== "mastered") ?? null;
 }
+
+/** The concept "Continue" opens: the one on screen last, unless it's learned by now. */
+export function lessonConcept(
+  topic: Pick<TopicDetail, "modules" | "concepts">,
+  activeConceptId: string | null,
+  sessions: Session[]
+): Concept | null {
+  const open = topic.concepts.find((c) => c.id === activeConceptId);
+  return open && open.mastery_level !== "mastered" ? open : currentConcept(topic, sessions);
+}

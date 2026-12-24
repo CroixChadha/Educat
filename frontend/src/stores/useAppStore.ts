@@ -22,7 +22,7 @@ import type {
   TopicSummary,
   TutorMode,
 } from "../types/api";
-import { currentConcept } from "../utils/concepts";
+import { currentConcept, lessonConcept } from "../utils/concepts";
 
 export interface ToastAction {
   label: string;
@@ -166,7 +166,9 @@ interface AppState {
   openLab: (exercise: Exercise) => Promise<void>;
   /** Open the study screen on a concept of the active topic, with its chat and labs. */
   studyConcept: (conceptId: string) => Promise<void>;
-  /** The same, with the choice of labs open. */
+  /** Open the study screen on the lesson the learner is in the middle of. */
+  openCurrentLesson: () => Promise<void>;
+  /** Like studyConcept, with the choice of labs open. */
   openLabStarter: (conceptId: string, kind: LabKind) => Promise<void>;
   setLabStarterOpen: (open: boolean) => void;
   openCheck: (conceptId: string, kind?: "quick" | "prereq") => void;
@@ -796,6 +798,14 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
     // Only now: the study screen starts a chat of its own if it opens without one
     set({ activeView: "study" });
+  },
+
+  openCurrentLesson: async () => {
+    const { activeTopic, activeConceptId, activeView, sessions } = get();
+    if (activeView === "study") return;
+    const concept = activeTopic && lessonConcept(activeTopic, activeConceptId, sessions);
+    if (concept) await get().studyConcept(concept.id);
+    else set({ activeView: "study" });
   },
 
   openLabStarter: async (conceptId, kind) => {
