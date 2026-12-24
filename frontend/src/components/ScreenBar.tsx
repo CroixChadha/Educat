@@ -55,7 +55,7 @@ const TopicSwitcher: React.FC = () => {
   const { open, setOpen, ref } = usePopover();
 
   return (
-    <div ref={ref} className="relative min-w-0 app-no-drag" data-tour="topic-switcher">
+    <div ref={ref} className="relative min-w-0 app-no-drag">
       <button
         type="button"
         aria-expanded={open}

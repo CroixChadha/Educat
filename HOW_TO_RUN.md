@@ -140,6 +140,7 @@ export HARNESS_DB_PATH="$PROFILE/data/learning_harness.db"
 export HARNESS_WORKSPACES_DIR="$PROFILE/workspaces"
 export HARNESS_EXPORTS_DIR="$PROFILE/exports"
 export HARNESS_SKIP_AUTOCONNECT=1
+export HARNESS_KEYCHAIN=0
 ./scripts/start.sh
 ```
 
@@ -206,6 +207,7 @@ All variables are optional and have safe defaults:
 | `HARNESS_DB_PATH` | `data/learning_harness.db` | Custom path to SQLite database |
 | `HARNESS_WORKSPACES_DIR` | `workspaces/` | Where hands-on coding lab files are created |
 | `HARNESS_EXPORTS_DIR` | `exports/` | Where Obsidian Markdown exports are written |
+| `HARNESS_KEYCHAIN` | `1` on macOS | API keys for models are kept in the Mac's Keychain, under "Educat model key". Set to `0` to keep new keys in the database instead, and always for a copied or test profile, so it can't change the real keys. Other systems always use the database |
 | `HARNESS_REMINDER_POLL_SECONDS` | `15` | How often the backend checks for due study reminders |
 | `HARNESS_VOICE_FAST_TTS` | unset (`0`) | Set to `1` to skip audio synthesis and return text-only chunks (used in fast tests) |
 | `HARNESS_GODOT_BIN` | auto-detected (`/Applications/Godot.app` or `godot`) | Custom path to Godot 4 binary for running GDScript coding lab tests |

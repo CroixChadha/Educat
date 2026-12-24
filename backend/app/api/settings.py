@@ -13,6 +13,7 @@ from app.config import (
     get_exports_dir,
     get_workspaces_dir,
 )
+from app import keychain
 from app.db.database import get_db
 from app.db.helpers import new_id, utc_now_iso
 from app.models.schemas import (
@@ -50,9 +51,14 @@ def mask_api_key(raw: str | None) -> tuple[bool, str]:
     cleaned = (raw or "").strip()
     if not cleaned:
         return False, ""
-    if len(cleaned) <= 8:
-        return True, "•" * max(4, len(cleaned))
-    return True, f"{cleaned[:3]}••••{cleaned[-4:]}"
+    return True, keychain.preview(cleaned)
+
+
+def _store_api_key(endpoint_id: str, key: str) -> str:
+    try:
+        return keychain.store(endpoint_id, key)
+    except keychain.KeychainError as exc:
+        raise HTTPException(503, str(exc)) from exc
 
 
 def _row_to_model_endpoint(row: Mapping[str, Any]) -> ModelEndpoint:
@@ -164,6 +170,7 @@ async def _load_app_settings(db: aiosqlite.Connection) -> AppSettingsResponse:
         workspaces_dir=str(get_workspaces_dir()),
         exports_dir=str(get_exports_dir()),
         version=VERSION,
+        key_storage="keychain" if keychain.uses_keychain() else "database",
     )
 
 
@@ -246,7 +253,7 @@ async def create_model_endpoint(
             endpoint_id,
             payload.name.strip(),
             payload.base_url.strip(),
-            payload.api_key.strip(),
+            _store_api_key(endpoint_id, payload.api_key),
             payload.model_id.strip(),
             payload.provider_type.strip() or "openai_compat",
             tunnel_id,
@@ -290,7 +297,11 @@ async def update_model_endpoint(
     name = payload.name.strip() if payload.name is not None else existing["name"]
     base_url = payload.base_url.strip() if payload.base_url is not None else existing["base_url"]
     # Only overwrite stored API key if explicitly provided (non-None)
-    api_key = payload.api_key.strip() if payload.api_key is not None else existing["api_key"]
+    api_key = (
+        _store_api_key(endpoint_id, payload.api_key)
+        if payload.api_key is not None
+        else existing["api_key"]
+    )
     model_id = payload.model_id.strip() if payload.model_id is not None else existing["model_id"]
     provider_type = (
         payload.provider_type.strip() or "openai_compat"
@@ -376,6 +387,7 @@ async def delete_model_endpoint(
 
     await db.execute("DELETE FROM model_endpoints WHERE id = ?", (endpoint_id,))
     await db.commit()
+    keychain.forget(endpoint_id)
     await sync_dynamic_providers(db)
     return DeleteResponse(deleted=True)
 
@@ -389,7 +401,11 @@ async def test_saved_model_endpoint(
     row = await cur.fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="Model endpoint not found.")
-    return await test_openai_endpoint(str(row["base_url"]), str(row["api_key"] or ""))
+    try:
+        api_key = keychain.reveal(endpoint_id, str(row["api_key"] or ""))
+    except keychain.KeychainError as exc:
+        return ModelEndpointTestResponse(ok=False, latency_ms=0, error=str(exc))
+    return await test_openai_endpoint(str(row["base_url"]), api_key)
 
 
 # --------------------- SSH Tunnels ---------------------

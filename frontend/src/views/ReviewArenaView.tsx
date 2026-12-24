@@ -990,7 +990,6 @@ export const ReviewArenaView: React.FC = () => {
        * 2. Challenge Generator & History Selector Toolbar
        * ==================================================================== */}
       <section
-        data-tour="review-generator"
         className="shrink-0 px-6 py-3 border-b border-hairline bg-card/85 flex items-center justify-between gap-3 flex-wrap"
       >
         <div className="flex items-center gap-2.5 flex-wrap">

@@ -18,6 +18,7 @@ import {
 } from "./icons";
 import { api } from "../api/client";
 import cat from "../assets/cat.png";
+import { useOnboarding } from "../onboarding/store";
 import { useAppStore } from "../stores/useAppStore";
 import { useThemeStore } from "../stores/useThemeStore";
 import type { NavView } from "../types/api";
@@ -62,7 +63,7 @@ export const SideMenu: React.FC = () => {
         Educat
       </button>
 
-      <nav aria-label="Main" data-tour="side-menu" className="mt-3 flex flex-col gap-1.5">
+      <nav aria-label="Main" className="mt-3 flex flex-col gap-1.5">
         {MENU.map(({ view, label, icon: Icon, also }) => {
           const current = activeView === view || activeView === also;
           return (
@@ -95,7 +96,6 @@ export const SideMenu: React.FC = () => {
       <div className="mt-auto pt-3 flex flex-col items-center gap-1">
         <button
           type="button"
-          data-tour="nav-reminders"
           aria-label="Reminders"
           title="Reminders"
           aria-current={activeView === "reminders" ? "page" : undefined}
@@ -112,10 +112,10 @@ export const SideMenu: React.FC = () => {
   );
 };
 
-/** Behind the settings button: how the app looks, the tutorial, export, and all settings. */
+/** Behind the settings button: how the app looks, the tour, export, and all settings. */
 const SettingsMenu: React.FC = () => {
-  const { activeTopic, activeView, backendConnected, pushToast, setActiveView, toggleTutorial } =
-    useAppStore();
+  const { activeTopic, activeView, backendConnected, pushToast, setActiveView } = useAppStore();
+  const startTour = useOnboarding((state) => state.startTour);
   const { mode, toggleMode, setCustomizerOpen } = useThemeStore();
   const { open, setOpen, ref } = usePopover();
   const [exporting, setExporting] = useState(false);
@@ -161,7 +161,7 @@ const SettingsMenu: React.FC = () => {
       onClick: toggleMode,
     },
     { label: "Theme and fonts", icon: Palette, onClick: () => setCustomizerOpen(true) },
-    { label: "Tutorial", icon: GraduationCap, onClick: toggleTutorial },
+    { label: "Tour", icon: GraduationCap, onClick: startTour },
     {
       label: "Export to Obsidian",
       note: activeTopic?.title,

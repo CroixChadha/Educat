@@ -31,6 +31,7 @@ import { MasteryHint } from "../components/MasteryHint";
 import { MessageContent } from "../components/MessageContent";
 import { PrerequisiteBanner } from "../components/PrerequisiteBanner";
 import { VoiceControlBar } from "../components/VoiceControlBar";
+import { useOnboarding } from "../onboarding/store";
 import { useAppStore } from "../stores/useAppStore";
 import type {
   ContextEstimate,
@@ -136,6 +137,7 @@ export const StudyWorkspace: React.FC = () => {
     pushToast,
     setNewTopicModalOpen,
   } = useAppStore();
+  const offerTip = useOnboarding((state) => state.offerTip);
 
   // Chat state
   const [composerText, setComposerText] = useState("");
@@ -738,6 +740,11 @@ export const StudyWorkspace: React.FC = () => {
     }
   };
 
+  const failedRuns = useRef(0);
+  useEffect(() => {
+    failedRuns.current = 0;
+  }, [activeExerciseId]);
+
   const handleRunTests = async () => {
     if (!activeExerciseId || runningTests) return;
     setRunningTests(true);
@@ -762,6 +769,10 @@ export const StudyWorkspace: React.FC = () => {
         return;
       }
       upsertExercise(res.exercise);
+      failedRuns.current = res.passed ? 0 : failedRuns.current + 1;
+      if (failedRuns.current === 2) offerTip("stuck");
+      // The warm-up lab doesn't count toward mastery
+      if (res.passed && res.exercise.kind !== "template") offerTip("passed");
       if (res.passed) {
         pushToast({
           kind: "success",
@@ -892,13 +903,12 @@ export const StudyWorkspace: React.FC = () => {
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
         {/* LEFT PANE: Interactive Tutor */}
         <section
-          data-tour="study-tutor-pane"
           className="lg:col-span-5 xl:col-span-5 flex flex-col min-h-0 bg-canvas"
         >
           {/* Tutor Mode Header */}
           <div className="shrink-0 px-5 py-3.5 border-b border-hairline bg-sidebar/60 space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-1.5 flex-wrap">
+              <div data-tour="tutor-modes" className="flex items-center gap-1.5 flex-wrap">
                 {TUTOR_MODES.map((mode) => {
                   const meta = TUTOR_MODE_META[mode];
                   const active = tutorMode === mode;
@@ -942,7 +952,6 @@ export const StudyWorkspace: React.FC = () => {
 
                 <button
                   type="button"
-                  data-tour="voice-mode-btn"
                   onClick={() => setVoiceModeEnabled((v) => !v)}
                   title={voiceModeEnabled ? "Collapse Speaking Mode" : "Open Speaking Mode (Voice Tutor)"}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-1xs font-medium border transition-colors ${
@@ -1369,11 +1378,13 @@ export const StudyWorkspace: React.FC = () => {
 
         {/* RIGHT PANE: Hands-On Monaco Coding Lab */}
         <section
-          data-tour="study-lab-pane"
           className="lg:col-span-7 xl:col-span-7 flex flex-col min-h-0 bg-canvas"
         >
           {/* Lab Header Bar */}
-          <div className="shrink-0 px-5 py-3 border-b border-hairline bg-sidebar/60 flex items-center justify-between gap-3 flex-wrap">
+          <div
+            data-tour="lab-head"
+            className="shrink-0 px-5 py-3 border-b border-hairline bg-sidebar/60 flex items-center justify-between gap-3 flex-wrap"
+          >
             <div className="flex items-center gap-2.5 min-w-0">
               <Code2 className="h-4 w-4 text-go-ink shrink-0" />
               <span className="font-editorial text-sm font-semibold text-ink truncate">

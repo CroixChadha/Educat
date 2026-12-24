@@ -797,6 +797,8 @@ export interface AppSettingsResponse {
   workspaces_dir: string;
   exports_dir: string;
   version: string;
+  /** Where API keys are kept: the Mac's Keychain, or the app's own database elsewhere. */
+  key_storage: "keychain" | "database";
 }
 
 export interface AppSettingsUpdate {
@@ -862,6 +864,23 @@ export interface ModelEndpointTestResponse {
   latency_ms: number;
   models: string[];
   error: string | null;
+}
+
+/** Whether a command-line app is installed and signed in (null = it can't tell us). */
+export interface ProviderSignIn {
+  installed: boolean;
+  signed_in: boolean | null;
+  install_command: string;
+  sign_in_command: string;
+}
+
+/** What happened when a model was asked to say hello. */
+export interface ProviderTestResponse {
+  ok: boolean;
+  reply: string;
+  latency_ms: number;
+  cause: "sign_in" | "bad_key" | "no_model" | "unreachable" | "limit" | "slow" | "other" | null;
+  detail: string;
 }
 
 export interface SSHTunnel {

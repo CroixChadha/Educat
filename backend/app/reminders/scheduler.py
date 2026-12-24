@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Mapping, Sequence
 
 import aiosqlite
@@ -18,7 +18,7 @@ DEFAULT_WEEKLY_DAYS: list[int] = [1, 3, 5]
 REVIEW_DUE_COOLDOWN_HOURS: int = 6
 
 
-def py_weekday_to_js(dt: datetime) -> int:
+def py_weekday_to_js(dt: date) -> int:
     """Convert Python dt.weekday() (Mon=0..Sun=6) to JS/cron (Sun=0..Sat=6)."""
     return (dt.weekday() + 1) % 7
 
@@ -47,6 +47,11 @@ def parse_time_of_day(time_of_day: str | None) -> tuple[int, int]:
         return 9, 0
 
 
+def _local_time(day: date, hour: int, minute: int) -> datetime:
+    """That time on this computer's clock, in UTC. Works out the offset for that day."""
+    return datetime.combine(day, time(hour, minute)).astimezone(timezone.utc)
+
+
 def compute_next_run_at(
     schedule_type: str,
     *,
@@ -57,8 +62,13 @@ def compute_next_run_at(
     topic_last_studied_at: str | None = None,
     now: datetime | None = None,
 ) -> str | None:
-    """Compute the next UTC ISO run timestamp for a reminder schedule."""
+    """Compute the next UTC ISO run timestamp for a reminder schedule.
+
+    Times and weekdays are the learner's own: "19:00" means 19:00 on this computer's clock,
+    also after the clocks change.
+    """
     current = (now or utc_now()).astimezone(timezone.utc)
+    today = current.astimezone().date()
     hour, minute = parse_time_of_day(time_of_day)
 
     if schedule_type == "once":
@@ -66,24 +76,20 @@ def compute_next_run_at(
             parsed = parse_iso_dt(explicit_next_run_at)
             if parsed is not None:
                 return format_iso_utc(parsed)
-        candidate = current.replace(hour=hour, minute=minute, second=0, microsecond=0)
-        if candidate <= current:
-            candidate += timedelta(days=1)
-        return format_iso_utc(candidate)
 
-    if schedule_type == "daily":
-        candidate = current.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if schedule_type in ("once", "daily"):
+        candidate = _local_time(today, hour, minute)
         if candidate <= current:
-            candidate += timedelta(days=1)
+            candidate = _local_time(today + timedelta(days=1), hour, minute)
         return format_iso_utc(candidate)
 
     if schedule_type == "weekly":
         valid_days = set(normalize_days_of_week(days_of_week, default_if_empty=True))
         for offset in range(0, 8):
-            day_dt = current + timedelta(days=offset)
-            if py_weekday_to_js(day_dt) not in valid_days:
+            day = today + timedelta(days=offset)
+            if py_weekday_to_js(day) not in valid_days:
                 continue
-            candidate = day_dt.replace(hour=hour, minute=minute, second=0, microsecond=0)
+            candidate = _local_time(day, hour, minute)
             if candidate > current:
                 return format_iso_utc(candidate)
         # Safety fallback
@@ -98,6 +104,36 @@ def compute_next_run_at(
         return None
 
     return None
+
+
+async def correct_saved_run_times(db: aiosqlite.Connection, now: datetime | None = None) -> int:
+    """Work out upcoming daily and weekly reminders again when the app starts.
+
+    Older versions read the chosen time as UTC, and the computer may have changed time zone
+    since. A reminder that is already due is left alone, so it still goes off.
+    """
+    current = (now or utc_now()).astimezone(timezone.utc)
+    cur = await db.execute(
+        "SELECT * FROM reminders WHERE enabled = 1 AND schedule_type IN ('daily', 'weekly')"
+    )
+    corrected = 0
+    for row in await cur.fetchall():
+        rem = row_to_reminder(row)
+        saved = parse_iso_dt(rem.get("next_run_at"))
+        if saved is None or saved <= current:
+            continue
+        right = compute_next_run_at(
+            rem["schedule_type"],
+            time_of_day=rem.get("time_of_day"),
+            days_of_week=rem.get("days_of_week"),
+            now=current,
+        )
+        if parse_iso_dt(right) != saved:
+            await db.execute("UPDATE reminders SET next_run_at = ? WHERE id = ?", (right, rem["id"]))
+            corrected += 1
+    if corrected:
+        await db.commit()
+    return corrected
 
 
 async def count_due_recall_cards(

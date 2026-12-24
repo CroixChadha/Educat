@@ -11,7 +11,7 @@ from app.providers.base import AgentProvider, StreamEvent, TurnContext
 
 class MockProvider(AgentProvider):
     id = "mock"
-    name = "Mock Deterministic Tutor (Offline)"
+    name = "Demo tutor"
     binary = None
     notes = "Built-in offline deterministic simulator for testing and zero-dependency study."
     supports_vision = True  # deterministic offline image acknowledgement (Phase 3, 1.1)

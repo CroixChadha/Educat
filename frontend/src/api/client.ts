@@ -25,7 +25,9 @@ import type {
   ModelEndpointUpdate,
   Note,
   NoteSearchResult,
+  ProviderSignIn,
   ProvidersResponse,
+  ProviderTestResponse,
   RecallAnswerResponse,
   RecallCard,
   RecallCardKind,
@@ -159,6 +161,12 @@ export const api = {
   // Health & Providers
   getHealth: () => request<HealthResponse>("/api/health"),
   getProviders: () => request<ProvidersResponse>("/api/providers"),
+  getSignIn: (providerId: string) =>
+    request<ProviderSignIn>(`/api/providers/${encodeURIComponent(providerId)}/sign-in`),
+  testProvider: (providerId: string) =>
+    request<ProviderTestResponse>(`/api/providers/${encodeURIComponent(providerId)}/test`, {
+      method: "POST",
+    }),
 
   // Topics & Roadmap
   listTopics: () => request<TopicSummary[]>("/api/topics"),

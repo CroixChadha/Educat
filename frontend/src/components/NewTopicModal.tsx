@@ -1,31 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Loader2, Sparkles, X } from "./icons";
 import { useAppStore } from "../stores/useAppStore";
-
-const PRESETS = [
-  {
-    title: "Python Fundamentals (Beginner)",
-    goal: "Build solid intuition for variables, control flow, functions, data structures, and clean debugging through bite-sized labs.",
-  },
-  {
-    title: "Async Python & Event Loops",
-    goal: "Master asyncio internals, coroutines, task cancellation, backpressure, and structured concurrency.",
-  },
-  {
-    title: "SQL Query Planning & Indexing",
-    goal: "Read EXPLAIN plans, design composite B-Tree indexes, and eliminate N+1 and lock contention bottlenecks.",
-  },
-  {
-    title: "TypeScript Type-Level Programming",
-    goal: "Build sound discriminated unions, generics, conditional/mapped types, and infer-based parsers.",
-  },
-];
+import { TOPIC_PRESETS } from "../utils/topicPresets";
 
 export const NewTopicModal: React.FC = () => {
   const {
     newTopicModalOpen,
     setNewTopicModalOpen,
-    tutorialOpen,
     providers,
     providerOverride,
     taskProviders,
@@ -85,14 +66,9 @@ export const NewTopicModal: React.FC = () => {
 
   return (
     <div
-      className={`fixed inset-0 z-[60] flex items-center justify-center p-4 transition-colors ${
-        tutorialOpen
-          ? "bg-black/15 dark:bg-black/30"
-          : "bg-black/45 dark:bg-black/70 backdrop-blur-sm"
-      }`}
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/45 dark:bg-black/70 backdrop-blur-sm"
     >
       <div
-        data-tour="new-topic-modal"
         className="w-full max-w-lg rounded-2xl bg-card border border-hairline shadow-2xl overflow-hidden"
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-hairline bg-sidebar/50">
@@ -121,12 +97,12 @@ export const NewTopicModal: React.FC = () => {
 
         <form onSubmit={(e) => void handleSubmit(e)} className="p-5 space-y-4">
           {/* Quick Presets */}
-          <div data-tour="modal-topic-presets">
+          <div>
             <span className="text-1xs font-medium text-ink-muted">
               Quick presets:
             </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {PRESETS.map((preset) => (
+              {TOPIC_PRESETS.map((preset) => (
                 <button
                   key={preset.title}
                   type="button"
@@ -142,7 +118,7 @@ export const NewTopicModal: React.FC = () => {
             </div>
           </div>
 
-          <div data-tour="modal-topic-title">
+          <div>
             <label className="block text-xs font-medium text-ink mb-1.5">
               Topic Title
             </label>
@@ -156,7 +132,7 @@ export const NewTopicModal: React.FC = () => {
             />
           </div>
 
-          <div data-tour="modal-topic-goal">
+          <div>
             <label className="block text-xs font-medium text-ink mb-1.5">
               Learning Goal
             </label>
@@ -169,7 +145,7 @@ export const NewTopicModal: React.FC = () => {
             />
           </div>
 
-          <div data-tour="modal-topic-provider" className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-ink mb-1.5">
                 Roadmap provider
@@ -192,7 +168,7 @@ export const NewTopicModal: React.FC = () => {
                     </option>
                   ))
                 ) : (
-                  <option value="mock">Mock Provider (Offline)</option>
+                  <option value="mock">Demo tutor</option>
                 )}
               </select>
             </div>
@@ -229,7 +205,7 @@ export const NewTopicModal: React.FC = () => {
             </button>
             <button
               type="submit"
-              data-tour="modal-topic-submit"
+             
               disabled={submitting}
               className="btn-main flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-50"
             >

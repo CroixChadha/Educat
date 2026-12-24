@@ -796,6 +796,8 @@ class AppSettingsResponse(BaseModel):
     workspaces_dir: str
     exports_dir: str
     version: str
+    # Where API keys are kept
+    key_storage: Literal["keychain", "database"]
 
 
 class AppSettingsUpdate(BaseModel):
@@ -861,6 +863,25 @@ class ModelEndpointTestResponse(BaseModel):
     latency_ms: int
     models: list[str] = Field(default_factory=list)
     error: str | None = None
+
+
+class ProviderSignIn(BaseModel):
+    """Whether a command-line app is installed and signed in (null = it can't tell us)."""
+
+    installed: bool
+    signed_in: bool | None = None
+    install_command: str
+    sign_in_command: str
+
+
+class ProviderTestResponse(BaseModel):
+    """What happened when a model was asked to say hello."""
+
+    ok: bool
+    reply: str = ""
+    latency_ms: int
+    cause: Literal["sign_in", "bad_key", "no_model", "unreachable", "limit", "slow", "other"] | None = None
+    detail: str = ""
 
 
 class SSHTunnel(BaseModel):

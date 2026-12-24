@@ -79,7 +79,6 @@ export const TopicsView: React.FC = () => {
 
   return (
     <div
-      data-tour="topics-hub"
       className="h-full overflow-y-auto bg-canvas p-6 lg:p-8"
     >
       <div className="max-w-6xl mx-auto space-y-6">

@@ -233,6 +233,82 @@
     background-color: rgb(var(--lh-sidebar));
   }
 
+  /* A big choice in a list, filled while aria-pressed is true */
+  .choice {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 15px;
+    min-height: 58px;
+    padding: 7px 16px;
+    border: 1px solid rgb(var(--lh-ink) / 0.3);
+    border-radius: 8px;
+    background-color: rgb(var(--lh-canvas));
+    text-align: left;
+    transition: background-color 140ms;
+  }
+
+  .choice:hover:not(:disabled) {
+    background-color: rgb(var(--lh-sidebar));
+  }
+
+  .choice[aria-pressed="true"] {
+    background-color: rgb(var(--lh-pick));
+    border-color: rgb(var(--lh-ink) / 0.6);
+  }
+
+  /* Form fields at the roomier size */
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 13px;
+    border: 1px solid rgb(var(--lh-ink) / 0.55);
+    border-radius: 8px;
+    background-color: rgb(var(--lh-canvas));
+    color: rgb(var(--lh-ink));
+    font-size: 16px;
+  }
+
+  .field::placeholder {
+    color: rgb(var(--lh-ink-faint));
+  }
+
+  /* One of a few: the filled part slides to what's picked */
+  .segments {
+    position: relative;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 3px;
+    border: 1px solid rgb(var(--lh-ink) / 0.55);
+    border-radius: 8px;
+    background-color: rgb(var(--lh-canvas));
+  }
+
+  .segments > i {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    border-radius: 5px;
+    background-color: rgb(var(--lh-accent));
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .segments > button {
+    position: relative;
+    min-height: 38px;
+    padding: 6px 9px;
+    font-size: 14.5px;
+    font-weight: 550;
+    white-space: nowrap;
+    transition: color 200ms;
+  }
+
+  .segments > button[aria-pressed="true"] {
+    color: rgb(var(--lh-accent-fg));
+  }
+
   /* One concept on the home page. The fill says how well it is known. */
   .concept-square {
     display: grid;
@@ -605,72 +681,59 @@
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(236, 182, 220, 0.14) inset;
 }
 
-/* ============================================================================
- * Interactive Spotlight Onboarding Tour — Pulsing Beacons & Simulated Cursor
- * ============================================================================ */
+/* Setup and the tour. Everything rests in its final place, so nothing is lost without motion. */
+@keyframes setup-hop {
+  25% {
+    transform: scaleY(0.93) translateY(8px);
+  }
+  55% {
+    transform: translateY(-46px) scaleY(1.03);
+  }
+  82% {
+    transform: scaleY(0.96) translateY(4px);
+  }
+}
 
-@keyframes tour-beacon-pulse {
+@keyframes setup-fall {
+  from {
+    transform: translateY(-160px);
+  }
+}
+
+@keyframes setup-travel {
+  from {
+    transform: translateY(-32px);
+  }
+  to {
+    transform: translateY(32px);
+  }
+}
+
+@keyframes setup-draw {
   0% {
-    transform: translate(-50%, -50%) scale(0.65);
-    opacity: 0.9;
+    opacity: 0.3;
   }
-  70% {
-    transform: translate(-50%, -50%) scale(2.4);
-    opacity: 0;
-  }
+  8%,
   100% {
-    transform: translate(-50%, -50%) scale(2.4);
-    opacity: 0;
+    opacity: 1;
   }
 }
 
-@keyframes tour-ring-glow {
-  0%, 100% {
-    box-shadow: 0 0 0 2px rgb(var(--lh-accent) / 0.85), 0 0 22px rgb(var(--lh-accent) / 0.38);
-  }
-  50% {
-    box-shadow: 0 0 0 4px rgb(var(--lh-accent) / 0.95), 0 0 34px rgb(var(--lh-accent) / 0.28);
-  }
+.setup-cat {
+  transform-origin: 50% 100%;
+  animation: setup-hop 900ms cubic-bezier(0.3, 0.7, 0.3, 1) 100ms;
 }
 
-@keyframes tour-click-ripple {
-  0% {
-    transform: translate(-50%, -50%) scale(0.35);
-    opacity: 0.95;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(2.6);
-    opacity: 0;
-  }
+.setup-sprinkle {
+  animation: setup-fall 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
-@keyframes tour-cursor-float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
+.setup-traveler {
+  animation: setup-travel 1.8s linear infinite;
 }
 
-.tour-spotlight-ring {
-  animation: tour-ring-glow 2.2s ease-in-out infinite;
-}
-
-.tour-beacon-circle {
-  animation: tour-beacon-pulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.tour-beacon-circle-delayed {
-  animation: tour-beacon-pulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) 0.65s infinite;
-}
-
-.tour-click-ripple {
-  animation: tour-click-ripple 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.tour-cursor-bob {
-  animation: tour-cursor-float 2.1s ease-in-out infinite;
+.setup-drawing {
+  animation: setup-draw 5s linear infinite backwards;
 }
 
 /* Markdown inside tutor replies. Sizes are relative, so it fits chat, hints and voice. */

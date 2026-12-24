@@ -180,7 +180,7 @@ start it again with the new `-m` and `--alias` on the **same port**, then edit t
 **Model ID** to the new alias. The tunnel stays as it is.
 
 **Use a cloud model** (an API such as OpenRouter or Together, or anything else OpenAI-compatible):
-skip the tunnel. Add an endpoint with the provider's Base URL, your API key and its model name.
+skip the tunnel. Add an endpoint with the provider's Base URL, your API key and its model name. On a Mac the key is kept in the Keychain.
 
 **Ollama over a tunnel:** tunnel remote port `11434` → local `21434`, then one endpoint per model with
 Base URL `http://127.0.0.1:21434/v1` and the model's name in Ollama as the Model ID.

@@ -76,7 +76,6 @@ export const RoadmapNavigator: React.FC<RoadmapNavigatorProps> = ({
   return (
     <nav
       aria-label="Roadmap navigation"
-      data-tour="roadmap-navigator"
       className="pointer-events-auto inline-flex flex-wrap sm:flex-nowrap items-center gap-2 max-w-full px-2.5 py-2 bg-card/95 backdrop-blur-md border border-hairline rounded-2xl shadow-md"
     >
       {/* Stage / Module Jump Pills */}
