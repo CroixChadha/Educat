@@ -10,7 +10,7 @@ import {
   Search,
   Trash2,
   X,
-} from "lucide-react";
+} from "../components/icons";
 import { useAppStore } from "../stores/useAppStore";
 import type { TopicSummary } from "../types/api";
 import { formatRelativeTime, providerName } from "../utils/format";
@@ -123,7 +123,7 @@ export const TopicsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setNewTopicModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors shrink-0"
+              className="btn-main inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium shrink-0"
             >
               <Plus className="h-3.5 w-3.5" />
               New Topic
@@ -134,7 +134,7 @@ export const TopicsView: React.FC = () => {
         {/* Empty State vs. Topic Cards Grid */}
         {topics.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-hairline bg-card p-12 text-center shadow-sm">
-            <div className="h-12 w-12 rounded-2xl bg-accent/10 border border-accent/25 flex items-center justify-center mx-auto mb-4">
+            <div className="h-12 w-12 rounded-2xl bg-pick-soft border border-accent/25 flex items-center justify-center mx-auto mb-4">
               <FolderKanban className="h-6 w-6 text-accent" />
             </div>
             <h2 className="font-editorial text-xl font-semibold text-ink tracking-tight">
@@ -148,7 +148,7 @@ export const TopicsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setNewTopicModalOpen(true)}
-              className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+              className="btn-main mt-5 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
             >
               <Plus className="h-3.5 w-3.5" />
               Create Your First Topic
@@ -165,7 +165,7 @@ export const TopicsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="mt-4 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+              className="btn-second mt-4 px-3.5 py-1.5 text-xs font-medium"
             >
               Clear Filter
             </button>
@@ -197,7 +197,7 @@ export const TopicsView: React.FC = () => {
                             {topic.title}
                           </h2>
                           {isActive && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent/15 text-accent border border-accent/25 shrink-0">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold bg-pick text-accent border border-accent/25 shrink-0">
                               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                               Active
                             </span>
@@ -205,7 +205,7 @@ export const TopicsView: React.FC = () => {
                         </div>
                       </div>
 
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25 dark:border-emerald-400/30 shrink-0">
+                      <span className="px-2 py-0.5 rounded-full text-1xs font-mono font-semibold bg-learn-soft text-learn-ink border border-ink/25 shrink-0">
                         {pct}%
                       </span>
                     </div>
@@ -218,19 +218,13 @@ export const TopicsView: React.FC = () => {
                     {/* Mastery Progress Bar */}
                     <div className="mt-4 h-1.5 w-full rounded-full bg-elevated overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          pct >= 80
-                            ? "bg-emerald-600 dark:bg-emerald-400"
-                            : pct >= 35
-                            ? "bg-amber-500 dark:bg-amber-400"
-                            : "bg-accent"
-                        }`}
+                        className="h-full rounded-full transition-all duration-300 bg-accent"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
 
                     {/* Metadata Row */}
-                    <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-ink-faint">
+                    <div className="mt-3 flex items-center justify-between gap-2 text-1xs text-ink-faint">
                       <span>
                         {topic.mastered_count}/{topic.concept_count} mastered
                       </span>
@@ -241,7 +235,7 @@ export const TopicsView: React.FC = () => {
 
                     {/* Provider Pill */}
                     <div className="mt-2.5 flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium bg-elevated text-ink-muted border border-hairline">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-2xs font-medium bg-elevated text-ink-muted border border-hairline">
                         <Cpu className="h-3 w-3 text-accent" />
                         {providerName(providers, topic.provider)}
                       </span>
@@ -253,16 +247,16 @@ export const TopicsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenView(topic.id, "roadmap")}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+                      className="btn-second flex-[1.5] whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium"
                     >
-                      <GitBranch className="h-3.5 w-3.5 text-ink-muted" />
+                      <GitBranch className="h-3.5 w-3.5 shrink-0" />
                       Open Roadmap
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleOpenView(topic.id, "study")}
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+                      className="btn-main flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-medium"
                     >
                       Study
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -273,7 +267,7 @@ export const TopicsView: React.FC = () => {
                       onClick={() => setPendingDeleteTopic(topic)}
                       title={`Delete ${topic.title}`}
                       aria-label={`Delete ${topic.title}`}
-                      className="p-1.5 rounded-xl text-ink-faint hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/25 transition-colors shrink-0"
+                      className="p-1.5 rounded-xl text-ink-faint hover:text-alert-ink hover:bg-alert-soft border border-transparent hover:border-ink/25 transition-colors shrink-0"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -302,8 +296,8 @@ export const TopicsView: React.FC = () => {
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-hairline bg-sidebar/50">
               <div className="flex items-center gap-2.5">
-                <div className="h-8 w-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+                <div className="h-8 w-8 rounded-xl bg-alert-soft border border-ink/25 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="h-4 w-4 text-alert-ink" />
                 </div>
                 <div>
                   <h3
@@ -312,7 +306,7 @@ export const TopicsView: React.FC = () => {
                   >
                     Delete Topic Permanently
                   </h3>
-                  <p className="text-[11px] text-ink-muted">
+                  <p className="text-1xs text-ink-muted">
                     This action cannot be undone
                   </p>
                 </div>
@@ -322,7 +316,7 @@ export const TopicsView: React.FC = () => {
                 disabled={deleting}
                 onClick={() => setPendingDeleteTopic(null)}
                 aria-label="Close modal"
-                className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated disabled:opacity-50 transition-colors"
+                className="btn-icon p-1.5 disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -337,11 +331,11 @@ export const TopicsView: React.FC = () => {
                 ?
               </p>
 
-              <div className="rounded-xl bg-rose-500/10 border border-rose-500/25 p-3.5 text-xs text-rose-800 dark:text-rose-200 space-y-1.5">
+              <div className="rounded-xl bg-alert-soft border border-ink/25 p-3.5 text-xs text-alert-ink space-y-1.5">
                 <p className="font-medium">
                   Deleting removes everything tied to this topic:
                 </p>
-                <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-rose-700 dark:text-rose-300">
+                <ul className="list-disc pl-4 space-y-0.5 text-1xs text-alert-ink">
                   <li>Roadmap modules, concepts, and mastery progress</li>
                   <li>Tutor chat sessions and message history</li>
                   <li>Personal notes, misconceptions, and saved resources</li>
@@ -362,7 +356,7 @@ export const TopicsView: React.FC = () => {
                   type="button"
                   disabled={deleting}
                   onClick={() => void handleConfirmDelete()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 text-white shadow-sm disabled:opacity-50 transition-colors"
+                  className="btn-second btn-danger inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium disabled:opacity-50"
                 >
                   {deleting ? (
                     <>

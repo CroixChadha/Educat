@@ -164,7 +164,7 @@ curl -s -X POST 127.0.0.1:8420/api/settings/endpoints/<endpoint-id>/test
 
 ### Step 5. Use it
 
-- Pick it in the **Provider** dropdown in the top bar, or
+- Pick it in the model menu at the top right, or
 - Route tasks to it: **Settings → Models & Connections → Task Model Routing** (Roadmap, Tutor, Review, Voice).
 
 ---

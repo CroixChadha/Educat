@@ -4,32 +4,64 @@
 
 :root {
   color-scheme: light;
-  --lh-canvas: 250 249 245;
-  --lh-sidebar: 243 241 234;
-  --lh-surface: 255 255 255;
-  --lh-elevated: 240 237 229;
-  --lh-border: 226 221 210;
-  --lh-ink: 31 30 29;
-  --lh-ink-muted: 107 103 94;
-  --lh-ink-faint: 154 149 138;
-  --lh-accent: 201 100 66;
-  --lh-accent-fg: 255 255 255;
-  --lh-font-heading: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  --lh-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+  --lh-canvas: 255 250 241;
+  --lh-sidebar: 253 239 211;
+  --lh-surface: 255 253 249;
+  --lh-elevated: 251 234 203;
+  --lh-border: 220 201 182;
+  --lh-ink: 70 36 26;
+  --lh-ink-muted: 107 79 69;
+  --lh-ink-faint: 122 96 86;
+  --lh-accent: 70 36 26;
+  --lh-accent-fg: 255 250 241;
+  --lh-pick: 236 182 220;
+  --lh-pick-soft: 247 221 232;
+  --lh-frost: 234 138 157;
+  --lh-lip: 232 214 190;
+  --lh-learn: 236 182 220;
+  --lh-learn-ink: 110 71 73;
+  --lh-go: 122 199 236;
+  --lh-go-ink: 82 75 76;
+  --lh-alert: 234 138 157;
+  --lh-alert-ink: 109 60 57;
+  --lh-check: 211 165 115;
+  --lh-check-ink: 104 67 47;
+  --lh-learn-soft: 246 216 230;
+  --lh-go-soft: 188 224 238;
+  --lh-alert-soft: 244 194 199;
+  --lh-check-soft: 233 208 178;
+  --lh-font-heading: "Bricolage Grotesque Variable", "Avenir Next", sans-serif;
+  --lh-font-ui: "Bricolage Grotesque Variable", "Avenir Next", sans-serif;
 }
 
 .dark {
   color-scheme: dark;
-  --lh-canvas: 20 19 18;
-  --lh-sidebar: 26 25 23;
-  --lh-surface: 34 32 30;
-  --lh-elevated: 44 42 39;
-  --lh-border: 62 58 53;
-  --lh-ink: 244 241 235;
-  --lh-ink-muted: 174 168 158;
-  --lh-ink-faint: 125 120 112;
-  --lh-accent: 217 119 87;
-  --lh-accent-fg: 255 255 255;
+}
+
+/* Panels that stay dark in every theme, such as comments inside the code editor */
+.always-dark {
+  color-scheme: dark;
+  --lh-canvas: 33 20 16;
+  --lh-surface: 45 28 22;
+  --lh-elevated: 58 38 30;
+  --lh-border: 78 56 46;
+  --lh-ink: 253 239 211;
+  --lh-ink-muted: 200 186 164;
+  --lh-ink-faint: 174 160 141;
+  --lh-accent: 236 182 220;
+  --lh-accent-fg: 43 24 18;
+  --lh-pick: 87 59 67;
+  --lh-pick-soft: 56 36 37;
+  --lh-frost: 170 128 151;
+  --lh-lip: 70 49 40;
+  --lh-learn-ink: 236 182 220;
+  --lh-go-ink: 122 199 236;
+  --lh-alert-ink: 234 138 157;
+  --lh-check-ink: 211 165 115;
+  --lh-learn-soft: 74 52 57;
+  --lh-go-soft: 51 56 60;
+  --lh-alert-soft: 73 44 44;
+  --lh-check-soft: 69 49 36;
 }
 
 @layer base {
@@ -43,6 +75,285 @@
     background-color: rgb(var(--lh-canvas));
     color: rgb(var(--lh-ink));
     font-family: var(--lh-font-ui), -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+@layer base {
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--lh-ink));
+    outline-offset: 2px;
+  }
+
+  .font-editorial {
+    letter-spacing: -0.012em;
+  }
+}
+
+/* ============================================================================
+ * Buttons. The colored edge along the bottom marks what can be pressed, and
+ * squashes flat when it is. Size and spacing stay with the utility classes.
+ *   btn-main    one per area: the next step
+ *   btn-second  other good choices
+ *   btn-icon    icon only (always give it an aria-label or title)
+ * ============================================================================ */
+@layer components {
+  .btn-main,
+  .btn-second {
+    border: 1px solid rgb(var(--lh-ink) / 0.55);
+    border-radius: 8px;
+    box-shadow: inset 0 -3px 0 rgb(var(--lh-lip));
+    transition: background-color 140ms, box-shadow 90ms, transform 90ms;
+  }
+
+  .btn-main {
+    border-color: rgb(var(--lh-accent));
+    background-color: rgb(var(--lh-accent));
+    color: rgb(var(--lh-accent-fg));
+    box-shadow: inset 0 -3px 0 rgb(var(--lh-frost));
+  }
+
+  .btn-second {
+    background-color: rgb(var(--lh-surface));
+    color: rgb(var(--lh-ink));
+  }
+
+  .btn-main:hover:not(:disabled) {
+    background-color: color-mix(in srgb, rgb(var(--lh-accent)) 88%, rgb(var(--lh-frost)));
+  }
+
+  .btn-second:hover:not(:disabled) {
+    background-color: rgb(var(--lh-elevated));
+  }
+
+  .btn-main:active:not(:disabled),
+  .btn-second:active:not(:disabled) {
+    transform: translateY(1.5px);
+    box-shadow: inset 0 -1px 0 rgb(var(--lh-lip));
+  }
+
+  .btn-main:active:not(:disabled) {
+    box-shadow: inset 0 -1px 0 rgb(var(--lh-frost));
+  }
+
+  .btn-danger,
+  .btn-danger:hover:not(:disabled) {
+    background-color: rgb(var(--lh-alert));
+    color: #46241a;
+  }
+
+  .btn-icon {
+    border-radius: 7px;
+    color: rgb(var(--lh-ink));
+    transition: background-color 140ms;
+  }
+
+  .btn-icon:hover:not(:disabled) {
+    background-color: rgb(var(--lh-ink) / 0.1);
+  }
+
+  .btn-icon:active:not(:disabled) {
+    background-color: rgb(var(--lh-ink) / 0.18);
+  }
+
+  /* Full-size versions, for the roomier screens. Add to btn-main or btn-second. */
+  .btn-lg {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 9px 17px 11px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    box-shadow: inset 0 -4px 0 rgb(var(--lh-lip));
+  }
+
+  .btn-lg.btn-main {
+    box-shadow: inset 0 -4px 0 rgb(var(--lh-frost));
+  }
+
+  /* A lighter button for small tools. Filled while aria-pressed is true. */
+  .btn-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 13px;
+    border: 1px solid rgb(var(--lh-ink) / 0.3);
+    border-radius: 8px;
+    color: rgb(var(--lh-ink));
+    font-size: 15.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    transition: background-color 140ms, transform 90ms;
+  }
+
+  .btn-tool:hover:not(:disabled) {
+    background-color: rgb(var(--lh-sidebar));
+  }
+
+  .btn-tool:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn-tool[aria-pressed="true"] {
+    background-color: rgb(var(--lh-pick));
+    border-color: rgb(var(--lh-ink) / 0.55);
+    font-weight: 600;
+  }
+
+  /* Menus that drop down from a button */
+  .drop-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    z-index: 50;
+    padding: 6px;
+    border: 1px solid rgb(var(--lh-ink) / 0.55);
+    border-radius: 9px;
+    background-color: rgb(var(--lh-canvas));
+    box-shadow: 0 18px 36px -16px rgb(43 24 18 / 0.5);
+    animation: drop-menu 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .drop-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 15.5px;
+    font-weight: 550;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  .drop-item:hover:not(:disabled) {
+    background-color: rgb(var(--lh-sidebar));
+  }
+
+  /* One concept on the home page. The fill says how well it is known. */
+  .concept-square {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    place-items: center;
+    border-width: 1px;
+    border-color: rgb(var(--lh-ink) / 0.6);
+    border-radius: 6px;
+    color: #46241a;
+    transition: transform 140ms, box-shadow 140ms;
+  }
+
+  .concept-square:hover {
+    transform: translateY(-2px);
+  }
+
+  .concept-square[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px rgb(var(--lh-canvas)), 0 0 0 4.5px rgb(var(--lh-ink));
+  }
+
+  :is(.btn-main, .btn-second, .btn-icon):disabled {
+    cursor: not-allowed;
+  }
+
+  :is(.btn-main, .btn-second):disabled {
+    box-shadow: none;
+  }
+}
+
+@keyframes drop-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Icons: the patch of color sits just off the outline and slides into place */
+.ic {
+  overflow: visible;
+}
+
+.ic-patch {
+  transform: translate(1.9px, 1.9px);
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* On dark, the patch steps back so the outline stays clear */
+:is(.dark, .always-dark) .ic-patch {
+  opacity: 0.6;
+}
+
+:is(a, button, summary, label):hover .ic-patch,
+:is([aria-pressed="true"], [aria-selected="true"], [aria-current]) .ic-patch {
+  transform: none;
+}
+
+.ic-learn {
+  fill: rgb(var(--lh-learn));
+}
+
+.ic-go {
+  fill: rgb(var(--lh-go));
+}
+
+.ic-alert {
+  fill: rgb(var(--lh-alert));
+}
+
+.ic-check {
+  fill: rgb(var(--lh-check));
+}
+
+.ic-note {
+  fill: #fdefd3;
+}
+
+.dark .ic-note,
+.always-dark .ic-note {
+  fill: rgb(var(--lh-ink) / 0.35);
+}
+
+/* lucide icons we have not redrawn, matched to the same line weight */
+.lucide {
+  stroke-width: 1.8;
+}
+
+.sprinkle-loader rect {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: sprinkle-hop 900ms ease-in-out infinite;
+}
+
+.sprinkle-loader rect:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.sprinkle-loader rect:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes sprinkle-hop {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-4px) rotate(24deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -121,76 +432,76 @@
  * ============================================================================ */
 
 .editor-agent-highlight-info {
-  background-color: rgba(99, 102, 241, 0.16) !important;
-  box-shadow: inset 3px 0 0 #818cf8;
+  background-color: rgba(236, 182, 220, 0.16) !important;
+  box-shadow: inset 3px 0 0 #ecb6dc;
 }
 
 .editor-agent-highlight-warning {
-  background-color: rgba(245, 158, 11, 0.16) !important;
-  box-shadow: inset 3px 0 0 #fbbf24;
+  background-color: rgba(211, 165, 115, 0.16) !important;
+  box-shadow: inset 3px 0 0 #d3a573;
 }
 
 .editor-agent-highlight-error {
-  background-color: rgba(244, 63, 94, 0.18) !important;
-  box-shadow: inset 3px 0 0 #fb7185;
+  background-color: rgba(234, 138, 157, 0.18) !important;
+  box-shadow: inset 3px 0 0 #ea8a9d;
 }
 
 .editor-agent-highlight-success {
-  background-color: rgba(16, 185, 129, 0.16) !important;
-  box-shadow: inset 3px 0 0 #34d399;
+  background-color: rgba(122, 199, 236, 0.16) !important;
+  box-shadow: inset 3px 0 0 #7ac7ec;
 }
 
 .editor-agent-highlight-margin-info {
-  background-color: #818cf8;
+  background-color: #ecb6dc;
   width: 3px !important;
   margin-left: 3px;
   border-radius: 2px;
 }
 
 .editor-agent-highlight-margin-warning {
-  background-color: #fbbf24;
+  background-color: #d3a573;
   width: 3px !important;
   margin-left: 3px;
   border-radius: 2px;
 }
 
 .editor-agent-highlight-margin-error {
-  background-color: #fb7185;
+  background-color: #ea8a9d;
   width: 3px !important;
   margin-left: 3px;
   border-radius: 2px;
 }
 
 .editor-agent-highlight-margin-success {
-  background-color: #34d399;
+  background-color: #7ac7ec;
   width: 3px !important;
   margin-left: 3px;
   border-radius: 2px;
 }
 
 .editor-agent-highlight-label-info {
-  color: #a5b4fc !important;
+  color: #f3cfe8 !important;
   font-style: italic;
   font-size: 11px;
   opacity: 0.9;
 }
 
 .editor-agent-highlight-label-warning {
-  color: #fcd34d !important;
+  color: #e2c19c !important;
   font-style: italic;
   font-size: 11px;
   opacity: 0.9;
 }
 
 .editor-agent-highlight-label-error {
-  color: #fda4af !important;
+  color: #f2b4c0 !important;
   font-style: italic;
   font-size: 11px;
   opacity: 0.9;
 }
 
 .editor-agent-highlight-label-success {
-  color: #6ee7b7 !important;
+  color: #a6d9f2 !important;
   font-style: italic;
   font-size: 11px;
   opacity: 0.9;
@@ -210,14 +521,14 @@
   width: 10px;
   height: 10px;
   border-radius: 9999px;
-  background: #818cf8;
-  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.25);
+  background: #ecb6dc;
+  box-shadow: 0 0 0 2px rgba(236, 182, 220, 0.25);
   transition: transform 120ms ease, background-color 120ms ease;
 }
 
 .editor-comment-glyph:hover::after {
   transform: scale(1.15);
-  background: #a5b4fc;
+  background: #f3cfe8;
 }
 
 .editor-comment-glyph-resolved {
@@ -233,8 +544,8 @@
   width: 8px;
   height: 8px;
   border-radius: 9999px;
-  background: rgba(52, 211, 153, 0.7);
-  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.18);
+  background: rgba(122, 199, 236, 0.7);
+  box-shadow: 0 0 0 2px rgba(122, 199, 236, 0.18);
   transition: transform 120ms ease;
 }
 
@@ -257,9 +568,9 @@
   width: 15px;
   height: 15px;
   border-radius: 4px;
-  background: rgba(99, 102, 241, 0.22);
-  border: 1px solid rgba(129, 140, 248, 0.45);
-  color: #c7d2fe;
+  background: rgba(236, 182, 220, 0.22);
+  border: 1px solid rgba(236, 182, 220, 0.45);
+  color: #f7ddee;
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
@@ -268,30 +579,30 @@
 }
 
 .editor-add-comment-glyph:hover::after {
-  background: rgba(99, 102, 241, 0.45);
+  background: rgba(236, 182, 220, 0.45);
   color: #ffffff;
   transform: scale(1.06);
 }
 
 /* Inline PR comment card inside Monaco ViewZone overlay */
 .editor-inline-comment-card {
-  background: #10141f;
-  border: 1px solid rgba(129, 140, 248, 0.28);
+  background: #2d1c16;
+  border: 1px solid rgba(236, 182, 220, 0.28);
   border-radius: 10px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   backdrop-filter: blur(8px);
 }
 
 .editor-inline-comment-card-resolved {
-  background: #0d1219;
-  border-color: rgba(52, 211, 153, 0.22);
+  background: #261712;
+  border-color: rgba(122, 199, 236, 0.22);
 }
 
 .editor-inline-composer-card {
-  background: #121726;
-  border: 1px solid rgba(99, 102, 241, 0.48);
+  background: #2d1c16;
+  border: 1px solid rgba(236, 182, 220, 0.48);
   border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(129, 140, 248, 0.14) inset;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(236, 182, 220, 0.14) inset;
 }
 
 /* ============================================================================
@@ -400,8 +711,8 @@
     padding-left: 0.2em;
   }
   .reply-markdown :not(pre) > code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.86em;
+    font-family: "Reddit Mono Variable", ui-monospace, Menlo, monospace;
+    font-size: 0.9em;
     padding: 0.1em 0.35em;
     border-radius: 0.35em;
     background: rgb(var(--lh-elevated));

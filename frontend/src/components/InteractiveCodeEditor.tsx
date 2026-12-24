@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Editor, { type OnMount } from "@monaco-editor/react";
+import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 import {
   Bot,
   Check,
@@ -19,7 +19,7 @@ import {
   Wifi,
   WifiOff,
   X,
-} from "lucide-react";
+} from "./icons";
 import { api, buildWsUrl } from "../api/client";
 import type {
   EditorComment,
@@ -47,6 +47,49 @@ type MonacoViewZone = {
   marginDomNode?: HTMLElement | null;
   onDomNodeTop?: (top: number) => void;
   onComputedHeight?: (height: number) => void;
+};
+
+const EDITOR_FONT = "'Reddit Mono Variable', 'SF Mono', Menlo, Monaco, monospace";
+
+/** Logo colors on dark chocolate, the same in every app theme so code always reads the same. */
+const defineEditorTheme: BeforeMount = (monaco) => {
+  monaco.editor.defineTheme("studio", {
+    base: "vs-dark",
+    inherit: true,
+    rules: [
+      { token: "", foreground: "F6E6D2" },
+      { token: "comment", foreground: "BFA28E" },
+      { token: "keyword", foreground: "ECB6DC" },
+      { token: "string", foreground: "DDB68B" },
+      { token: "number", foreground: "DDB68B" },
+      { token: "regexp", foreground: "EA8A9D" },
+      { token: "type", foreground: "7AC7EC" },
+      { token: "annotation", foreground: "EA8A9D" },
+      { token: "tag", foreground: "ECB6DC" },
+      { token: "attribute.name", foreground: "7AC7EC" },
+      { token: "attribute.value", foreground: "DDB68B" },
+      { token: "delimiter", foreground: "E0CBB5" },
+    ],
+    colors: {
+      "editor.background": "#211410",
+      "editor.foreground": "#F6E6D2",
+      "editor.lineHighlightBackground": "#2D1C16",
+      "editor.lineHighlightBorder": "#2D1C16",
+      "editor.selectionBackground": "#6B4650",
+      "editor.inactiveSelectionBackground": "#4A3036",
+      "editorCursor.foreground": "#ECB6DC",
+      "editorLineNumber.foreground": "#8D7262",
+      "editorLineNumber.activeForeground": "#FDEFD3",
+      "editorIndentGuide.background1": "#3A261E",
+      "editorWidget.background": "#2D1C16",
+      "editorWidget.border": "#4E382E",
+      "editorError.foreground": "#EA8A9D",
+      "editorWarning.foreground": "#D3A573",
+      "editorInfo.foreground": "#7AC7EC",
+      "editorBracketMatch.background": "#573B43",
+      "editorBracketMatch.border": "#ECB6DC",
+    },
+  });
 };
 
 export interface InteractiveCodeEditorProps {
@@ -93,37 +136,37 @@ const CATEGORY_META: Record<
 > = {
   question: {
     label: "Question",
-    pillClass: "bg-accent/10 text-accent border-accent/35",
+    pillClass: "bg-pick-soft text-accent border-accent/35",
   },
   bug: {
     label: "Bug",
     pillClass:
-      "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-600/25 dark:border-rose-400/35",
+      "bg-alert-soft text-alert-ink border-ink/25",
   },
   edge_case: {
     label: "Edge Case",
     pillClass:
-      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/35",
+      "bg-check-soft text-check-ink border-ink/25",
   },
   performance: {
     label: "Performance",
     pillClass:
-      "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-600/25 dark:border-orange-400/35",
+      "bg-check-soft text-check-ink border-ink/25",
   },
   security: {
     label: "Security",
     pillClass:
-      "bg-red-500/10 text-red-700 dark:text-red-300 border-red-600/25 dark:border-red-400/35",
+      "bg-alert-soft text-alert-ink border-ink/25",
   },
   style: {
     label: "Style",
     pillClass:
-      "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-600/25 dark:border-sky-400/35",
+      "bg-go-soft text-go-ink border-ink/25",
   },
   feedback: {
     label: "Feedback",
     pillClass:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/35",
+      "bg-go-soft text-go-ink border-ink/25",
   },
 };
 
@@ -952,6 +995,10 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
 
   // Monaco mount handler
   const handleEditorMount: OnMount = (editor, monaco) => {
+    // Monaco measures letters once. Measure again when the bundled font is ready,
+    // or the cursor drifts away from the text.
+    void document.fonts.load(`13px ${EDITOR_FONT}`).then(() => monaco.editor.remeasureFonts());
+
     // Clean up any previous disposables
     for (const d of disposablesRef.current) {
       try {
@@ -1143,9 +1190,9 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
   };
 
   const wsBadgeMeta: Record<WsStatus, { dot: string; text: string }> = {
-    connected: { dot: "bg-emerald-600 dark:bg-emerald-400", text: "Live sync" },
-    connecting: { dot: "bg-amber-500 animate-pulse", text: "Connecting…" },
-    reconnecting: { dot: "bg-amber-500 animate-pulse", text: "Reconnecting…" },
+    connected: { dot: "bg-go", text: "Live sync" },
+    connecting: { dot: "bg-check animate-pulse", text: "Connecting…" },
+    reconnecting: { dot: "bg-check animate-pulse", text: "Reconnecting…" },
     offline: { dot: "bg-ink-faint", text: "Offline" },
   };
 
@@ -1155,9 +1202,9 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
   );
 
   return (
-    <div className="flex flex-col w-full h-full min-h-0 bg-[#1e1e1e]" style={{ height }}>
+    <div className="flex flex-col w-full h-full min-h-0 bg-[#211410]" style={{ height }}>
       {/* Subtle Live Sync, Highlights & Comment Action Strip */}
-      <div className="shrink-0 px-3.5 py-2 border-b border-hairline bg-sidebar flex items-center justify-between gap-2 flex-wrap text-[11px]">
+      <div className="shrink-0 px-3.5 py-2 border-b border-hairline bg-sidebar flex items-center justify-between gap-2 flex-wrap text-1xs">
         <div className="flex items-center gap-2.5 min-w-0">
           {/* WS Telemetry Status */}
           <span
@@ -1170,13 +1217,13 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
               <Wifi
                 className={`h-3 w-3 ${
                   wsStatus === "connected"
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-amber-600 dark:text-amber-400"
+                    ? "text-go-ink"
+                    : "text-check-ink"
                 }`}
               />
             )}
             <span className={`h-1.5 w-1.5 rounded-full ${wsBadgeMeta[wsStatus].dot}`} />
-            <span className="text-[10px] font-medium text-ink-muted">
+            <span className="text-2xs font-medium text-ink-muted">
               {wsBadgeMeta[wsStatus].text}
             </span>
           </span>
@@ -1184,15 +1231,15 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
           <span className="text-ink-faint">•</span>
 
           {/* Cursor / Selection indicator */}
-          <span className="font-mono text-[10px] text-ink-muted shrink-0">
+          <span className="font-mono text-2xs text-ink-muted shrink-0">
             {composerTargetLabel}
           </span>
 
           {/* Active highlights badge & clear button */}
           {combinedFileHighlights.length > 0 && (
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent/10 border border-accent/30 text-accent">
+            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-pick-soft border border-accent/30 text-accent">
               <Sparkles className="h-3 w-3" />
-              <span className="text-[10px] font-medium">
+              <span className="text-2xs font-medium">
                 {combinedFileHighlights.length} highlight
                 {combinedFileHighlights.length === 1 ? "" : "s"}
               </span>
@@ -1200,7 +1247,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                 <button
                   type="button"
                   onClick={() => setAgentHighlights([])}
-                  className="ml-0.5 text-[10px] text-accent hover:underline"
+                  className="ml-0.5 text-2xs text-accent hover:underline"
                   title="Clear live agent highlights"
                 >
                   Clear
@@ -1210,7 +1257,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
           )}
 
           {readOnly && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-600/25 dark:border-amber-400/30 text-[10px] font-medium text-amber-800 dark:text-amber-300 shrink-0">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-check-soft border border-ink/25 text-2xs font-medium text-check-ink shrink-0">
               <Lock className="h-2.5 w-2.5" />
               Read-only
             </span>
@@ -1223,7 +1270,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
             <button
               type="button"
               onClick={() => setShowInlineComments((v) => !v)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium bg-card hover:bg-elevated text-ink-muted hover:text-ink border border-hairline transition-colors"
+              className="btn-second inline-flex items-center gap-1 px-2 py-1 text-2xs font-medium"
               title={showInlineComments ? "Hide inline comment cards" : "Show inline comment cards"}
             >
               {showInlineComments ? (
@@ -1239,9 +1286,9 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
           <button
             type="button"
             onClick={() => setShowCommentsDrawer((v) => !v)}
-            className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium border transition-colors ${
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-2xs font-medium border transition-colors ${
               showCommentsDrawer
-                ? "bg-accent/10 text-accent border-accent/35"
+                ? "bg-pick-soft text-accent border-accent/35"
                 : "bg-card hover:bg-elevated text-ink-muted hover:text-ink border-hairline"
             }`}
             title="Toggle comment threads list"
@@ -1263,7 +1310,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                 selectionRange.endLine || cursorLine
               )
             }
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium bg-accent/10 hover:bg-accent/15 text-accent border border-accent/35 transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-2xs font-medium bg-pick-soft hover:bg-pick text-accent border border-accent/35 transition-colors"
             title="Add inline PR-style comment at cursor or selection"
           >
             <MessageSquarePlus className="h-3 w-3" />
@@ -1277,7 +1324,8 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
         <Editor
           path={`${contextId}/${filePath}`}
           height="100%"
-          theme="vs-dark"
+          theme="studio"
+          beforeMount={defineEditorTheme}
           language={language}
           value={value}
           onMount={handleEditorMount}
@@ -1291,7 +1339,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
             onChange?.(nextVal ?? "");
           }}
           loading={
-            <div className="h-full flex items-center justify-center gap-2 text-xs text-zinc-400 bg-[#1e1e1e]">
+            <div className="always-dark h-full flex items-center justify-center gap-2 text-xs text-ink-muted bg-[#211410]">
               <Loader2 className="h-4 w-4 animate-spin text-accent" />
               Loading Monaco Editor…
             </div>
@@ -1302,7 +1350,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
             minimap: { enabled: false },
             fontSize: 13,
             lineHeight: 20,
-            fontFamily: "'SF Mono', 'JetBrains Mono', Menlo, Monaco, monospace",
+            fontFamily: EDITOR_FONT,
             scrollBeyondLastLine: false,
             automaticLayout: true,
             tabSize: 4,
@@ -1331,7 +1379,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                   registerElement={registerZoneElement}
                   onMeasureHeight={handleMeasureZoneHeight}
                 >
-                  <div className="dark space-y-2 max-w-[680px]">
+                  <div className="always-dark space-y-2 max-w-[680px]">
                     {/* Existing Comment Thread Card */}
                     {threadComments.length > 0 && !collapsedLines[line] && (
                       <div
@@ -1339,21 +1387,21 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                           allResolved ? "editor-inline-comment-card-resolved opacity-85" : ""
                         }`}
                       >
-                        <div className="px-3 py-1.5 border-b border-white/[0.08] bg-white/[0.03] flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-[11px]">
+                        <div className="px-3 py-1.5 border-b border-ink/[0.08] bg-ink/[0.03] flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 text-1xs">
                             <MessageSquare className="h-3 w-3 text-accent" />
-                            <span className="font-mono text-zinc-200">
+                            <span className="font-mono text-ink">
                               {formatLineRange(
                                 Math.min(...threadComments.map((c) => c.start_line)),
                                 line
                               )}
                             </span>
-                            <span className="text-[10px] text-zinc-400">
+                            <span className="text-2xs text-ink-muted">
                               {threadComments.length} comment
                               {threadComments.length === 1 ? "" : "s"}
                             </span>
                             {allResolved && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-2xs bg-go-soft text-go-ink border border-ink/25">
                                 <CheckCircle2 className="h-2.5 w-2.5" />
                                 Resolved
                               </span>
@@ -1370,7 +1418,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                                     line
                                   )
                                 }
-                                className="px-1.5 py-0.5 rounded text-[10px] font-medium text-accent hover:bg-accent/15 transition-colors"
+                                className="px-1.5 py-0.5 rounded text-2xs font-medium text-accent hover:bg-pick transition-colors"
                               >
                                 + Reply
                               </button>
@@ -1381,7 +1429,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                                 setCollapsedLines((prev) => ({ ...prev, [line]: true }))
                               }
                               title="Collapse thread"
-                              className="p-0.5 rounded text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06]"
+                              className="p-0.5 rounded text-ink-muted hover:text-ink hover:bg-ink/[0.06]"
                             >
                               <ChevronUp className="h-3.5 w-3.5" />
                             </button>
@@ -1405,10 +1453,10 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
                                   <div className="flex items-center gap-1.5 flex-wrap">
                                     <span
-                                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-semibold ${
                                         isAgent
-                                          ? "bg-violet-500/20 text-violet-200 border border-violet-400/35"
-                                          : "bg-accent/20 text-zinc-100 border border-accent/40"
+                                          ? "bg-learn-soft text-learn-ink border border-ink/25"
+                                          : "bg-pick text-ink border border-accent/40"
                                       }`}
                                     >
                                       {isAgent ? (
@@ -1420,12 +1468,12 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                                     </span>
 
                                     <span
-                                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium border ${catMeta.pillClass}`}
+                                      className={`px-1.5 py-0.5 rounded text-2xs font-medium border ${catMeta.pillClass}`}
                                     >
                                       {catMeta.label}
                                     </span>
 
-                                    <span className="text-[10px] text-zinc-400">
+                                    <span className="text-2xs text-ink-muted">
                                       {formatRelativeTime(comment.created_at)}
                                     </span>
                                   </div>
@@ -1437,7 +1485,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                                         disabled={isBusy}
                                         onClick={() => void handleAskAgentOnComment(comment)}
                                         title="Ask AI Tutor about this comment"
-                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium text-violet-300 hover:bg-violet-500/15 disabled:opacity-45 transition-colors"
+                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-medium text-learn-ink hover:bg-learn-soft disabled:opacity-45 transition-colors"
                                       >
                                         {isBusy ? (
                                           <Loader2 className="h-2.5 w-2.5 animate-spin" />
@@ -1453,16 +1501,16 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                                       disabled={isBusy}
                                       onClick={() => void handleToggleResolve(comment)}
                                       title={comment.resolved ? "Reopen comment" : "Resolve comment"}
-                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-300 hover:bg-white/[0.08] disabled:opacity-45 transition-colors"
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-medium text-ink-muted hover:bg-ink/[0.08] disabled:opacity-45 transition-colors"
                                     >
                                       {comment.resolved ? (
                                         <>
-                                          <RotateCcw className="h-2.5 w-2.5 text-amber-300" />
+                                          <RotateCcw className="h-2.5 w-2.5 text-check-ink" />
                                           Reopen
                                         </>
                                       ) : (
                                         <>
-                                          <Check className="h-2.5 w-2.5 text-emerald-400" />
+                                          <Check className="h-2.5 w-2.5 text-go-ink" />
                                           Resolve
                                         </>
                                       )}
@@ -1473,14 +1521,14 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                                       disabled={isBusy}
                                       onClick={() => void handleDeleteComment(comment)}
                                       title="Delete comment"
-                                      className="p-1 rounded text-zinc-400 hover:text-rose-300 hover:bg-rose-500/15 disabled:opacity-45 transition-colors"
+                                      className="p-1 rounded text-ink-muted hover:text-alert-ink hover:bg-alert-soft disabled:opacity-45 transition-colors"
                                     >
                                       <Trash2 className="h-3 w-3" />
                                     </button>
                                   </div>
                                 </div>
 
-                                <p className="text-xs text-zinc-100 leading-relaxed whitespace-pre-wrap break-words">
+                                <p className="text-xs text-ink leading-relaxed whitespace-pre-wrap break-words">
                                   {comment.body}
                                 </p>
                               </div>
@@ -1494,9 +1542,9 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                     {hasComposerHere && composer && (
                       <div className="editor-inline-composer-card p-3 space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-[11px]">
+                          <div className="flex items-center gap-2 text-1xs">
                             <MessageSquarePlus className="h-3.5 w-3.5 text-accent" />
-                            <span className="font-semibold text-zinc-100">
+                            <span className="font-semibold text-ink">
                               New Comment on{" "}
                               <span className="font-mono text-accent">
                                 {formatLineRange(composer.startLine, composer.endLine)}
@@ -1509,7 +1557,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                               setComposer(null);
                               setCommentError(null);
                             }}
-                            className="p-0.5 rounded text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.08]"
+                            className="p-0.5 rounded text-ink-muted hover:text-ink hover:bg-ink/[0.08]"
                             title="Close composer (Esc)"
                           >
                             <X className="h-3.5 w-3.5" />
@@ -1528,10 +1576,10 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                                 onClick={() =>
                                   setComposer((prev) => (prev ? { ...prev, category: cat } : prev))
                                 }
-                                className={`px-2 py-0.5 rounded text-[10px] font-medium border transition-colors ${
+                                className={`px-2 py-0.5 rounded text-2xs font-medium border transition-colors ${
                                   selected
                                     ? meta.pillClass
-                                    : "bg-zinc-900/80 border-white/[0.1] text-zinc-400 hover:text-zinc-100"
+                                    : "bg-canvas border-ink/[0.1] text-ink-muted hover:text-ink"
                                 }`}
                               >
                                 {meta.label}
@@ -1561,11 +1609,11 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                             }
                           }}
                           placeholder="Leave a PR review note, spot a bug, or ask a question about these lines… (Cmd/Ctrl+Enter to post)"
-                          className="w-full rounded-lg bg-[#141312] border border-white/[0.12] focus:border-accent px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none resize-y min-h-[54px]"
+                          className="w-full rounded-lg bg-canvas border border-ink/[0.12] focus:border-accent px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-faint focus:outline-none resize-y min-h-[54px]"
                         />
 
                         {commentError && (
-                          <p className="text-[11px] text-rose-300">{commentError}</p>
+                          <p className="text-1xs text-alert-ink">{commentError}</p>
                         )}
 
                         <div className="flex items-center justify-end gap-2">
@@ -1576,7 +1624,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                               setComposer(null);
                               setCommentError(null);
                             }}
-                            className="px-2.5 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors"
+                            className="px-2.5 py-1 rounded-md text-1xs font-medium text-ink-muted hover:text-ink hover:bg-ink/[0.06] transition-colors"
                           >
                             Cancel
                           </button>
@@ -1585,7 +1633,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                             type="button"
                             disabled={submittingComment || !composer.body.trim()}
                             onClick={() => void handleCreateComment(false)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-white/[0.12] disabled:opacity-45 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-1xs font-medium bg-elevated hover:bg-hairline text-ink border border-ink/[0.12] disabled:opacity-45 transition-colors"
                           >
                             {submittingComment && <Loader2 className="h-3 w-3 animate-spin" />}
                             Post Comment
@@ -1596,7 +1644,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                               type="button"
                               disabled={submittingComment || !composer.body.trim()}
                               onClick={() => void handleCreateComment(true)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-accent hover:bg-accent/90 text-accent-fg disabled:opacity-45 transition-colors"
+                              className="btn-main inline-flex items-center gap-1.5 px-2.5 py-1 text-1xs font-semibold disabled:opacity-45"
                             >
                               {submittingComment ? (
                                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -1620,13 +1668,13 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
       {/* Collapsible Comment Threads Summary Drawer */}
       {showCommentsDrawer && (
         <div className="shrink-0 max-h-48 border-t border-hairline bg-sidebar flex flex-col">
-          <div className="px-3.5 py-2 border-b border-hairline flex items-center justify-between text-[11px]">
+          <div className="px-3.5 py-2 border-b border-hairline flex items-center justify-between text-1xs">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-3.5 w-3.5 text-accent" />
               <span className="font-semibold text-ink">
                 Inline Comment Threads ({fileComments.length})
               </span>
-              <span className="text-[10px] text-ink-faint">
+              <span className="text-2xs text-ink-faint">
                 {openFileCommentCount} open
               </span>
             </div>
@@ -1641,7 +1689,7 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
 
           <div className="flex-1 overflow-y-auto divide-y divide-hairline bg-card/60">
             {fileComments.length === 0 ? (
-              <div className="px-3 py-4 text-center text-[11px] text-ink-faint">
+              <div className="px-3 py-4 text-center text-1xs text-ink-faint">
                 No comments on <span className="font-mono text-ink-muted">{filePath}</span> yet.
                 Click the gutter margin or{" "}
                 <button
@@ -1673,24 +1721,24 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono text-[10px] font-semibold text-accent">
+                        <span className="font-mono text-2xs font-semibold text-accent">
                           {formatLineRange(c.start_line, c.end_line)}
                         </span>
-                        <span className="text-[10px] font-semibold text-ink">
+                        <span className="text-2xs font-semibold text-ink">
                           {c.author === "agent" ? "AI Tutor" : "You"}
                         </span>
                         <span
-                          className={`px-1.5 py-0 rounded text-[9px] font-medium border ${catMeta.pillClass}`}
+                          className={`px-1.5 py-0 rounded text-2xs font-medium border ${catMeta.pillClass}`}
                         >
                           {catMeta.label}
                         </span>
                         {c.resolved && (
-                          <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-medium">
+                          <span className="text-2xs text-go-ink font-medium">
                             Resolved
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-ink-muted truncate">{c.body}</p>
+                      <p className="text-1xs text-ink-muted truncate">{c.body}</p>
                     </div>
 
                     <div
@@ -1700,14 +1748,14 @@ export const InteractiveCodeEditor: React.FC<InteractiveCodeEditorProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleToggleResolve(c)}
-                        className="px-2 py-0.5 rounded text-[10px] text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
+                        className="px-2 py-0.5 rounded text-2xs text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
                       >
                         {c.resolved ? "Reopen" : "Resolve"}
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleDeleteComment(c)}
-                        className="p-1 rounded text-ink-faint hover:text-rose-700 dark:hover:text-rose-300 transition-colors"
+                        className="p-1 rounded text-ink-faint hover:text-alert-ink transition-colors"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>

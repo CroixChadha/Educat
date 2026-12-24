@@ -11,7 +11,7 @@ import {
   Search,
   Trash2,
   X,
-} from "lucide-react";
+} from "../components/icons";
 import { api } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
 import type { NoteSearchResult, ResourceType } from "../types/api";
@@ -251,7 +251,7 @@ export const NotesView: React.FC = () => {
   if (!activeTopic) {
     return (
       <div className="h-full flex flex-col items-center justify-center p-8 text-center bg-canvas">
-        <div className="h-14 w-14 rounded-2xl bg-accent/10 border border-accent/25 flex items-center justify-center mb-4">
+        <div className="h-14 w-14 rounded-2xl bg-pick-soft border border-accent/25 flex items-center justify-center mb-4">
           <BookOpen className="h-7 w-7 text-accent" />
         </div>
         <h3 className="font-editorial text-xl font-semibold text-ink">No Topic Selected</h3>
@@ -262,7 +262,7 @@ export const NotesView: React.FC = () => {
         <button
           type="button"
           onClick={() => setNewTopicModalOpen(true)}
-          className="mt-5 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+          className="btn-main mt-5 px-4 py-2 text-xs font-medium"
         >
           Create Topic
         </button>
@@ -308,12 +308,12 @@ export const NotesView: React.FC = () => {
           >
             <AlertCircle
               className={`h-3.5 w-3.5 ${
-                tab === "misconceptions" ? "text-amber-600 dark:text-amber-400" : ""
+                tab === "misconceptions" ? "text-check-ink" : ""
               }`}
             />
             Misconception Ledger
             {openMisCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-600/25 dark:border-amber-400/30 font-semibold">
+              <span className="px-1.5 py-0.5 rounded-full text-2xs bg-check-soft text-check-ink border border-ink/25 font-semibold">
                 {openMisCount} open
               </span>
             )}
@@ -330,7 +330,7 @@ export const NotesView: React.FC = () => {
           >
             <Link2
               className={`h-3.5 w-3.5 ${
-                tab === "resources" ? "text-emerald-600 dark:text-emerald-400" : ""
+                tab === "resources" ? "text-go-ink" : ""
               }`}
             />
             Curated Resources ({resources.length})
@@ -368,7 +368,7 @@ export const NotesView: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-3 space-y-1">
               {searchQuery.trim() ? (
                 <>
-                  <div className="px-2 py-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+                  <div className="px-2 py-1 flex items-center justify-between text-2xs font-semibold uppercase tracking-wider text-ink-faint">
                     <span>Search Results ({searchResults.length})</span>
                     {searching && <Loader2 className="h-3 w-3 animate-spin text-accent" />}
                   </div>
@@ -397,7 +397,7 @@ export const NotesView: React.FC = () => {
                         <p className="font-editorial text-xs font-semibold text-accent truncate">
                           {res.title}
                         </p>
-                        <p className="mt-1 text-[11px] text-ink-muted line-clamp-2 leading-relaxed">
+                        <p className="mt-1 text-1xs text-ink-muted line-clamp-2 leading-relaxed">
                           {res.snippet || res.markdown_body}
                         </p>
                       </button>
@@ -406,7 +406,7 @@ export const NotesView: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+                  <div className="px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider text-ink-faint">
                     Topic Concepts
                   </div>
                   {activeTopic.concepts.map((concept) => {
@@ -419,13 +419,13 @@ export const NotesView: React.FC = () => {
                         onClick={() => setActiveConceptId(concept.id)}
                         className={`w-full text-left px-3 py-2 rounded-xl border transition-colors flex items-center justify-between gap-2 ${
                           isSelected
-                            ? "bg-accent/10 border-accent/35 text-accent font-medium"
+                            ? "bg-pick-soft border-accent/35 text-accent font-medium"
                             : "bg-transparent border-transparent text-ink-muted hover:text-ink hover:bg-elevated/70"
                         }`}
                       >
                         <span className="text-xs truncate">{concept.title}</span>
                         {hasNote && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-go shrink-0" />
                         )}
                       </button>
                     );
@@ -449,7 +449,7 @@ export const NotesView: React.FC = () => {
                   />
                   <div className="flex items-center gap-3 shrink-0">
                     {currentNote && (
-                      <span className="text-[11px] text-ink-faint">
+                      <span className="text-1xs text-ink-faint">
                         Updated {formatRelativeTime(currentNote.updated_at)}
                       </span>
                     )}
@@ -457,7 +457,7 @@ export const NotesView: React.FC = () => {
                       type="button"
                       disabled={savingNote}
                       onClick={() => void handleSaveNote()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors"
+                      className="btn-main inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium disabled:opacity-50"
                     >
                       {savingNote ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -478,7 +478,7 @@ export const NotesView: React.FC = () => {
                       void handleSaveNote();
                     }
                   }}
-                  placeholder={`Write durable Markdown notes for "${selectedConcept.title}"…\n\nTip: Export to Obsidian anytime from the top bar to preserve [[wikilinks]] and Mermaid DAGs.`}
+                  placeholder={`Write durable Markdown notes for "${selectedConcept.title}"…\n\nTip: Export to Obsidian anytime from the settings menu to preserve [[wikilinks]] and Mermaid DAGs.`}
                   className="flex-1 w-full rounded-2xl bg-card border border-hairline shadow-sm p-5 font-mono text-[13px] leading-relaxed text-ink placeholder:text-ink-faint focus:outline-none focus:border-accent/50 resize-none"
                 />
               </>
@@ -535,7 +535,7 @@ export const NotesView: React.FC = () => {
               <button
                 type="submit"
                 disabled={addingMis || !newMisDesc.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors shrink-0"
+                className="btn-main inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium disabled:opacity-50 shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Log Entry
@@ -552,7 +552,7 @@ export const NotesView: React.FC = () => {
                 onClick={() => setMisFilter(f)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium capitalize border transition-colors ${
                   misFilter === f
-                    ? "bg-accent/10 text-accent border-accent/35"
+                    ? "bg-pick-soft text-accent border-accent/35"
                     : "bg-card text-ink-muted border-hairline hover:text-ink hover:bg-elevated"
                 }`}
               >
@@ -575,26 +575,26 @@ export const NotesView: React.FC = () => {
                     key={item.id}
                     className={`rounded-2xl border p-5 space-y-3 shadow-sm ${
                       item.resolved
-                        ? "bg-card/75 border-emerald-600/20 dark:border-emerald-400/25"
-                        : "bg-card border-amber-600/25 dark:border-amber-400/30"
+                        ? "bg-card/75 border-ink/25"
+                        : "bg-card border-ink/25"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                            className={`px-2 py-0.5 rounded-full text-2xs font-semibold border ${
                               item.resolved
-                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30"
-                                : "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/30"
+                                ? "bg-go-soft text-go-ink border-ink/25"
+                                : "bg-check-soft text-check-ink border-ink/25"
                             }`}
                           >
                             {item.resolved ? "Resolved" : "Open"}
                           </span>
-                          <span className="text-[11px] text-accent font-medium">
+                          <span className="text-1xs text-accent font-medium">
                             {conceptTitleMap.get(item.concept_id) ?? "Concept"}
                           </span>
-                          <span className="text-[10px] text-ink-faint">
+                          <span className="text-2xs text-ink-faint">
                             {formatRelativeTime(item.created_at)}
                           </span>
                         </div>
@@ -607,7 +607,7 @@ export const NotesView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void handleToggleResolve(item.id, false)}
-                          className="px-3 py-1 rounded-xl text-[11px] font-medium text-ink-muted hover:text-ink bg-elevated hover:bg-sidebar border border-hairline shrink-0 transition-colors"
+                          className="btn-second px-3 py-1 text-1xs font-medium shrink-0"
                         >
                           Reopen
                         </button>
@@ -618,7 +618,7 @@ export const NotesView: React.FC = () => {
                             setResolvingId(item.id);
                             setResolveDraft(item.resolution_note || "");
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25 dark:border-emerald-400/30 shrink-0 transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-1xs font-medium bg-go-soft hover:bg-go-soft text-go-ink border border-ink/25 shrink-0 transition-colors"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Mark Resolved
@@ -627,8 +627,8 @@ export const NotesView: React.FC = () => {
                     </div>
 
                     {item.resolution_note && !isResolving && (
-                      <div className="rounded-xl bg-emerald-500/10 border border-emerald-600/20 dark:border-emerald-400/25 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
-                        <span className="text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold mr-2">
+                      <div className="rounded-xl bg-go-soft border border-ink/25 px-3.5 py-2.5 text-xs text-go-ink leading-relaxed">
+                        <span className="text-2xs uppercase tracking-wider text-go-ink font-semibold mr-2">
                           Resolution:
                         </span>
                         {item.resolution_note}
@@ -642,7 +642,7 @@ export const NotesView: React.FC = () => {
                           value={resolveDraft}
                           onChange={(e) => setResolveDraft(e.target.value)}
                           placeholder="Explain the corrected mental model…"
-                          className="flex-1 rounded-xl bg-canvas border border-emerald-600/40 dark:border-emerald-400/40 px-3 py-1.5 text-xs text-ink placeholder:text-ink-faint focus:outline-none"
+                          className="flex-1 rounded-xl bg-canvas border border-ink/35 px-3 py-1.5 text-xs text-ink placeholder:text-ink-faint focus:outline-none"
                           autoFocus
                         />
                         <button
@@ -650,7 +650,7 @@ export const NotesView: React.FC = () => {
                           onClick={() =>
                             void handleToggleResolve(item.id, true, resolveDraft.trim())
                           }
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                          className="btn-main px-3.5 py-1.5 text-xs font-medium"
                         >
                           Save
                         </button>
@@ -679,7 +679,7 @@ export const NotesView: React.FC = () => {
             className="rounded-2xl bg-card border border-hairline shadow-sm p-5 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end"
           >
             <div className="md:col-span-4">
-              <label className="block text-[11px] font-medium text-ink-muted mb-1">Title</label>
+              <label className="block text-1xs font-medium text-ink-muted mb-1">Title</label>
               <input
                 type="text"
                 value={resTitle}
@@ -689,7 +689,7 @@ export const NotesView: React.FC = () => {
               />
             </div>
             <div className="md:col-span-4">
-              <label className="block text-[11px] font-medium text-ink-muted mb-1">URL</label>
+              <label className="block text-1xs font-medium text-ink-muted mb-1">URL</label>
               <input
                 type="url"
                 value={resUrl}
@@ -699,7 +699,7 @@ export const NotesView: React.FC = () => {
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-[11px] font-medium text-ink-muted mb-1">Type</label>
+              <label className="block text-1xs font-medium text-ink-muted mb-1">Type</label>
               <select
                 value={resType}
                 onChange={(e) => setResType(e.target.value as ResourceType)}
@@ -715,7 +715,7 @@ export const NotesView: React.FC = () => {
               <button
                 type="submit"
                 disabled={addingRes || !resTitle.trim() || !resUrl.trim()}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors"
+                className="btn-main w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add
@@ -738,7 +738,7 @@ export const NotesView: React.FC = () => {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2.5">
-                        <span className="px-2 py-0.5 rounded-md bg-elevated text-[10px] font-semibold uppercase tracking-wider text-ink-muted border border-hairline">
+                        <span className="px-2 py-0.5 rounded-md bg-elevated text-2xs font-semibold uppercase tracking-wider text-ink-muted border border-hairline">
                           {res.resource_type}
                         </span>
                         <a
@@ -751,7 +751,7 @@ export const NotesView: React.FC = () => {
                           <ExternalLink className="h-3 w-3 shrink-0 text-ink-faint" />
                         </a>
                       </div>
-                      <p className="mt-1 text-[11px] text-ink-faint truncate">{res.url}</p>
+                      <p className="mt-1 text-1xs text-ink-faint truncate">{res.url}</p>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
@@ -759,7 +759,7 @@ export const NotesView: React.FC = () => {
                         type="button"
                         onClick={() => void handleCycleResourceStatus(res.id, res.status)}
                         title="Click to cycle status: To Do → In Progress → Done"
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${statusMeta.badgeClass}`}
+                        className={`px-2.5 py-1 rounded-full text-1xs font-medium border transition-colors ${statusMeta.badgeClass}`}
                       >
                         {statusMeta.label}
                       </button>
@@ -767,7 +767,7 @@ export const NotesView: React.FC = () => {
                         type="button"
                         onClick={() => void handleDeleteResource(res.id)}
                         title="Delete resource"
-                        className="p-1.5 rounded-lg text-ink-faint hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-ink-faint hover:text-alert-ink hover:bg-alert-soft transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

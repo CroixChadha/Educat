@@ -22,6 +22,7 @@ import type {
   TopicSummary,
   TutorMode,
 } from "../types/api";
+import { currentConcept, lessonConcept } from "../utils/concepts";
 
 export interface ToastAction {
   label: string;
@@ -43,6 +44,8 @@ interface AppState {
   // Phase 3 Stage C: the lab being written (kept here so it survives changing views)
   labJob: LabJob | null;
   labStarterOpen: boolean;
+  /** The kind of lab the starter opens on. */
+  labStarterKind: LabKind;
 
   // Connection & Bootstrap
   backendConnected: boolean;
@@ -161,6 +164,12 @@ interface AppState {
   cancelLab: () => Promise<void>;
   dismissLabJob: () => void;
   openLab: (exercise: Exercise) => Promise<void>;
+  /** Open the study screen on a concept of the active topic, with its chat and labs. */
+  studyConcept: (conceptId: string) => Promise<void>;
+  /** Open the study screen on the lesson the learner is in the middle of. */
+  openCurrentLesson: () => Promise<void>;
+  /** Like studyConcept, with the choice of labs open. */
+  openLabStarter: (conceptId: string, kind: LabKind) => Promise<void>;
   setLabStarterOpen: (open: boolean) => void;
   openCheck: (conceptId: string, kind?: "quick" | "prereq") => void;
   closeCheck: () => void;
@@ -217,8 +226,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   checkTarget: null,
   labJob: null,
   labStarterOpen: false,
+  labStarterKind: "concept",
 
-  activeView: "roadmap",
+  activeView: "home",
   newTopicModalOpen: false,
   tutorialOpen: loadInitialTutorialOpen(),
   tutorialDocked: false,
@@ -253,7 +263,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   recallStats: null,
   toasts: [],
 
-  setActiveView: (activeView) => set({ activeView }),
+  // Leaving the study screen closes the lab starter, so it never reopens on another concept
+  setActiveView: (activeView) =>
+    set(
+      activeView === "study"
+        ? { activeView }
+        : { activeView, labStarterOpen: false, labStarterKind: "concept" }
+    ),
   setNewTopicModalOpen: (newTopicModalOpen) => set({ newTopicModalOpen }),
   openTutorial: (stageIndex) =>
     set((state) => ({
@@ -447,7 +463,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const preferredConceptId =
         options?.conceptId && detail.concepts.some((c) => c.id === options.conceptId)
           ? options.conceptId
-          : detail.concepts[0]?.id ?? null;
+          : (currentConcept(detail, sessions) ?? detail.concepts[0])?.id ?? null;
 
       set((state) => ({
         activeTopic: detail,
@@ -764,7 +780,38 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   dismissLabJob: () => set({ labJob: null }),
-  setLabStarterOpen: (labStarterOpen) => set({ labStarterOpen }),
+  setLabStarterOpen: (labStarterOpen) => set({ labStarterOpen, labStarterKind: "concept" }),
+
+  studyConcept: async (conceptId) => {
+    set({ activeConceptId: conceptId });
+    try {
+      await Promise.all([
+        get().loadConceptExercises(conceptId),
+        get().ensureSessionForConcept(conceptId),
+      ]);
+    } catch (err) {
+      get().pushToast({
+        kind: "error",
+        title: "Could not open the tutor chat",
+        description: err instanceof Error ? err.message : "Unknown error",
+      });
+    }
+    // Only now: the study screen starts a chat of its own if it opens without one
+    set({ activeView: "study" });
+  },
+
+  openCurrentLesson: async () => {
+    const { activeTopic, activeConceptId, activeView, sessions } = get();
+    if (activeView === "study") return;
+    const concept = activeTopic && lessonConcept(activeTopic, activeConceptId, sessions);
+    if (concept) await get().studyConcept(concept.id);
+    else set({ activeView: "study" });
+  },
+
+  openLabStarter: async (conceptId, kind) => {
+    await get().studyConcept(conceptId);
+    set({ labStarterOpen: true, labStarterKind: kind });
+  },
 
   openLab: async (exercise) => {
     if (get().activeTopicId !== exercise.topic_id) {

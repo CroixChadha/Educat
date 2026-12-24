@@ -22,7 +22,7 @@ import {
   Sparkles,
   Target,
   X,
-} from "lucide-react";
+} from "./icons";
 import { useAppStore } from "../stores/useAppStore";
 import { useThemeStore } from "../stores/useThemeStore";
 import type { NavView } from "../types/api";
@@ -62,13 +62,13 @@ export const TOUR_STAGES: TourStage[] = [
     shortLabel: "Start",
     title: "Create Your First Topic",
     blurb:
-      "Click **+ New Topic** to create your first learning track—the tutorial will step inside with you.",
+      "Click **New topic** to create your first learning track. The tutorial will step inside with you.",
     tip: "Click the highlighted button directly, or press Next to open the modal now.",
     icon: Plus,
     selectors: ['[data-tour="new-topic-btn"]'],
-    view: "roadmap",
-    preferredSide: "right",
-    reactiveHint: "Auto-advances when you click + New Topic",
+    view: "home",
+    preferredSide: "bottom",
+    reactiveHint: "Auto-advances when you click New topic",
   },
   {
     id: "modal-title",
@@ -125,12 +125,11 @@ export const TOUR_STAGES: TourStage[] = [
     shortLabel: "Topics",
     title: "Your Topics & Projects Hub",
     blurb:
-      "Every subject you create lives here in **Topics**. Switch roadmaps anytime from here or the top-bar dropdown, or delete a topic cleanly.",
-    tip: "Click **Open Roadmap** on any topic card (or Roadmap in the sidebar) to continue.",
+      "Every subject you create lives under **Topics** in the menu. Open its roadmap, study it, or delete it from here.",
+    tip: "Click **Open Roadmap** on any topic card to continue.",
     icon: FolderKanban,
     selectors: [
       '[data-tour="nav-topics"]',
-      '[data-tour="topic-switcher"]',
       '[data-tour="topics-hub"]',
     ],
     view: "topics",
@@ -148,7 +147,7 @@ export const TOUR_STAGES: TourStage[] = [
     selectors: [
       '[data-tour="roadmap-navigator"]',
       '[data-tour="roadmap-canvas"]',
-      '[data-tour="nav-roadmap"]',
+      '[data-tour="nav-topics"]',
     ],
     view: "roadmap",
     preferredSide: "top",
@@ -157,7 +156,7 @@ export const TOUR_STAGES: TourStage[] = [
   {
     id: "study-voice",
     shortLabel: "Study & Voice",
-    title: "Study Studio, Voice & Labs",
+    title: "Study, Voice & Labs",
     blurb:
       "Chat in Explain, Socratic, Feynman, or Lab Coach mode—or toggle **Voice Mode** (`Alt + Space`) to talk hands-free while coding in locked Monaco labs on the right.",
     tip: "Hover any code line gutter (`+`) to ask the AI about that exact line, and use L1–L4 hints when stuck.",
@@ -187,12 +186,12 @@ export const TOUR_STAGES: TourStage[] = [
     shortLabel: "Retain & Replay",
     title: "Retain, Customize & Replay",
     blurb:
-      "Track searchable notes in Notes & Ledger, schedule macOS Menu Bar study nudges here, customize themes in Appearance, and reopen this guide anytime via **Tutorial**.",
+      "Keep searchable notes under **Notes** and set study reminders here. This settings button has **Theme and fonts**, dark mode, and **Tutorial** to reopen this guide anytime.",
     tip: "Press `Cmd + R` or click **Send Test Notification** in Reminders to test native alerts.",
     icon: Bell,
-    selectors: ['[data-tour="tutorial-toggle-btn"]'],
+    selectors: ['[data-tour="settings-menu"]'],
     view: "reminders",
-    preferredSide: "bottom",
+    preferredSide: "right",
   },
 ];
 
@@ -563,7 +562,7 @@ function renderRichText(text: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="px-1 py-0.5 rounded bg-elevated border border-hairline font-mono text-[10px] text-ink"
+          className="px-1 py-0.5 rounded bg-elevated border border-hairline font-mono text-2xs text-ink"
         >
           {part.slice(1, -1)}
         </code>
@@ -774,7 +773,7 @@ export const OnboardingTutorial: React.FC = () => {
         setActiveView("topics");
         setTutorialStage(4);
       } else {
-        setActiveView("roadmap");
+        setActiveView("home");
         setTutorialStage(0);
       }
       return;
@@ -946,12 +945,12 @@ export const OnboardingTutorial: React.FC = () => {
 
   const effectiveBlurb =
     safeIndex === 5 && stage5Inspected
-      ? "Nice! Mark concepts Exposed → Practicing → Mastered here, or click **Start Studying** to jump into Study Studio."
+      ? "Nice! Mark concepts Exposed → Practicing → Mastered here, or click **Start Studying** to start on this one."
       : stage.blurb;
 
   const effectiveTip =
     safeIndex === 5 && stage5Inspected
-      ? "Click **Start Studying** below to launch Study Studio—the tutorial follows you there."
+      ? "Click **Start Studying** below and the tutorial follows you there."
       : stage.tip;
 
   const effectiveReactiveHint =
@@ -1032,6 +1031,8 @@ export const OnboardingTutorial: React.FC = () => {
 
   useLayoutEffect(() => {
     if (!tutorialOpen) return;
+    // The home page can be taller than the window
+    findVisibleTarget(effectiveSelectors)?.scrollIntoView({ block: "nearest" });
     measureAll();
     const t1 = window.setTimeout(measureAll, 60);
     const t2 = window.setTimeout(measureAll, 190);
@@ -1061,6 +1062,7 @@ export const OnboardingTutorial: React.FC = () => {
     stage5Inspected,
     activeTopic?.id,
     activeConceptId,
+    effectiveSelectors,
     measureAll,
   ]);
 
@@ -1249,7 +1251,7 @@ export const OnboardingTutorial: React.FC = () => {
             }}
           >
             <span className="absolute left-0 top-0 h-7 w-7 rounded-full border-2 border-accent/90 tour-beacon-circle" />
-            <span className="absolute left-0 top-0 h-7 w-7 rounded-full border-2 border-emerald-500/75 tour-beacon-circle-delayed" />
+            <span className="absolute left-0 top-0 h-7 w-7 rounded-full border-2 border-ink/35 tour-beacon-circle-delayed" />
             <span className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-accent shadow-md" />
           </div>
         </>
@@ -1267,7 +1269,7 @@ export const OnboardingTutorial: React.FC = () => {
           {rippleKey > 0 && (
             <span
               key={rippleKey}
-              className="absolute left-0 top-0 h-9 w-9 rounded-full border-2 border-accent/80 bg-accent/15 tour-click-ripple"
+              className="absolute left-0 top-0 h-9 w-9 rounded-full border-2 border-accent/80 bg-pick tour-click-ripple"
             />
           )}
 
@@ -1298,22 +1300,22 @@ export const OnboardingTutorial: React.FC = () => {
         }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-accent/10 border-b border-hairline">
+        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-pick-soft border-b border-hairline">
           <div className="flex items-center gap-2 min-w-0">
             <GraduationCap className="h-3.5 w-3.5 text-accent shrink-0" />
-            <span className="text-[11px] font-semibold text-ink shrink-0">
+            <span className="text-1xs font-semibold text-ink shrink-0">
               Step {safeIndex + 1} of {TOUR_STAGES.length}
             </span>
-            <span className="text-[10px] text-ink-muted truncate">
+            <span className="text-2xs text-ink-muted truncate">
               • {stage.shortLabel}
             </span>
           </div>
           <button
             type="button"
             onClick={closeTutorial}
-            title="Close guide (reopen anytime via Tutorial in Top Bar)"
+            title="Close guide (reopen anytime via the settings menu)"
             aria-label="Close tutorial"
-            className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
+            className="btn-icon p-1"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -1331,11 +1333,11 @@ export const OnboardingTutorial: React.FC = () => {
                 type="button"
                 onClick={() => jumpToStage(idx)}
                 title={`${idx + 1}. ${s.title}`}
-                className={`px-2 py-0.5 rounded-md text-[10px] font-medium whitespace-nowrap transition-all shrink-0 ${
+                className={`px-2 py-0.5 rounded-md text-2xs font-medium whitespace-nowrap transition-all shrink-0 ${
                   active
                     ? "bg-accent text-accent-fg shadow-sm"
                     : done
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25"
+                    ? "bg-go-soft text-go-ink hover:bg-go-soft"
                     : "bg-elevated text-ink-muted hover:text-ink"
                 }`}
               >
@@ -1348,7 +1350,7 @@ export const OnboardingTutorial: React.FC = () => {
         {/* Bite-Sized Editorial Copy */}
         <div className="p-3.5 space-y-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="h-7 w-7 rounded-lg bg-accent/15 border border-accent/25 flex items-center justify-center shrink-0">
+            <div className="h-7 w-7 rounded-lg bg-pick border border-accent/25 flex items-center justify-center shrink-0">
               <StageIcon className="h-3.5 w-3.5 text-accent" />
             </div>
             <h3 className="font-editorial text-sm font-semibold text-ink leading-tight">
@@ -1361,14 +1363,14 @@ export const OnboardingTutorial: React.FC = () => {
           </p>
 
           <div className="flex items-start gap-2 rounded-xl bg-canvas border border-hairline px-2.5 py-2">
-            <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
-            <p className="text-[11px] text-ink-muted leading-snug">
+            <Sparkles className="h-3.5 w-3.5 text-check-ink shrink-0 mt-0.5" />
+            <p className="text-1xs text-ink-muted leading-snug">
               {renderRichText(effectiveTip)}
             </p>
           </div>
 
           {effectiveReactiveHint && (
-            <div className="flex items-center gap-1.5 text-[10px] font-medium text-accent pt-0.5">
+            <div className="flex items-center gap-1.5 text-2xs font-medium text-accent pt-0.5">
               <MousePointerClick className="h-3 w-3 shrink-0" />
               <span className="truncate">{effectiveReactiveHint}</span>
             </div>
@@ -1380,7 +1382,7 @@ export const OnboardingTutorial: React.FC = () => {
           <button
             type="button"
             onClick={closeTutorial}
-            className="text-[11px] font-medium text-ink-faint hover:text-ink transition-colors"
+            className="text-1xs font-medium text-ink-faint hover:text-ink transition-colors"
           >
             Skip
           </button>
@@ -1390,7 +1392,7 @@ export const OnboardingTutorial: React.FC = () => {
               type="button"
               disabled={isFirst}
               onClick={() => jumpToStage(safeIndex - 1)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-card hover:bg-elevated text-ink border border-hairline disabled:opacity-35 transition-colors"
+              className="btn-second inline-flex items-center gap-1 px-2.5 py-1 text-1xs font-medium disabled:opacity-35"
             >
               <ArrowLeft className="h-3 w-3" />
               Back
@@ -1400,7 +1402,7 @@ export const OnboardingTutorial: React.FC = () => {
               <button
                 type="button"
                 onClick={handleFinish}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                className="btn-main inline-flex items-center gap-1 px-3 py-1 text-1xs font-semibold"
               >
                 <Check className="h-3 w-3" />
                 Got It
@@ -1409,7 +1411,7 @@ export const OnboardingTutorial: React.FC = () => {
               <button
                 type="button"
                 onClick={() => jumpToStage(safeIndex + 1)}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[11px] font-semibold bg-accent hover:bg-accent/90 text-accent-fg transition-colors"
+                className="btn-main inline-flex items-center gap-1 px-3 py-1 text-1xs font-semibold"
               >
                 Next
                 <ArrowRight className="h-3 w-3" />

@@ -3,6 +3,7 @@ import { create } from "zustand";
 export type ThemeMode = "light" | "dark";
 
 export type FontPresetId =
+  | "studio"
   | "editorial-serif"
   | "classic-serif"
   | "system-sans"
@@ -21,6 +22,8 @@ export interface ThemeColors {
   border: string;
   ink: string;
   accent: string;
+  /** Fill behind whatever is selected or switched on. */
+  highlight: string;
 }
 
 export interface ThemePreset {
@@ -28,7 +31,7 @@ export interface ThemePreset {
   name: string;
   tagline: string;
   mode: ThemeMode;
-  category: "editorial" | "developer" | "vibrant";
+  category: "studio" | "editorial" | "developer" | "vibrant";
   colors: ThemeColors;
 }
 
@@ -43,7 +46,110 @@ export interface FontPresetDefinition {
 
 export const THEME_STORAGE_KEY = "learning-harness:theme:v1";
 
-export const THEME_PRESETS: ThemePreset[] = [
+/** The logo's colors, one meaning each. Keep new uses to these meanings. */
+export const LOGO_COLORS = {
+  learn: "#ECB6DC", // learning, and learned
+  go: "#7AC7EC", // practice, ready, working
+  alert: "#EA8A9D", // recall, due, wrong, needs you now
+  check: "#D3A573", // checks, hints, in between
+} as const;
+
+type RgbTuple = [number, number, number];
+
+function normalizeHex(hex: string, fallback: string): string {
+  const cleaned = hex.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(cleaned)) {
+    return cleaned.toUpperCase();
+  }
+  if (/^#[0-9a-fA-F]{3}$/.test(cleaned)) {
+    const r = cleaned[1];
+    const g = cleaned[2];
+    const b = cleaned[3];
+    return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+  }
+  return fallback;
+}
+
+function hexToRgb(hex: string): RgbTuple {
+  const normalized = normalizeHex(hex, "#1F1E1D").slice(1);
+  const r = parseInt(normalized.slice(0, 2), 16);
+  const g = parseInt(normalized.slice(2, 4), 16);
+  const b = parseInt(normalized.slice(4, 6), 16);
+  return [r, g, b];
+}
+
+function rgbToHex([r, g, b]: RgbTuple): string {
+  const toPart = (n: number) =>
+    Math.max(0, Math.min(255, Math.round(n)))
+      .toString(16)
+      .padStart(2, "0")
+      .toUpperCase();
+  return `#${toPart(r)}${toPart(g)}${toPart(b)}`;
+}
+
+function rgbToCssTriplet([r, g, b]: RgbTuple): string {
+  return `${Math.round(r)} ${Math.round(g)} ${Math.round(b)}`;
+}
+
+function mixRgb(a: RgbTuple, b: RgbTuple, weightB: number): RgbTuple {
+  const w = Math.max(0, Math.min(1, weightB));
+  return [
+    a[0] * (1 - w) + b[0] * w,
+    a[1] * (1 - w) + b[1] * w,
+    a[2] * (1 - w) + b[2] * w,
+  ];
+}
+
+function relativeLuminance([r, g, b]: RgbTuple): number {
+  const toLinear = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
+/** Presets that predate `highlight` get a soft tint of their own accent. */
+type PresetSource = Omit<ThemePreset, "colors"> & {
+  colors: Omit<ThemeColors, "highlight"> & { highlight?: string };
+};
+
+const PRESET_SOURCES: PresetSource[] = [
+  // Studio Pro: every color comes from the Educat logo
+  {
+    id: "studio",
+    name: "Studio Pro",
+    tagline: "Frosting pink, cream and the cat's dark brown",
+    mode: "light",
+    category: "studio",
+    colors: {
+      canvas: "#FFFAF1",
+      sidebar: "#FDEFD3",
+      surface: "#FFFDF9",
+      elevated: "#FBEACB",
+      border: "#DCC9B6",
+      ink: "#46241A",
+      accent: "#46241A",
+      highlight: "#ECB6DC",
+    },
+  },
+  {
+    id: "studio-night",
+    name: "Studio Night",
+    tagline: "The same colors on dark chocolate",
+    mode: "dark",
+    category: "studio",
+    colors: {
+      canvas: "#211410",
+      sidebar: "#1A0F0C",
+      surface: "#2D1C16",
+      elevated: "#3A261E",
+      border: "#4E382E",
+      ink: "#FDEFD3",
+      accent: "#ECB6DC",
+      highlight: "#573B43",
+    },
+  },
+
   // Light Mode Presets (8)
   {
     id: "claude-editorial",
@@ -305,14 +411,39 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
 ];
 
+function deriveHighlight(
+  colors: Pick<ThemeColors, "canvas" | "accent">,
+  mode: ThemeMode
+): string {
+  return rgbToHex(
+    mixRgb(hexToRgb(colors.canvas), hexToRgb(colors.accent), mode === "dark" ? 0.24 : 0.17)
+  );
+}
+
+export const THEME_PRESETS: ThemePreset[] = PRESET_SOURCES.map((preset) => ({
+  ...preset,
+  colors: {
+    ...preset.colors,
+    highlight: preset.colors.highlight ?? deriveHighlight(preset.colors, preset.mode),
+  },
+}));
+
 const THEME_PRESET_BY_ID: Record<string, ThemePreset> = Object.fromEntries(
   THEME_PRESETS.map((preset) => [preset.id, preset])
 );
 
-const DEFAULT_LIGHT_PRESET = THEME_PRESET_BY_ID["claude-editorial"];
-const DEFAULT_DARK_PRESET = THEME_PRESET_BY_ID["warm-dark"];
+const DEFAULT_LIGHT_PRESET = THEME_PRESET_BY_ID["studio"];
+const DEFAULT_DARK_PRESET = THEME_PRESET_BY_ID["studio-night"];
 
 export const FONT_PRESETS: Record<BuiltinFontPresetId, FontPresetDefinition> = {
+  studio: {
+    id: "studio",
+    name: "Studio",
+    description: "Bricolage Grotesque: clean, with a bit of character",
+    headingFont: '"Bricolage Grotesque Variable", "Avenir Next", sans-serif',
+    uiFont: '"Bricolage Grotesque Variable", "Avenir Next", sans-serif',
+    previewText: "Lifetimes and the borrow checker",
+  },
   "editorial-serif": {
     id: "editorial-serif",
     name: "Editorial Serif",
@@ -355,60 +486,6 @@ export const FONT_PRESETS: Record<BuiltinFontPresetId, FontPresetDefinition> = {
   },
 };
 
-type RgbTuple = [number, number, number];
-
-function normalizeHex(hex: string, fallback: string): string {
-  const cleaned = hex.trim();
-  if (/^#[0-9a-fA-F]{6}$/.test(cleaned)) {
-    return cleaned.toUpperCase();
-  }
-  if (/^#[0-9a-fA-F]{3}$/.test(cleaned)) {
-    const r = cleaned[1];
-    const g = cleaned[2];
-    const b = cleaned[3];
-    return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
-  }
-  return fallback;
-}
-
-function hexToRgb(hex: string): RgbTuple {
-  const normalized = normalizeHex(hex, "#1F1E1D").slice(1);
-  const r = parseInt(normalized.slice(0, 2), 16);
-  const g = parseInt(normalized.slice(2, 4), 16);
-  const b = parseInt(normalized.slice(4, 6), 16);
-  return [r, g, b];
-}
-
-function rgbToHex([r, g, b]: RgbTuple): string {
-  const toPart = (n: number) =>
-    Math.max(0, Math.min(255, Math.round(n)))
-      .toString(16)
-      .padStart(2, "0")
-      .toUpperCase();
-  return `#${toPart(r)}${toPart(g)}${toPart(b)}`;
-}
-
-function rgbToCssTriplet([r, g, b]: RgbTuple): string {
-  return `${Math.round(r)} ${Math.round(g)} ${Math.round(b)}`;
-}
-
-function mixRgb(a: RgbTuple, b: RgbTuple, weightB: number): RgbTuple {
-  const w = Math.max(0, Math.min(1, weightB));
-  return [
-    a[0] * (1 - w) + b[0] * w,
-    a[1] * (1 - w) + b[1] * w,
-    a[2] * (1 - w) + b[2] * w,
-  ];
-}
-
-function relativeLuminance([r, g, b]: RgbTuple): number {
-  const toLinear = (v: number) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
 function sanitizeFontName(raw: string): string {
   return raw
     .trim()
@@ -429,20 +506,24 @@ function resolveFontStacks(
     return {
       headingFont: sanitizedHeading
         ? `"${sanitizedHeading}", Georgia, serif`
-        : FONT_PRESETS["editorial-serif"].headingFont,
+        : FONT_PRESETS.studio.headingFont,
       uiFont: sanitizedUi
         ? `"${sanitizedUi}", -apple-system, BlinkMacSystemFont, sans-serif`
-        : FONT_PRESETS["editorial-serif"].uiFont,
+        : FONT_PRESETS.studio.uiFont,
     };
   }
-  const fontDef = FONT_PRESETS[fontPreset] ?? FONT_PRESETS["editorial-serif"];
+  const fontDef = FONT_PRESETS[fontPreset] ?? FONT_PRESETS.studio;
   return {
     headingFont: fontDef.headingFont,
     uiFont: fontDef.uiFont,
   };
 }
 
+// Bumped when the defaults change, so people still on the old default move to the new one.
+const THEME_STATE_VERSION = 2;
+
 interface PersistedThemeState {
+  version?: number;
   mode: ThemeMode;
   presetId: string;
   colors: ThemeColors;
@@ -453,14 +534,15 @@ interface PersistedThemeState {
 
 const DEFAULT_PERSISTED: PersistedThemeState = {
   mode: "light",
-  presetId: "claude-editorial",
+  presetId: DEFAULT_LIGHT_PRESET.id,
   colors: { ...DEFAULT_LIGHT_PRESET.colors },
-  fontPreset: "editorial-serif",
+  fontPreset: "studio",
   customHeadingFont: "",
   customUiFont: "",
 };
 
 const VALID_FONT_PRESETS: FontPresetId[] = [
+  "studio",
   "editorial-serif",
   "classic-serif",
   "system-sans",
@@ -474,6 +556,18 @@ function readPersistedTheme(): PersistedThemeState {
     const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (!raw) return DEFAULT_PERSISTED;
     const parsed = JSON.parse(raw) as Partial<PersistedThemeState>;
+
+    if ((parsed.version ?? 1) < 2) {
+      // Still on the old default theme or font: move to Studio. Chosen ones are kept.
+      const newDefault = { "claude-editorial": "studio", "warm-dark": "studio-night" }[
+        String(parsed.presetId)
+      ];
+      if (newDefault) {
+        parsed.presetId = newDefault;
+        parsed.colors = undefined;
+        if (parsed.fontPreset === "editorial-serif") parsed.fontPreset = "studio";
+      }
+    }
 
     const mode: ThemeMode = parsed.mode === "dark" ? "dark" : "light";
     const parsedPresetId =
@@ -495,11 +589,12 @@ function readPersistedTheme(): PersistedThemeState {
         : THEME_PRESET_BY_ID[presetId].colors;
 
     const rawColors = (parsed.colors ?? {}) as Partial<ThemeColors>;
+    const accent = normalizeHex(rawColors.accent ?? fallbackColors.accent, fallbackColors.accent);
+    const canvas = normalizeHex(rawColors.canvas ?? fallbackColors.canvas, fallbackColors.canvas);
+    const fallbackHighlight =
+      presetId === "custom" ? deriveHighlight({ canvas, accent }, mode) : fallbackColors.highlight;
     const colors: ThemeColors = {
-      canvas: normalizeHex(
-        rawColors.canvas ?? fallbackColors.canvas,
-        fallbackColors.canvas
-      ),
+      canvas,
       sidebar: normalizeHex(
         rawColors.sidebar ?? fallbackColors.sidebar,
         fallbackColors.sidebar
@@ -520,16 +615,14 @@ function readPersistedTheme(): PersistedThemeState {
         rawColors.ink ?? fallbackColors.ink,
         fallbackColors.ink
       ),
-      accent: normalizeHex(
-        rawColors.accent ?? fallbackColors.accent,
-        fallbackColors.accent
-      ),
+      accent,
+      highlight: normalizeHex(rawColors.highlight ?? fallbackHighlight, fallbackHighlight),
     };
 
     const fontPreset: FontPresetId =
       parsed.fontPreset && VALID_FONT_PRESETS.includes(parsed.fontPreset)
         ? parsed.fontPreset
-        : "editorial-serif";
+        : "studio";
 
     const customHeadingFont =
       typeof parsed.customHeadingFont === "string"
@@ -556,7 +649,10 @@ function readPersistedTheme(): PersistedThemeState {
 function writePersistedTheme(state: PersistedThemeState): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ ...state, version: THEME_STATE_VERSION })
+    );
   } catch {
     // Ignore storage quota or private-mode restrictions
   }
@@ -581,10 +677,34 @@ export function applyThemeToDom(
   const inkRgb = hexToRgb(colors.ink);
   const accentRgb = hexToRgb(colors.accent);
 
-  const inkMutedRgb = mixRgb(inkRgb, canvasRgb, 0.34);
-  const inkFaintRgb = mixRgb(inkRgb, canvasRgb, 0.54);
-  const accentFgTriplet =
-    relativeLuminance(accentRgb) > 0.54 ? "24 23 22" : "255 255 255";
+  const highlightRgb = hexToRgb(colors.highlight);
+
+  const inkMutedRgb = mixRgb(inkRgb, canvasRgb, 0.2);
+  const inkFaintRgb = mixRgb(inkRgb, canvasRgb, 0.28);
+  const accentIsLight = relativeLuminance(accentRgb) > 0.42;
+  const accentFgTriplet = accentIsLight ? "43 24 18" : "255 250 241";
+
+  // The pressable edge along the bottom of buttons.
+  const frostRgb =
+    colors.accent === "#46241A"
+      ? hexToRgb(LOGO_COLORS.alert)
+      : mixRgb(accentRgb, accentIsLight ? [43, 24, 18] : [255, 250, 241], 0.34);
+  const lipRgb = mixRgb(elevatedRgb, borderRgb, 0.6);
+
+  // Logo colors mean the same thing in every theme. As text they are mixed with the ink
+  // on light themes, because the pastels alone are too pale to read.
+  for (const [role, hex] of Object.entries(LOGO_COLORS)) {
+    const rgb = hexToRgb(hex);
+    root.style.setProperty(`--lh-${role}`, rgbToCssTriplet(rgb));
+    root.style.setProperty(
+      `--lh-${role}-ink`,
+      rgbToCssTriplet(mode === "dark" ? rgb : mixRgb(rgb, inkRgb, 0.76))
+    );
+    root.style.setProperty(
+      `--lh-${role}-soft`,
+      rgbToCssTriplet(mixRgb(canvasRgb, rgb, mode === "dark" ? 0.2 : 0.5))
+    );
+  }
 
   const { headingFont, uiFont } = resolveFontStacks(
     fontPreset,
@@ -602,6 +722,10 @@ export function applyThemeToDom(
   root.style.setProperty("--lh-ink-faint", rgbToCssTriplet(inkFaintRgb));
   root.style.setProperty("--lh-accent", rgbToCssTriplet(accentRgb));
   root.style.setProperty("--lh-accent-fg", accentFgTriplet);
+  root.style.setProperty("--lh-pick", rgbToCssTriplet(highlightRgb));
+  root.style.setProperty("--lh-pick-soft", rgbToCssTriplet(mixRgb(canvasRgb, highlightRgb, 0.42)));
+  root.style.setProperty("--lh-frost", rgbToCssTriplet(frostRgb));
+  root.style.setProperty("--lh-lip", rgbToCssTriplet(lipRgb));
   root.style.setProperty("--lh-font-heading", headingFont);
   root.style.setProperty("--lh-font-ui", uiFont);
 }
@@ -828,20 +952,20 @@ export const useThemeStore = create<ThemeStoreState>((set, get) => ({
 
   resetTheme: () => {
     const nextColors = { ...DEFAULT_LIGHT_PRESET.colors };
-    applyThemeToDom("light", nextColors, "editorial-serif", "", "");
+    applyThemeToDom("light", nextColors, "studio", "", "");
     writePersistedTheme({
       mode: "light",
-      presetId: "claude-editorial",
+      presetId: DEFAULT_LIGHT_PRESET.id,
       colors: nextColors,
-      fontPreset: "editorial-serif",
+      fontPreset: "studio",
       customHeadingFont: "",
       customUiFont: "",
     });
     set({
       mode: "light",
-      presetId: "claude-editorial",
+      presetId: DEFAULT_LIGHT_PRESET.id,
       colors: nextColors,
-      fontPreset: "editorial-serif",
+      fontPreset: "studio",
       customHeadingFont: "",
       customUiFont: "",
     });

@@ -22,7 +22,7 @@ import {
   Terminal,
   X,
   XCircle,
-} from "lucide-react";
+} from "../components/icons";
 import { ApiError, api, backendAssetUrl, buildWsUrl } from "../api/client";
 import { CardSuggestModal } from "../components/CardSuggestModal";
 import { InteractiveCodeEditor } from "../components/InteractiveCodeEditor";
@@ -246,7 +246,10 @@ export const StudyWorkspace: React.FC = () => {
   }, [topicText]);
 
   // The starter belongs to the concept it was opened on
+  const starterConceptRef = useRef(activeConceptId);
   useEffect(() => {
+    if (starterConceptRef.current === activeConceptId) return;
+    starterConceptRef.current = activeConceptId;
     setLabStarterOpen(false);
   }, [activeConceptId, setLabStarterOpen]);
 
@@ -817,7 +820,7 @@ export const StudyWorkspace: React.FC = () => {
   if (!activeTopic) {
     return (
       <div className="h-full flex flex-col items-center justify-center p-8 text-center bg-canvas">
-        <div className="h-14 w-14 rounded-2xl bg-accent/10 border border-accent/25 flex items-center justify-center mb-4">
+        <div className="h-14 w-14 rounded-2xl bg-pick-soft border border-accent/25 flex items-center justify-center mb-4">
           <Code2 className="h-7 w-7 text-accent" />
         </div>
         <h3 className="font-editorial text-xl font-semibold text-ink">Open a Topic to Study</h3>
@@ -827,7 +830,7 @@ export const StudyWorkspace: React.FC = () => {
         <button
           type="button"
           onClick={() => setNewTopicModalOpen(true)}
-          className="mt-5 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+          className="btn-main mt-5 px-4 py-2 text-xs font-medium"
         >
           Create Topic
         </button>
@@ -844,7 +847,7 @@ export const StudyWorkspace: React.FC = () => {
       {/* Concept Picker Strip */}
       <div className="shrink-0 border-b border-hairline bg-sidebar/80 flex items-center">
       <div className="flex-1 min-w-0 px-5 py-2.5 flex items-center gap-2 overflow-x-auto">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint shrink-0 mr-1">
+        <span className="text-2xs font-semibold uppercase tracking-wider text-ink-faint shrink-0 mr-1">
           Concept:
         </span>
         {activeTopic.concepts.map((concept) => {
@@ -857,7 +860,7 @@ export const StudyWorkspace: React.FC = () => {
               onClick={() => void handleSelectConcept(concept.id)}
               className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium border transition-colors ${
                 isActive
-                  ? "bg-accent/10 border-accent/40 text-accent font-semibold"
+                  ? "bg-pick-soft border-accent/40 text-accent font-semibold"
                   : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
               }`}
             >
@@ -874,7 +877,7 @@ export const StudyWorkspace: React.FC = () => {
             type="button"
             onClick={() => openCheck(activeConcept.id)}
             title="Answer three short questions on this concept. The result counts toward mastery."
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg transition-colors"
+            className="btn-main inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium"
           >
             <ClipboardCheck className="h-3.5 w-3.5" />
             Test me
@@ -905,7 +908,7 @@ export const StudyWorkspace: React.FC = () => {
                       type="button"
                       onClick={() => setTutorMode(mode)}
                       title={meta.shortDesc}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
+                      className={`px-2.5 py-1 rounded-lg text-1xs font-medium border transition-colors ${
                         active
                           ? meta.accentClass
                           : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
@@ -927,9 +930,9 @@ export const StudyWorkspace: React.FC = () => {
                       ? "High context is on: the tutor gets the whole session, your notes for this topic and the lab files. Click to turn off."
                       : "Turn on high context: send the whole session, your notes for this topic and the lab files with each message."
                   }
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors disabled:opacity-50 ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-1xs font-medium border transition-colors disabled:opacity-50 ${
                     contextEstimate?.high_context
-                      ? "bg-accent/15 border-accent/40 text-accent"
+                      ? "bg-pick border-accent/40 text-accent"
                       : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
                   }`}
                 >
@@ -942,15 +945,15 @@ export const StudyWorkspace: React.FC = () => {
                   data-tour="voice-mode-btn"
                   onClick={() => setVoiceModeEnabled((v) => !v)}
                   title={voiceModeEnabled ? "Collapse Speaking Mode" : "Open Speaking Mode (Voice Tutor)"}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-1xs font-medium border transition-colors ${
                     voiceModeEnabled
-                      ? "bg-accent/15 border-accent/40 text-accent"
+                      ? "bg-pick border-accent/40 text-accent"
                       : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
                   }`}
                 >
                   <Mic
                     className={`h-3 w-3 ${
-                      voiceModeEnabled ? "text-emerald-600 dark:text-emerald-400" : "text-ink-muted"
+                      voiceModeEnabled ? "text-go-ink" : "text-ink-muted"
                     }`}
                   />
                   <span>Voice Mode</span>
@@ -961,7 +964,7 @@ export const StudyWorkspace: React.FC = () => {
                     type="button"
                     onClick={() => setSuggestCardsSource("tutor")}
                     title="Draft self-writing recall cards for this concept"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-card border border-hairline text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
+                    className="btn-second inline-flex items-center gap-1.5 px-2.5 py-1 text-1xs font-medium"
                   >
                     <Brain className="h-3 w-3 text-accent" />
                     <span>Suggest Cards</span>
@@ -972,21 +975,21 @@ export const StudyWorkspace: React.FC = () => {
                   type="button"
                   onClick={() => void handleNewSession()}
                   title="Start a fresh tutor session for this concept"
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-ink-muted hover:text-ink bg-card hover:bg-elevated border border-hairline transition-colors"
+                  className="btn-second inline-flex items-center gap-1 px-2 py-1 text-1xs font-medium"
                 >
                   <MessageSquarePlus className="h-3.5 w-3.5" />
                   <span>New</span>
                 </button>
               </div>
             </div>
-            <p className="text-[11px] text-ink-muted">
+            <p className="text-1xs text-ink-muted">
               {TUTOR_MODE_META[tutorMode].shortDesc}
             </p>
             {contextEstimate && (
               <p
-                className={`text-[10px] ${
+                className={`text-2xs ${
                   contextEstimate.estimated_tokens > LARGE_PROMPT_TOKENS
-                    ? "text-amber-700 dark:text-amber-300"
+                    ? "text-check-ink"
                     : "text-ink-faint"
                 }`}
                 title="Rough size of what the next message sends to the model, before your new text"
@@ -1007,7 +1010,7 @@ export const StudyWorkspace: React.FC = () => {
 
           {/* Handoff Banner */}
           {handoffBanner && (
-            <div className="shrink-0 mx-4 mt-3 px-3.5 py-2 rounded-xl bg-accent/10 border border-accent/30 flex items-center justify-between gap-2">
+            <div className="shrink-0 mx-4 mt-3 px-3.5 py-2 rounded-xl bg-pick-soft border border-accent/30 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs text-ink">
                 <ArrowRightLeft className="h-3.5 w-3.5 text-accent shrink-0" />
                 <span>
@@ -1028,15 +1031,15 @@ export const StudyWorkspace: React.FC = () => {
 
           {/* Rate-Limit Alert with 1-Click Provider Switch */}
           {rateLimitAlert && (
-            <div className="shrink-0 mx-4 mt-3 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-600/30 dark:border-amber-400/35 space-y-2">
+            <div className="shrink-0 mx-4 mt-3 p-3.5 rounded-2xl bg-check-soft border border-ink/25 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 text-check-ink shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                    <p className="text-xs font-semibold text-check-ink">
                       {providerName(providers, rateLimitAlert.provider)} hit a rate limit
                     </p>
-                    <p className="text-[11px] text-amber-800 dark:text-amber-300/85 mt-0.5">
+                    <p className="text-1xs text-check-ink mt-0.5">
                       {rateLimitAlert.detail}
                     </p>
                   </div>
@@ -1044,14 +1047,14 @@ export const StudyWorkspace: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setRateLimitAlert(null)}
-                  className="text-amber-800/70 dark:text-amber-300/70 hover:text-amber-950 dark:hover:text-amber-100"
+                  className="text-check-ink hover:text-check-ink"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
               {alternateProviders.length > 0 && (
                 <div className="flex items-center flex-wrap gap-1.5 pt-1">
-                  <span className="text-[11px] text-amber-900/80 dark:text-amber-200/80">
+                  <span className="text-1xs text-check-ink">
                     Switch &amp; hand off to:
                   </span>
                   {alternateProviders.map((p) => (
@@ -1067,7 +1070,7 @@ export const StudyWorkspace: React.FC = () => {
                           description: "Send your next message to continue with full context.",
                         });
                       }}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors"
+                      className="btn-second px-2.5 py-1 text-1xs font-medium"
                     >
                       {p.name}
                     </button>
@@ -1091,7 +1094,7 @@ export const StudyWorkspace: React.FC = () => {
                   </p>
                 )}
                 <div className="space-y-2 pt-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+                  <p className="text-2xs font-semibold uppercase tracking-wider text-ink-faint">
                     Try a {TUTOR_MODE_META[tutorMode].label} prompt
                   </p>
                   {QUICK_PROMPTS[tutorMode].map((prompt) => (
@@ -1138,7 +1141,7 @@ export const StudyWorkspace: React.FC = () => {
                   <div
                     className={`max-w-[92%] rounded-2xl break-words ${
                       isUser
-                        ? "whitespace-pre-wrap bg-accent/10 border border-accent/25 text-ink rounded-br-sm px-4 py-2.5 text-[13px] leading-relaxed"
+                        ? "whitespace-pre-wrap bg-pick-soft border border-accent/25 text-ink rounded-br-sm px-4 py-2.5 text-[13px] leading-relaxed"
                         : "bg-card border border-hairline text-ink rounded-bl-sm px-4 py-3.5 font-editorial text-[14px] leading-[1.65] shadow-sm"
                     }`}
                   >
@@ -1151,7 +1154,7 @@ export const StudyWorkspace: React.FC = () => {
                       />
                     )}
                   </div>
-                  <div className="mt-1 px-1 flex items-center gap-2 text-[10px] text-ink-faint">
+                  <div className="mt-1 px-1 flex items-center gap-2 text-2xs text-ink-faint">
                     <span>{isUser ? "You" : providerName(providers, msg.provider)}</span>
                     <span>•</span>
                     <span>{TUTOR_MODE_META[msg.mode]?.label ?? msg.mode}</span>
@@ -1177,7 +1180,7 @@ export const StudyWorkspace: React.FC = () => {
                   )}
                 </div>
                 {streamStatus && streamingContent && (
-                  <span className="mt-1 px-1 text-[10px] text-accent">
+                  <span className="mt-1 px-1 text-2xs text-accent">
                     {streamStatus}
                   </span>
                 )}
@@ -1187,14 +1190,14 @@ export const StudyWorkspace: React.FC = () => {
             {/* Live Speaking Mode Streaming Transcript & Reply Bubbles */}
             {voiceTranscript && (
               <div className="flex flex-col items-end">
-                <div className="max-w-[92%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words bg-emerald-500/10 border border-emerald-600/25 dark:border-emerald-400/35 text-ink">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mr-2">
+                <div className="max-w-[92%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words bg-go-soft border border-ink/25 text-ink">
+                  <span className="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-go-ink mr-2">
                     <Mic className="h-3 w-3" />
                     Voice
                   </span>
                   {voiceTranscript}
                 </div>
-                <span className="mt-1 px-1 text-[10px] text-emerald-700 dark:text-emerald-300">
+                <span className="mt-1 px-1 text-2xs text-go-ink">
                   Live transcript…
                 </span>
               </div>
@@ -1206,7 +1209,7 @@ export const StudyWorkspace: React.FC = () => {
                   <MessageContent content={voiceStreamingReply} streaming />
                   <span className="inline-block w-1.5 h-3.5 ml-0.5 bg-accent animate-pulse align-middle" />
                 </div>
-                <span className="mt-1 px-1 text-[10px] text-accent">
+                <span className="mt-1 px-1 text-2xs text-accent">
                   Speaking via {providerName(providers, voiceProvider)} ({TUTOR_MODE_META[tutorMode].label})…
                 </span>
               </div>
@@ -1231,7 +1234,7 @@ export const StudyWorkspace: React.FC = () => {
           {/* Composer */}
           <div className="shrink-0 p-4 border-t border-hairline bg-sidebar/50">
             {pendingAttachments.length > 0 && !selectedSupportsVision && (
-              <div className="mb-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-600/30 text-[11px] text-ink">
+              <div className="mb-2 px-3 py-2 rounded-xl bg-check-soft border border-ink/25 text-1xs text-ink">
                 <span>
                   <strong>{selectedProviderInfo?.name ?? selectedProvider}</strong> can't read images.
                 </span>
@@ -1283,7 +1286,7 @@ export const StudyWorkspace: React.FC = () => {
                   </div>
                 ))}
                 {uploadingImages && (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
+                  <span className="inline-flex items-center gap-1.5 text-1xs text-ink-muted">
                     <Loader2 className="h-3 w-3 animate-spin" /> Attaching…
                   </span>
                 )}
@@ -1352,7 +1355,7 @@ export const StudyWorkspace: React.FC = () => {
                 }
                 onClick={() => void handleSendMessage()}
                 title="Send message"
-                className="p-2 rounded-xl bg-accent hover:bg-accent/90 text-accent-fg disabled:opacity-40 transition-colors shrink-0 shadow-sm"
+                className="btn-main p-2 disabled:opacity-40 shrink-0"
               >
                 {sending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1372,20 +1375,20 @@ export const StudyWorkspace: React.FC = () => {
           {/* Lab Header Bar */}
           <div className="shrink-0 px-5 py-3 border-b border-hairline bg-sidebar/60 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2.5 min-w-0">
-              <Code2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <Code2 className="h-4 w-4 text-go-ink shrink-0" />
               <span className="font-editorial text-sm font-semibold text-ink truncate">
                 {activeExercise ? activeExercise.title : "Hands-On Coding Lab"}
               </span>
               {activeExercise && (
                 <>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${
+                    className={`px-2 py-0.5 rounded-full text-2xs font-semibold border shrink-0 ${
                       EXERCISE_STATUS_META[activeExercise.status].badgeClass
                     }`}
                   >
                     {EXERCISE_STATUS_META[activeExercise.status].label}
                   </span>
-                  <span className="text-[10px] text-ink-faint font-mono shrink-0">
+                  <span className="text-2xs text-ink-faint font-mono shrink-0">
                     Hints: {activeExercise.hints_used}
                   </span>
                 </>
@@ -1398,7 +1401,7 @@ export const StudyWorkspace: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLabStarterOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors"
+                    className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
                   >
                     {labJob && labJob.status !== "failed" ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
@@ -1412,7 +1415,7 @@ export const StudyWorkspace: React.FC = () => {
                   type="button"
                   onClick={() => setLabMenuOpen((v) => !v)}
                   title="Switch labs or open the lab folder in Finder"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink-muted hover:text-ink border border-hairline transition-colors"
+                  className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
                 >
                   <span>Lab Options</span>
                   <ChevronDown className="h-3.5 w-3.5" />
@@ -1422,7 +1425,7 @@ export const StudyWorkspace: React.FC = () => {
                   <div className="absolute right-0 top-full mt-2 z-30 w-72 rounded-2xl bg-card border border-hairline shadow-xl p-3.5 space-y-3">
                     {exercises.length > 1 && (
                       <div className="space-y-1">
-                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+                        <label className="block text-2xs font-semibold uppercase tracking-wider text-ink-faint">
                           Switch Exercise ({exercises.length})
                         </label>
                         <select
@@ -1512,7 +1515,7 @@ export const StudyWorkspace: React.FC = () => {
                       >
                         {file.read_only && (
                           <Lock
-                            className="h-3 w-3 text-amber-600 dark:text-amber-400"
+                            className="h-3 w-3 text-check-ink"
                             aria-label="Read-only"
                           />
                         )}
@@ -1533,7 +1536,7 @@ export const StudyWorkspace: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void handleShowSolution()}
-                      className="px-3 py-1.5 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors"
+                      className="btn-second px-3 py-1.5 text-xs font-medium"
                     >
                       {solution ? "Hide solution" : "Solution"}
                     </button>
@@ -1543,7 +1546,7 @@ export const StudyWorkspace: React.FC = () => {
                       type="button"
                       disabled={savingFile || !dirtyPaths[activeFile.path]}
                       onClick={() => void saveCurrentFile()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink border border-hairline disabled:opacity-45 transition-colors"
+                      className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium disabled:opacity-45"
                       title="Save file (Cmd+S / Ctrl+S)"
                     >
                       {savingFile ? (
@@ -1559,12 +1562,12 @@ export const StudyWorkspace: React.FC = () => {
                     type="button"
                     disabled={runningTests}
                     onClick={() => void handleRunTests()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm disabled:opacity-50 transition-colors"
+                    className="btn-main inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
                   >
                     {runningTests ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Play className="h-3.5 w-3.5 fill-current" />
+                      <Play className="h-3.5 w-3.5" />
                     )}
                     Run Tests
                   </button>
@@ -1574,7 +1577,7 @@ export const StudyWorkspace: React.FC = () => {
               {/* Shared Interactive Monaco Editor (Telemetry, Highlights & Inline PR Comments) */}
               <div
                 className={`flex-1 min-h-[240px] relative ${
-                  solution || activeFile?.path === "README.md" ? "bg-canvas" : "bg-[#1e1e1e]"
+                  solution || activeFile?.path === "README.md" ? "bg-canvas" : "bg-[#211410]"
                 }`}
               >
                 {(solution || activeFile?.path === "README.md") && (
@@ -1621,8 +1624,8 @@ export const StudyWorkspace: React.FC = () => {
               {/* 4-Level Graduated Hint Ladder */}
               <div className="shrink-0 px-4 py-2.5 border-t border-hairline bg-sidebar/80 space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
-                    <Lightbulb className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                  <div className="flex items-center gap-1.5 text-1xs font-medium text-ink-muted">
+                    <Lightbulb className="h-3.5 w-3.5 text-check-ink" />
                     <span>Hint Ladder</span>
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap">
@@ -1639,10 +1642,10 @@ export const StudyWorkspace: React.FC = () => {
                               ? `${h.subtitle}. Also opens the solution, so passing afterwards won't count toward "mastered".`
                               : h.subtitle
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-card hover:bg-amber-500/15 hover:text-amber-800 dark:hover:text-amber-300 hover:border-amber-600/30 dark:hover:border-amber-400/35 text-ink-muted border border-hairline disabled:opacity-50 transition-colors"
+                          className="btn-second inline-flex items-center gap-1 px-2.5 py-1 text-1xs font-medium hover:bg-check-soft hover:text-check-ink hover:border-ink/25 disabled:opacity-50"
                         >
                           {isLoading && <Loader2 className="h-3 w-3 animate-spin" />}
-                          <span className="font-mono text-[10px] opacity-75">{h.short}</span>
+                          <span className="font-mono text-2xs opacity-75">{h.short}</span>
                           <span>{h.label}</span>
                         </button>
                       );
@@ -1651,15 +1654,15 @@ export const StudyWorkspace: React.FC = () => {
                 </div>
 
                 {activeHint && (
-                  <div className="rounded-xl bg-amber-500/10 border border-amber-600/25 dark:border-amber-400/30 p-3.5 text-ink leading-relaxed">
+                  <div className="rounded-xl bg-check-soft border border-ink/25 p-3.5 text-ink leading-relaxed">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                      <span className="text-1xs font-semibold text-check-ink">
                         Hint Level {activeHint.level}
                       </span>
                       <button
                         type="button"
                         onClick={() => setActiveHint(null)}
-                        className="text-amber-800/70 dark:text-amber-300/70 hover:text-amber-950 dark:hover:text-amber-100"
+                        className="text-check-ink hover:text-check-ink"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -1673,16 +1676,16 @@ export const StudyWorkspace: React.FC = () => {
 
               {/* Test Output Terminal Panel */}
               <div className="shrink-0 h-44 border-t border-hairline bg-canvas flex flex-col">
-                <div className="px-4 py-1.5 border-b border-hairline bg-sidebar/70 flex items-center justify-between text-[11px]">
+                <div className="px-4 py-1.5 border-b border-hairline bg-sidebar/70 flex items-center justify-between text-1xs">
                   <div className="flex items-center gap-2">
                     <Terminal className="h-3.5 w-3.5 text-ink-muted" />
                     <span className="font-medium text-ink">Test Runner Output</span>
                     {testResult && (
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold border ${
                           testResult.passed
-                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30"
-                            : "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-600/25 dark:border-rose-400/30"
+                            ? "bg-go-soft text-go-ink border-ink/25"
+                            : "bg-alert-soft text-alert-ink border-ink/25"
                         }`}
                       >
                         {testResult.passed ? (
@@ -1697,21 +1700,21 @@ export const StudyWorkspace: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setSuggestCardsSource("lab")}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent/10 hover:bg-accent/20 text-accent border border-accent/30 transition-colors"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold bg-pick-soft hover:bg-pick text-accent border border-accent/30 transition-colors"
                       >
                         <Brain className="h-3 w-3" />
                         Suggest Cards
                       </button>
                     )}
                   </div>
-                  <span className="font-mono text-[10px] text-ink-faint">
+                  <span className="font-mono text-2xs text-ink-faint">
                     {testResult
                       ? `${testResult.duration_ms} ms`
                       : ""}
                   </span>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-3.5 font-mono text-[11px] leading-relaxed bg-card/50">
+                <div className="flex-1 overflow-y-auto p-3.5 font-mono text-1xs leading-relaxed bg-card/50">
                   {testResult ? (
                     <>
                       {testResult.stdout && (
@@ -1724,7 +1727,7 @@ export const StudyWorkspace: React.FC = () => {
                           className={`whitespace-pre-wrap break-words mt-1 ${
                             testResult.passed
                               ? "text-ink-muted"
-                              : "text-rose-700 dark:text-rose-300"
+                              : "text-alert-ink"
                           }`}
                         >
                           {testResult.stderr}
@@ -1738,7 +1741,7 @@ export const StudyWorkspace: React.FC = () => {
                   ) : (
                     <p className="text-ink-faint">
                       Click{" "}
-                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                      <span className="text-go-ink font-semibold">
                         Run Tests
                       </span>{" "}
                       to check your code. It runs in a locked-down sandbox with no internet.

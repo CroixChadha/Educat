@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Bug, FlaskConical, Loader2, Lock, Swords } from "lucide-react";
+import { Bug, FlaskConical, Loader2, Lock, Swords } from "./icons";
 import { api } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
 import type { BossFight, LabKind, LabLanguage } from "../types/api";
@@ -16,7 +16,9 @@ export const LabStarter: React.FC<{
 }> = ({ language, onLanguageChange, onWarmUp, warmUpBusy, onBack }) => {
   const { activeTopic, activeConceptId, providers, labJob, startLab, cancelLab, dismissLabJob } =
     useAppStore();
-  const [kind, setKind] = useState<LabKind>("concept");
+  const labStarterKind = useAppStore((state) => state.labStarterKind);
+  const [kind, setKind] = useState<LabKind>(labStarterKind);
+  useEffect(() => setKind(labStarterKind), [labStarterKind]);
   const [writer, setWriter] = useState("");
   const [fights, setFights] = useState<BossFight[]>([]);
 
@@ -105,7 +107,7 @@ export const LabStarter: React.FC<{
             {labJob.problem && (
               <details className="text-xs text-ink-muted">
                 <summary className="cursor-pointer">What was wrong with the last version</summary>
-                <pre className="mt-2 max-h-48 overflow-auto rounded-xl border border-hairline bg-canvas p-3 text-[11px] font-mono whitespace-pre-wrap break-words">
+                <pre className="mt-2 max-h-48 overflow-auto rounded-xl border border-hairline bg-canvas p-3 text-1xs font-mono whitespace-pre-wrap break-words">
                   {labJob.problem}
                 </pre>
               </details>
@@ -137,7 +139,7 @@ export const LabStarter: React.FC<{
                 option.locked
                   ? "cursor-not-allowed"
                   : isSelected
-                    ? "bg-accent/10 cursor-pointer"
+                    ? "bg-pick-soft cursor-pointer"
                     : "hover:bg-elevated cursor-pointer"
               }`}
             >
@@ -235,7 +237,7 @@ export const LabStarter: React.FC<{
 };
 
 const PRIMARY =
-  "px-4 py-2 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg disabled:opacity-50 transition-colors";
+  "btn-main px-4 py-2 text-xs font-semibold disabled:opacity-50";
 const SECONDARY =
   "px-3.5 py-2 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors";
 const SELECT =

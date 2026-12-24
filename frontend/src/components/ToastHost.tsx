@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "./icons";
 import { useAppStore } from "../stores/useAppStore";
 
 const KIND_STYLES = {
@@ -9,19 +9,19 @@ const KIND_STYLES = {
     iconColor: "text-accent",
   },
   success: {
-    border: "border-emerald-500/35",
+    border: "border-ink/25",
     icon: CheckCircle2,
-    iconColor: "text-emerald-600 dark:text-emerald-400",
+    iconColor: "text-go-ink",
   },
   warning: {
-    border: "border-amber-500/35",
+    border: "border-ink/25",
     icon: AlertTriangle,
-    iconColor: "text-amber-600 dark:text-amber-400",
+    iconColor: "text-check-ink",
   },
   error: {
-    border: "border-rose-500/35",
+    border: "border-ink/25",
     icon: XCircle,
-    iconColor: "text-rose-600 dark:text-rose-400",
+    iconColor: "text-alert-ink",
   },
 };
 
@@ -44,7 +44,7 @@ export const ToastHost: React.FC = () => {
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-ink">{toast.title}</p>
               {toast.description && (
-                <p className="mt-0.5 text-[11px] text-ink-muted break-words leading-relaxed">
+                <p className="mt-0.5 text-1xs text-ink-muted break-words leading-relaxed">
                   {toast.description}
                 </p>
               )}
@@ -55,7 +55,7 @@ export const ToastHost: React.FC = () => {
                     toast.action?.onClick();
                     dismissToast(toast.id);
                   }}
-                  className="mt-2 inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-medium bg-accent/15 hover:bg-accent/20 text-accent border border-accent/30 transition-colors"
+                  className="mt-2 inline-flex items-center px-2.5 py-1 rounded-lg text-1xs font-medium bg-pick hover:bg-pick text-accent border border-accent/30 transition-colors"
                 >
                   {toast.action.label}
                 </button>

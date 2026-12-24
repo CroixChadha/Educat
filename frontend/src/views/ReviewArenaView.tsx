@@ -31,7 +31,7 @@ import {
   X,
   XCircle,
   Zap,
-} from "lucide-react";
+} from "../components/icons";
 import { api } from "../api/client";
 import { CardSuggestModal } from "../components/CardSuggestModal";
 import { InteractiveCodeEditor } from "../components/InteractiveCodeEditor";
@@ -69,19 +69,19 @@ const DIFFICULTIES: { id: ReviewDifficulty; label: string; badgeClass: string }[
     id: "beginner",
     label: "Beginner",
     badgeClass:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30",
+      "bg-go-soft text-go-ink border-ink/25",
   },
   {
     id: "intermediate",
     label: "Intermediate",
     badgeClass:
-      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/30",
+      "bg-check-soft text-check-ink border-ink/25",
   },
   {
     id: "advanced",
     label: "Advanced",
     badgeClass:
-      "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-600/25 dark:border-rose-400/30",
+      "bg-alert-soft text-alert-ink border-ink/25",
   },
 ];
 
@@ -100,42 +100,42 @@ const CATEGORY_STYLE: Record<
   bug: {
     label: "Bug",
     badgeClass:
-      "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-600/25 dark:border-rose-400/35",
+      "bg-alert-soft text-alert-ink border-ink/25",
     icon: Bug,
   },
   edge_case: {
     label: "Edge Case",
     badgeClass:
-      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/35",
+      "bg-check-soft text-check-ink border-ink/25",
     icon: AlertTriangle,
   },
   performance: {
     label: "Performance",
     badgeClass:
-      "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-600/25 dark:border-orange-400/35",
+      "bg-check-soft text-check-ink border-ink/25",
     icon: Zap,
   },
   security: {
     label: "Security",
     badgeClass:
-      "bg-red-500/10 text-red-700 dark:text-red-300 border-red-600/25 dark:border-red-400/35",
+      "bg-alert-soft text-alert-ink border-ink/25",
     icon: ShieldAlert,
   },
   style: {
     label: "Style",
     badgeClass:
-      "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-600/25 dark:border-sky-400/35",
+      "bg-go-soft text-go-ink border-ink/25",
     icon: Wrench,
   },
   question: {
     label: "Question",
-    badgeClass: "bg-accent/10 text-accent border-accent/35",
+    badgeClass: "bg-pick-soft text-accent border-accent/35",
     icon: MessageSquare,
   },
   feedback: {
     label: "Feedback",
     badgeClass:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/35",
+      "bg-go-soft text-go-ink border-ink/25",
     icon: CheckCircle2,
   },
 };
@@ -175,33 +175,33 @@ function getTierBadgeStyle(tier: string): { badgeClass: string; iconColor: strin
   if (lower.includes("principal") || lower.includes("grandmaster") || lower.includes("architect")) {
     return {
       badgeClass:
-        "bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-600/30 dark:border-amber-400/40",
-      iconColor: "text-amber-600 dark:text-amber-300",
+        "bg-check-soft text-check-ink border-ink/25",
+      iconColor: "text-check-ink",
     };
   }
   if (lower.includes("staff") || lower.includes("master") || lower.includes("expert")) {
     return {
       badgeClass:
-        "bg-violet-500/15 text-violet-800 dark:text-violet-200 border-violet-600/30 dark:border-violet-400/40",
-      iconColor: "text-violet-600 dark:text-violet-300",
+        "bg-learn-soft text-learn-ink border-ink/25",
+      iconColor: "text-learn-ink",
     };
   }
   if (lower.includes("senior") || lower.includes("lead")) {
     return {
       badgeClass:
-        "bg-emerald-500/10 text-emerald-700 dark:text-emerald-200 border-emerald-600/25 dark:border-emerald-400/35",
-      iconColor: "text-emerald-600 dark:text-emerald-300",
+        "bg-go-soft text-go-ink border-ink/25",
+      iconColor: "text-go-ink",
     };
   }
   if (lower.includes("mid") || lower.includes("journeyman") || lower.includes("reviewer")) {
     return {
       badgeClass:
-        "bg-sky-500/10 text-sky-700 dark:text-sky-200 border-sky-600/25 dark:border-sky-400/35",
-      iconColor: "text-sky-600 dark:text-sky-300",
+        "bg-go-soft text-go-ink border-ink/25",
+      iconColor: "text-go-ink",
     };
   }
   return {
-    badgeClass: "bg-accent/10 text-accent border-accent/30",
+    badgeClass: "bg-pick-soft text-accent border-accent/30",
     iconColor: "text-accent",
   };
 }
@@ -272,7 +272,7 @@ function renderInlineTokens(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded bg-elevated border border-hairline font-mono text-[11px] text-accent"
+          className="px-1.5 py-0.5 rounded bg-elevated border border-hairline font-mono text-1xs text-accent"
         >
           {part.slice(1, -1)}
         </code>
@@ -300,7 +300,7 @@ const FeedbackMarkdown: React.FC<{ markdown: string }> = ({ markdown }) => {
           return (
             <h5
               key={idx}
-              className="font-sans text-[11px] font-semibold uppercase tracking-wider text-accent pt-1"
+              className="font-sans text-1xs font-semibold uppercase tracking-wider text-accent pt-1"
             >
               {renderInlineTokens(line.slice(4))}
             </h5>
@@ -834,24 +834,24 @@ export const ReviewArenaView: React.FC = () => {
           {/* Left: Rank Badge, ELO, Challenges Completed & Recent ELO History Pills */}
           <div className="flex items-center gap-3 flex-wrap min-w-0">
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-xl bg-pick-soft border border-accent/25 flex items-center justify-center shrink-0">
                 <ShieldCheck className="h-5 w-5 text-accent" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${tierMeta.badgeClass}`}
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-1xs font-semibold border ${tierMeta.badgeClass}`}
                   >
                     <Award className={`h-3 w-3 ${tierMeta.iconColor}`} />
                     {reviewProfile?.tier ?? "Apprentice"}
                   </span>
                   <span className="inline-flex items-baseline gap-1 font-mono text-sm font-bold text-ink">
                     {Math.round(reviewProfile?.overall_rating ?? 1000)}
-                    <span className="text-[10px] font-sans font-medium uppercase tracking-wider text-ink-faint">
+                    <span className="text-2xs font-sans font-medium uppercase tracking-wider text-ink-faint">
                       ELO
                     </span>
                   </span>
-                  <span className="text-[11px] text-ink-muted">
+                  <span className="text-1xs text-ink-muted">
                     • {reviewProfile?.challenges_completed ?? 0}{" "}
                     {(reviewProfile?.challenges_completed ?? 0) === 1 ? "review" : "reviews"}
                   </span>
@@ -859,11 +859,11 @@ export const ReviewArenaView: React.FC = () => {
 
                 {/* Recent ELO Delta History Pills */}
                 <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] uppercase tracking-wider text-ink-faint font-semibold">
+                  <span className="text-2xs uppercase tracking-wider text-ink-faint font-semibold">
                     Recent:
                   </span>
                   {ratingHistory.length === 0 ? (
-                    <span className="text-[11px] text-ink-faint">
+                    <span className="text-1xs text-ink-faint">
                       Complete a review to calibrate your 5-axis skill radar
                     </span>
                   ) : (
@@ -879,11 +879,11 @@ export const ReviewArenaView: React.FC = () => {
                           title={`${entry.title} — ${Math.round(entry.overall_score)}% (${Math.round(
                             entry.rating_before
                           )} → ${Math.round(entry.rating_after)})`}
-                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-mono text-[10px] font-semibold border transition-colors ${
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-mono text-2xs font-semibold border transition-colors ${
                             positive
-                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30 hover:bg-emerald-500/20"
+                              ? "bg-go-soft text-go-ink border-ink/25 hover:bg-go-soft"
                               : negative
-                              ? "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-600/25 dark:border-rose-400/30 hover:bg-rose-500/20"
+                              ? "bg-alert-soft text-alert-ink border-ink/25 hover:bg-alert-soft"
                               : "bg-card text-ink-muted border-hairline hover:bg-elevated"
                           }`}
                         >
@@ -907,7 +907,7 @@ export const ReviewArenaView: React.FC = () => {
             <button
               type="button"
               onClick={() => void loadArenaData()}
-              className="p-1.5 rounded-xl text-ink-muted hover:text-ink bg-card hover:bg-elevated border border-hairline transition-colors"
+              className="btn-icon p-1.5"
               title="Refresh profile & challenges"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingInit ? "animate-spin" : ""}`} />
@@ -915,7 +915,7 @@ export const ReviewArenaView: React.FC = () => {
             <button
               type="button"
               onClick={() => setProfileExpanded((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors"
+              className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-1xs font-medium"
             >
               <span>Skill Radar</span>
               {profileExpanded ? (
@@ -930,7 +930,7 @@ export const ReviewArenaView: React.FC = () => {
         {/* Expanded 5-Axis Radar + Breakdown Strip */}
         {profileExpanded && (
           <div className="px-6 pb-4 pt-2 border-t border-hairline bg-canvas/70 flex items-center justify-between gap-6 flex-wrap lg:flex-nowrap">
-            <div className="shrink-0">
+            <div className="shrink-0 pl-9">
               <SkillRadarChart
                 scores={profileScores}
                 comparisonScores={isCompleted ? latestAttempt?.axis_scores : null}
@@ -951,7 +951,7 @@ export const ReviewArenaView: React.FC = () => {
                     className="rounded-xl bg-card border border-hairline shadow-sm px-3 py-2.5 flex flex-col justify-between"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] font-medium text-ink-muted truncate">
+                      <span className="text-2xs font-medium text-ink-muted truncate">
                         {axis.label}
                       </span>
                       <span className="font-mono text-xs font-semibold text-ink">
@@ -962,18 +962,18 @@ export const ReviewArenaView: React.FC = () => {
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
                           score >= 80
-                            ? "bg-emerald-600 dark:bg-emerald-400"
+                            ? "bg-go"
                             : score >= 55
                             ? "bg-accent"
-                            : "bg-amber-500 dark:bg-amber-400"
+                            : "bg-check"
                         }`}
                         style={{ width: `${Math.max(4, Math.min(100, score))}%` }}
                       />
                     </div>
                     {attemptScore !== null && (
-                      <div className="mt-1.5 flex items-center justify-between text-[10px]">
+                      <div className="mt-1.5 flex items-center justify-between text-2xs">
                         <span className="text-ink-faint">This review</span>
-                        <span className="font-mono text-emerald-700 dark:text-emerald-300 font-medium">
+                        <span className="font-mono text-go-ink font-medium">
                           {attemptScore}%
                         </span>
                       </div>
@@ -999,7 +999,7 @@ export const ReviewArenaView: React.FC = () => {
             <button
               type="button"
               onClick={() => setGenMode("quiz")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-1xs font-medium transition-colors ${
                 genMode === "quiz"
                   ? "bg-card text-ink border border-hairline shadow-sm"
                   : "text-ink-muted hover:text-ink border border-transparent"
@@ -1011,7 +1011,7 @@ export const ReviewArenaView: React.FC = () => {
             <button
               type="button"
               onClick={() => setGenMode("pr_review")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-1xs font-medium transition-colors ${
                 genMode === "pr_review"
                   ? "bg-card text-ink border border-hairline shadow-sm"
                   : "text-ink-muted hover:text-ink border border-transparent"
@@ -1019,7 +1019,7 @@ export const ReviewArenaView: React.FC = () => {
             >
               <GitPullRequest
                 className={`h-3 w-3 ${
-                  genMode === "pr_review" ? "text-emerald-600 dark:text-emerald-400" : ""
+                  genMode === "pr_review" ? "text-go-ink" : ""
                 }`}
               />
               Freeform PR Review
@@ -1075,7 +1075,7 @@ export const ReviewArenaView: React.FC = () => {
             type="button"
             disabled={generating}
             onClick={() => void handleGenerateChallenge()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors"
+            className="btn-main inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
           >
             {generating ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1120,7 +1120,7 @@ export const ReviewArenaView: React.FC = () => {
         <div className="flex-1 overflow-y-auto p-8 flex items-center justify-center bg-canvas">
           <div className="max-w-2xl w-full rounded-2xl border border-hairline bg-card p-8 shadow-sm">
             <div className="flex items-center gap-3.5">
-              <div className="h-12 w-12 rounded-2xl bg-accent/10 border border-accent/25 flex items-center justify-center shrink-0">
+              <div className="h-12 w-12 rounded-2xl bg-pick-soft border border-accent/25 flex items-center justify-center shrink-0">
                 <Code2 className="h-6 w-6 text-accent" />
               </div>
               <div>
@@ -1155,14 +1155,14 @@ export const ReviewArenaView: React.FC = () => {
                     </span>
                     <ArrowRight className="h-3.5 w-3.5 text-ink-faint group-hover:text-accent transition-transform group-hover:translate-x-0.5 shrink-0" />
                   </div>
-                  <p className="mt-1.5 text-[11px] text-ink-muted leading-relaxed">
+                  <p className="mt-1.5 text-1xs text-ink-muted leading-relaxed">
                     {preset.subtitle}
                   </p>
                   <div className="mt-3 flex items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded-md bg-card text-[10px] font-mono text-ink-muted border border-hairline">
+                    <span className="px-2 py-0.5 rounded-md bg-card text-2xs font-mono text-ink-muted border border-hairline">
                       {preset.language}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-card text-[10px] text-ink-muted border border-hairline">
+                    <span className="px-2 py-0.5 rounded-md bg-card text-2xs text-ink-muted border border-hairline">
                       {preset.mode === "quiz" ? "Guided Quiz" : "PR Review"}
                     </span>
                   </div>
@@ -1182,11 +1182,11 @@ export const ReviewArenaView: React.FC = () => {
                   <h3 className="font-editorial text-sm font-semibold text-ink truncate">
                     {activeChallenge.title}
                   </h3>
-                  <span className="px-2 py-0.5 rounded-md bg-card border border-hairline font-mono text-[10px] text-ink-muted">
+                  <span className="px-2 py-0.5 rounded-md bg-card border border-hairline font-mono text-2xs text-ink-muted">
                     {activeChallenge.language}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-medium border capitalize ${
+                    className={`px-2 py-0.5 rounded-md text-2xs font-medium border capitalize ${
                       DIFFICULTIES.find((d) => d.id === activeChallenge.difficulty)?.badgeClass ??
                       "bg-elevated text-ink-muted border-hairline"
                     }`}
@@ -1194,19 +1194,19 @@ export const ReviewArenaView: React.FC = () => {
                     {activeChallenge.difficulty}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-medium border ${
+                    className={`px-2 py-0.5 rounded-md text-2xs font-medium border ${
                       activeChallenge.mode === "quiz"
-                        ? "bg-accent/10 text-accent border-accent/30"
-                        : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30"
+                        ? "bg-pick-soft text-accent border-accent/30"
+                        : "bg-go-soft text-go-ink border-ink/25"
                     }`}
                   >
                     {activeChallenge.mode === "quiz" ? "Guided Quiz" : "Freeform PR Review"}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-medium border ${
+                    className={`px-2 py-0.5 rounded-md text-2xs font-medium border ${
                       isCompleted
-                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30"
-                        : "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/30"
+                        ? "bg-go-soft text-go-ink border-ink/25"
+                        : "bg-check-soft text-check-ink border-ink/25"
                     }`}
                   >
                     {isCompleted ? "Graded" : "In Progress"}
@@ -1216,7 +1216,7 @@ export const ReviewArenaView: React.FC = () => {
                   )}
                 </div>
                 {activeChallenge.summary && (
-                  <p className="text-[11px] text-ink-muted mt-0.5 line-clamp-1">
+                  <p className="text-1xs text-ink-muted mt-0.5 line-clamp-1">
                     {activeChallenge.summary}
                   </p>
                 )}
@@ -1226,7 +1226,7 @@ export const ReviewArenaView: React.FC = () => {
             {activeChallenge.mode === "quiz" &&
               !isCompleted &&
               activeLineSelectQuestionId && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-[11px] text-accent shrink-0">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pick-soft border border-accent/30 text-1xs text-accent shrink-0">
                   <Crosshair className="h-3.5 w-3.5 animate-pulse" />
                   <span>Click any line in Monaco to capture for active bug-hunt question</span>
                 </div>
@@ -1273,12 +1273,12 @@ export const ReviewArenaView: React.FC = () => {
                             <h4 className="font-editorial text-base font-semibold text-ink">
                               Guided Code Review ({activeChallenge.questions.length} Questions)
                             </h4>
-                            <p className="text-[11px] text-ink-muted">
+                            <p className="text-1xs text-ink-muted">
                               Analyze the snippet on the left. Click lines directly in Monaco for
                               line-hunt prompts.
                             </p>
                           </div>
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-card border border-hairline text-ink-muted shrink-0">
+                          <span className="px-2.5 py-1 rounded-full text-1xs font-mono font-medium bg-card border border-hairline text-ink-muted shrink-0">
                             {answeredCount}/{activeChallenge.questions.length} answered
                           </span>
                         </div>
@@ -1300,20 +1300,20 @@ export const ReviewArenaView: React.FC = () => {
                               }}
                               className={`rounded-2xl border p-4 space-y-3 shadow-sm transition-colors ${
                                 isArmed
-                                  ? "bg-accent/5 border-accent/45"
+                                  ? "bg-pick-soft border-accent/45"
                                   : "bg-card border-hairline hover:border-ink-faint/60"
                               }`}
                             >
                               {/* Question Header */}
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="px-2 py-0.5 rounded-md bg-accent/10 border border-accent/25 font-mono text-[10px] font-semibold text-accent">
+                                  <span className="px-2 py-0.5 rounded-md bg-pick-soft border border-accent/25 font-mono text-2xs font-semibold text-accent">
                                     Q{idx + 1}
                                   </span>
-                                  <span className="px-2 py-0.5 rounded-md bg-elevated border border-hairline text-[10px] font-medium text-ink-muted">
+                                  <span className="px-2 py-0.5 rounded-md bg-elevated border border-hairline text-2xs font-medium text-ink-muted">
                                     {axisLabel}
                                   </span>
-                                  <span className="text-[10px] text-ink-faint">
+                                  <span className="text-2xs text-ink-faint">
                                     {q.question_type === "multiple_choice"
                                       ? "Multiple Choice"
                                       : q.question_type === "line_select"
@@ -1329,9 +1329,9 @@ export const ReviewArenaView: React.FC = () => {
                                       e.stopPropagation();
                                       setActiveLineSelectQuestionId(q.id);
                                     }}
-                                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border transition-colors ${
+                                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-semibold border transition-colors ${
                                       isArmed
-                                        ? "bg-accent/15 text-accent border-accent/40"
+                                        ? "bg-pick text-accent border-accent/40"
                                         : "bg-elevated text-ink-muted border-hairline hover:text-ink"
                                     }`}
                                   >
@@ -1363,12 +1363,12 @@ export const ReviewArenaView: React.FC = () => {
                                         }
                                         className={`w-full text-left flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border text-xs transition-colors ${
                                           selected
-                                            ? "bg-accent/10 border-accent/45 text-ink font-medium"
+                                            ? "bg-pick-soft border-accent/45 text-ink font-medium"
                                             : "bg-canvas border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
                                         }`}
                                       >
                                         <span
-                                          className={`mt-0.5 h-4 w-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 border ${
+                                          className={`mt-0.5 h-4 w-4 rounded-full flex items-center justify-center text-2xs font-mono font-bold shrink-0 border ${
                                             selected
                                               ? "bg-accent text-accent-fg border-accent"
                                               : "bg-card text-ink-muted border-hairline"
@@ -1389,16 +1389,16 @@ export const ReviewArenaView: React.FC = () => {
                                   <div
                                     className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap ${
                                       capturedRange
-                                        ? "bg-emerald-500/10 border-emerald-600/25 dark:border-emerald-400/35"
+                                        ? "bg-go-soft border-ink/25"
                                         : isArmed
-                                        ? "bg-accent/10 border-accent/35 border-dashed"
+                                        ? "bg-pick-soft border-accent/35 border-dashed"
                                         : "bg-canvas border-hairline border-dashed"
                                     }`}
                                   >
                                     {capturedRange ? (
                                       <div className="flex items-center gap-2">
-                                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                                        <span className="text-xs font-medium text-emerald-800 dark:text-emerald-200">
+                                        <CheckCircle2 className="h-3.5 w-3.5 text-go-ink shrink-0" />
+                                        <span className="text-xs font-medium text-go-ink">
                                           Selected{" "}
                                           <span className="font-mono font-bold">
                                             {formatLineRange(capturedRange[0], capturedRange[1])}
@@ -1424,7 +1424,7 @@ export const ReviewArenaView: React.FC = () => {
                                             e.stopPropagation();
                                             triggerRevealLine(capturedRange[0]);
                                           }}
-                                          className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-card hover:bg-elevated text-ink border border-hairline"
+                                          className="px-2 py-0.5 rounded-md text-2xs font-medium bg-card hover:bg-elevated text-ink border border-hairline"
                                         >
                                           Jump
                                         </button>
@@ -1442,7 +1442,7 @@ export const ReviewArenaView: React.FC = () => {
                                               [q.id]: "",
                                             }));
                                           }}
-                                          className="p-0.5 rounded text-ink-muted hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10"
+                                          className="p-0.5 rounded text-ink-muted hover:text-alert-ink hover:bg-alert-soft"
                                           title="Clear selected line"
                                         >
                                           <X className="h-3 w-3" />
@@ -1455,7 +1455,7 @@ export const ReviewArenaView: React.FC = () => {
                                   <div className="flex items-center gap-2">
                                     <label
                                       htmlFor={`manual-line-${q.id}`}
-                                      className="text-[10px] text-ink-faint shrink-0"
+                                      className="text-2xs text-ink-faint shrink-0"
                                     >
                                       Or enter line / range:
                                     </label>
@@ -1470,7 +1470,7 @@ export const ReviewArenaView: React.FC = () => {
                                         handleManualLineChange(q.id, e.target.value)
                                       }
                                       placeholder="e.g. 12 or 12-15"
-                                      className="w-32 rounded-lg bg-canvas border border-hairline focus:border-accent px-2.5 py-1 font-mono text-[11px] text-ink placeholder:text-ink-faint focus:outline-none"
+                                      className="w-32 rounded-lg bg-canvas border border-hairline focus:border-accent px-2.5 py-1 font-mono text-1xs text-ink placeholder:text-ink-faint focus:outline-none"
                                     />
                                   </div>
                                 </div>
@@ -1499,9 +1499,9 @@ export const ReviewArenaView: React.FC = () => {
                     ) : (
                       /* FREEFORM PR REVIEW MODE */
                       <>
-                        <div className="rounded-2xl border border-emerald-600/25 dark:border-emerald-400/30 bg-emerald-500/10 p-4 space-y-2">
+                        <div className="rounded-2xl border border-ink/25 bg-go-soft p-4 space-y-2">
                           <div className="flex items-center gap-2">
-                            <GitPullRequest className="h-4 w-4 text-emerald-700 dark:text-emerald-300" />
+                            <GitPullRequest className="h-4 w-4 text-go-ink" />
                             <h4 className="font-editorial text-sm font-semibold text-ink">
                               Freeform PR Review Mode
                             </h4>
@@ -1512,28 +1512,28 @@ export const ReviewArenaView: React.FC = () => {
                             (or click{" "}
                             <span className="font-mono text-accent">+ Comment Ln X</span> in the
                             editor bar) to anchor inline comments tagged as{" "}
-                            <span className="text-rose-700 dark:text-rose-300 font-medium">
+                            <span className="text-alert-ink font-medium">
                               Bug
                             </span>
                             ,{" "}
-                            <span className="text-amber-800 dark:text-amber-300 font-medium">
+                            <span className="text-check-ink font-medium">
                               Edge Case
                             </span>
                             ,{" "}
-                            <span className="text-orange-700 dark:text-orange-300 font-medium">
+                            <span className="text-check-ink font-medium">
                               Performance
                             </span>
                             ,{" "}
-                            <span className="text-red-700 dark:text-red-300 font-medium">
+                            <span className="text-alert-ink font-medium">
                               Security
                             </span>
                             , or{" "}
-                            <span className="text-sky-700 dark:text-sky-300 font-medium">
+                            <span className="text-go-ink font-medium">
                               Style
                             </span>
                             .
                           </p>
-                          <div className="flex items-center gap-2 pt-1 text-[11px] text-ink-muted">
+                          <div className="flex items-center gap-2 pt-1 text-1xs text-ink-muted">
                             <Lock className="h-3 w-3 text-ink-faint" />
                             <span>
                               The hidden defect rubric ({activeChallenge.rubric.length || "multiple"}{" "}
@@ -1545,11 +1545,11 @@ export const ReviewArenaView: React.FC = () => {
                         {/* Live Inline PR Comments List Grouped by Tag */}
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+                            <span className="text-1xs font-semibold uppercase tracking-wider text-ink-faint">
                               Your Inline PR Comments ({userPrComments.length})
                             </span>
                             {userPrComments.length > 0 && (
-                              <span className="text-[10px] text-ink-faint">
+                              <span className="text-2xs text-ink-faint">
                                 Click any note to jump in editor
                               </span>
                             )}
@@ -1561,7 +1561,7 @@ export const ReviewArenaView: React.FC = () => {
                               <p className="text-xs font-medium text-ink">
                                 No inline review comments dropped yet
                               </p>
-                              <p className="text-[11px] text-ink-muted max-w-xs mx-auto">
+                              <p className="text-1xs text-ink-muted max-w-xs mx-auto">
                                 Click a line number&apos;s <span className="font-mono">+</span>{" "}
                                 gutter icon on the left to flag bugs, edge cases, or security flaws.
                               </p>
@@ -1574,12 +1574,12 @@ export const ReviewArenaView: React.FC = () => {
                                 <div key={category} className="space-y-1.5">
                                   <div className="flex items-center gap-1.5">
                                     <span
-                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badgeClass}`}
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold border ${meta.badgeClass}`}
                                     >
                                       <CatIcon className="h-2.5 w-2.5" />
                                       {meta.label}
                                     </span>
-                                    <span className="text-[10px] font-mono text-ink-faint">
+                                    <span className="text-2xs font-mono text-ink-faint">
                                       ({items.length})
                                     </span>
                                   </div>
@@ -1597,11 +1597,11 @@ export const ReviewArenaView: React.FC = () => {
                                           }}
                                           className={`w-full text-left rounded-xl border px-3.5 py-2.5 transition-colors ${
                                             focused
-                                              ? "bg-accent/10 border-accent/45"
+                                              ? "bg-pick-soft border-accent/45"
                                               : "bg-card border-hairline hover:bg-elevated"
                                           }`}
                                         >
-                                          <div className="flex items-center justify-between gap-2 text-[10px]">
+                                          <div className="flex items-center justify-between gap-2 text-2xs">
                                             <span className="font-mono font-semibold text-accent">
                                               {formatLineRange(
                                                 comment.start_line,
@@ -1630,7 +1630,7 @@ export const ReviewArenaView: React.FC = () => {
 
                   {/* Sticky Submit Footer */}
                   <div className="shrink-0 px-5 py-3.5 border-t border-hairline bg-sidebar/80 flex items-center justify-between gap-3">
-                    <div className="text-[11px] text-ink-muted">
+                    <div className="text-1xs text-ink-muted">
                       {activeChallenge.mode === "quiz" ? (
                         <span>
                           <strong className="text-ink">{answeredCount}</strong> of{" "}
@@ -1648,7 +1648,7 @@ export const ReviewArenaView: React.FC = () => {
                       type="button"
                       disabled={submitting}
                       onClick={() => void handleSubmitReview()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm disabled:opacity-50 transition-colors"
+                      className="btn-main inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold disabled:opacity-50"
                     >
                       {submitting ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1676,16 +1676,16 @@ export const ReviewArenaView: React.FC = () => {
                           <div
                             className={`h-14 w-14 rounded-2xl border flex flex-col items-center justify-center shrink-0 ${
                               latestAttempt.overall_score >= 80
-                                ? "bg-emerald-500/10 border-emerald-600/30 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-200"
+                                ? "bg-go-soft border-ink/25 text-go-ink"
                                 : latestAttempt.overall_score >= 55
-                                ? "bg-amber-500/15 border-amber-600/30 dark:border-amber-400/35 text-amber-800 dark:text-amber-200"
-                                : "bg-rose-500/10 border-rose-600/30 dark:border-rose-400/35 text-rose-700 dark:text-rose-200"
+                                ? "bg-check-soft border-ink/25 text-check-ink"
+                                : "bg-alert-soft border-ink/25 text-alert-ink"
                             }`}
                           >
                             <span className="font-mono text-lg font-bold leading-none">
                               {Math.round(latestAttempt.overall_score)}%
                             </span>
-                            <span className="text-[9px] uppercase tracking-wider opacity-80 mt-0.5">
+                            <span className="text-2xs uppercase tracking-wider opacity-80 mt-0.5">
                               Score
                             </span>
                           </div>
@@ -1696,7 +1696,7 @@ export const ReviewArenaView: React.FC = () => {
                                 Review Complete
                               </span>
                               <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold border ${
                                   getTierBadgeStyle(latestAttempt.tier_after).badgeClass
                                 }`}
                               >
@@ -1713,11 +1713,11 @@ export const ReviewArenaView: React.FC = () => {
                                 </strong>
                               </span>
                               <span
-                                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md font-mono text-[11px] font-bold border ${
+                                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md font-mono text-1xs font-bold border ${
                                   latestAttempt.rating_delta > 0
-                                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/35"
+                                    ? "bg-go-soft text-go-ink border-ink/25"
                                     : latestAttempt.rating_delta < 0
-                                    ? "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-600/25 dark:border-rose-400/35"
+                                    ? "bg-alert-soft text-alert-ink border-ink/25"
                                     : "bg-elevated text-ink-muted border-hairline"
                                 }`}
                               >
@@ -1740,7 +1740,7 @@ export const ReviewArenaView: React.FC = () => {
                               type="button"
                               onClick={() => setSuggestModalOpen(true)}
                               title="Draft recall cards from this review"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+                              className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-1xs font-medium"
                             >
                               <Brain className="h-3 w-3 text-accent" />
                               Suggest Cards
@@ -1750,7 +1750,7 @@ export const ReviewArenaView: React.FC = () => {
                             type="button"
                             disabled={generating}
                             onClick={() => void handleGenerateChallenge()}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors"
+                            className="btn-main inline-flex items-center gap-1.5 px-3 py-1.5 text-1xs font-semibold disabled:opacity-50"
                           >
                             <Sparkles className="h-3 w-3" />
                             Next Challenge
@@ -1769,7 +1769,7 @@ export const ReviewArenaView: React.FC = () => {
                               key={axis.key}
                               className="rounded-xl bg-canvas border border-hairline px-2.5 py-2"
                             >
-                              <div className="text-[9px] text-ink-muted truncate">
+                              <div className="text-2xs text-ink-muted truncate">
                                 {axis.shortLabel}
                               </div>
                               <div className="mt-0.5 font-mono text-xs font-bold text-ink">
@@ -1779,10 +1779,10 @@ export const ReviewArenaView: React.FC = () => {
                                 <div
                                   className={`h-full rounded-full ${
                                     val >= 80
-                                      ? "bg-emerald-600 dark:bg-emerald-400"
+                                      ? "bg-go"
                                       : val >= 50
                                       ? "bg-accent"
-                                      : "bg-rose-600 dark:bg-rose-400"
+                                      : "bg-alert"
                                   }`}
                                   style={{ width: `${Math.max(4, Math.min(100, val))}%` }}
                                 />
@@ -1805,7 +1805,7 @@ export const ReviewArenaView: React.FC = () => {
                   {latestAttempt && latestAttempt.question_results.length > 0 && (
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+                        <h4 className="text-1xs font-semibold uppercase tracking-wider text-ink-faint">
                           Question Breakdown (
                           {latestAttempt.question_results.filter((q) => q.correct).length}/
                           {latestAttempt.question_results.length} Correct)
@@ -1821,33 +1821,33 @@ export const ReviewArenaView: React.FC = () => {
                               key={qr.question_id}
                               className={`rounded-2xl border p-4 space-y-2 bg-card shadow-sm ${
                                 qr.correct
-                                  ? "border-emerald-600/25 dark:border-emerald-400/30"
+                                  ? "border-ink/25"
                                   : scorePct >= 50
-                                  ? "border-amber-600/25 dark:border-amber-400/30"
-                                  : "border-rose-600/25 dark:border-rose-400/30"
+                                  ? "border-ink/25"
+                                  : "border-ink/25"
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <div className="flex items-center gap-1.5">
                                   {qr.correct ? (
-                                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                    <CheckCircle2 className="h-3.5 w-3.5 text-go-ink shrink-0" />
                                   ) : (
-                                    <XCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+                                    <XCircle className="h-3.5 w-3.5 text-alert-ink shrink-0" />
                                   )}
-                                  <span className="font-mono text-[10px] font-semibold text-ink">
+                                  <span className="font-mono text-2xs font-semibold text-ink">
                                     Q{idx + 1}
                                   </span>
-                                  <span className="px-2 py-0.5 rounded-md bg-elevated border border-hairline text-[10px] text-ink-muted">
+                                  <span className="px-2 py-0.5 rounded-md bg-elevated border border-hairline text-2xs text-ink-muted">
                                     {AXIS_LABELS[qr.axis] ?? qr.axis}
                                   </span>
                                 </div>
                                 <span
-                                  className={`font-mono text-[11px] font-semibold ${
+                                  className={`font-mono text-1xs font-semibold ${
                                     qr.correct
-                                      ? "text-emerald-700 dark:text-emerald-300"
+                                      ? "text-go-ink"
                                       : scorePct >= 50
-                                      ? "text-amber-800 dark:text-amber-300"
-                                      : "text-rose-700 dark:text-rose-300"
+                                      ? "text-check-ink"
+                                      : "text-alert-ink"
                                   }`}
                                 >
                                   {scorePct}%
@@ -1863,7 +1863,7 @@ export const ReviewArenaView: React.FC = () => {
                                 {qr.feedback}
                               </p>
                               {qr.expected_summary && (
-                                <div className="rounded-xl bg-sidebar border border-hairline px-3 py-2 text-[11px] text-ink-muted">
+                                <div className="rounded-xl bg-sidebar border border-hairline px-3 py-2 text-1xs text-ink-muted">
                                   <span className="font-semibold text-accent">Expected: </span>
                                   {qr.expected_summary}
                                 </div>
@@ -1879,12 +1879,12 @@ export const ReviewArenaView: React.FC = () => {
                   {latestAttempt && latestAttempt.rubric_results.length > 0 && (
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+                        <h4 className="text-1xs font-semibold uppercase tracking-wider text-ink-faint">
                           Defect Rubric Checklist (
                           {latestAttempt.rubric_results.filter((r) => r.caught).length}/
                           {latestAttempt.rubric_results.length} Caught)
                         </h4>
-                        <span className="text-[10px] text-ink-faint">
+                        <span className="text-2xs text-ink-faint">
                           Click line badges to highlight in editor
                         </span>
                       </div>
@@ -1899,17 +1899,17 @@ export const ReviewArenaView: React.FC = () => {
                               key={item.id}
                               className={`rounded-2xl border p-4 space-y-2.5 bg-card shadow-sm ${
                                 rr.caught
-                                  ? "border-emerald-600/25 dark:border-emerald-400/30"
-                                  : "border-amber-600/25 dark:border-amber-400/30"
+                                  ? "border-ink/25"
+                                  : "border-ink/25"
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold border ${
                                       rr.caught
-                                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/35"
-                                        : "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-600/25 dark:border-rose-400/35"
+                                        ? "bg-go-soft text-go-ink border-ink/25"
+                                        : "bg-alert-soft text-alert-ink border-ink/25"
                                     }`}
                                   >
                                     {rr.caught ? (
@@ -1921,13 +1921,13 @@ export const ReviewArenaView: React.FC = () => {
                                   </span>
 
                                   <span
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border ${catMeta.badgeClass}`}
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-medium border ${catMeta.badgeClass}`}
                                   >
                                     <CatIcon className="h-2.5 w-2.5" />
                                     {catMeta.label}
                                   </span>
 
-                                  <span className="px-2 py-0.5 rounded-md bg-elevated border border-hairline text-[10px] text-ink-muted">
+                                  <span className="px-2 py-0.5 rounded-md bg-elevated border border-hairline text-2xs text-ink-muted">
                                     {AXIS_LABELS[item.axis] ?? item.axis}
                                   </span>
                                 </div>
@@ -1935,7 +1935,7 @@ export const ReviewArenaView: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => triggerRevealLine(item.start_line)}
-                                  className="px-2 py-0.5 rounded-lg bg-elevated hover:bg-accent/10 border border-hairline hover:border-accent/40 font-mono text-[10px] font-semibold text-accent transition-colors"
+                                  className="px-2 py-0.5 rounded-lg bg-elevated hover:bg-pick-soft border border-hairline hover:border-accent/40 font-mono text-2xs font-semibold text-accent transition-colors"
                                   title="Reveal lines in Monaco editor"
                                 >
                                   {formatLineRange(item.start_line, item.end_line)}
@@ -1953,10 +1953,10 @@ export const ReviewArenaView: React.FC = () => {
 
                               {item.suggested_fix && (
                                 <div className="rounded-xl bg-sidebar border border-hairline px-3 py-2.5">
-                                  <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
+                                  <div className="text-2xs font-semibold uppercase tracking-wider text-go-ink mb-1">
                                     Suggested Fix
                                   </div>
-                                  <pre className="font-mono text-[11px] text-ink whitespace-pre-wrap break-words leading-relaxed">
+                                  <pre className="font-mono text-1xs text-ink whitespace-pre-wrap break-words leading-relaxed">
                                     {item.suggested_fix}
                                   </pre>
                                 </div>
@@ -1973,7 +1973,7 @@ export const ReviewArenaView: React.FC = () => {
                     <div className="space-y-2.5 pb-4">
                       <div className="flex items-center gap-2">
                         <Layers className="h-3.5 w-3.5 text-accent" />
-                        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+                        <h4 className="text-1xs font-semibold uppercase tracking-wider text-accent">
                           1-Click Learning Path Recommendations
                         </h4>
                       </div>
@@ -1998,7 +1998,7 @@ export const ReviewArenaView: React.FC = () => {
                               <div className="flex items-start justify-between gap-2 flex-wrap">
                                 <div>
                                   <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="px-2 py-0.5 rounded-md bg-accent/10 border border-accent/25 text-[10px] font-semibold text-accent">
+                                    <span className="px-2 py-0.5 rounded-md bg-pick-soft border border-accent/25 text-2xs font-semibold text-accent">
                                       {AXIS_LABELS[rec.axis] ?? rec.axis}
                                     </span>
                                     <h5 className="font-editorial text-sm font-semibold text-ink">
@@ -2011,7 +2011,7 @@ export const ReviewArenaView: React.FC = () => {
                                 </div>
                               </div>
 
-                              <div className="rounded-xl bg-sidebar border border-hairline p-3 space-y-1.5 text-[11px]">
+                              <div className="rounded-xl bg-sidebar border border-hairline p-3 space-y-1.5 text-1xs">
                                 <div>
                                   <span className="font-semibold text-ink">Concept: </span>
                                   <span className="text-accent font-medium">
@@ -2026,7 +2026,7 @@ export const ReviewArenaView: React.FC = () => {
                                 </div>
                                 {rec.misconception_description && (
                                   <div>
-                                    <span className="font-semibold text-amber-800 dark:text-amber-300">
+                                    <span className="font-semibold text-check-ink">
                                       Targeted Gap:{" "}
                                     </span>
                                     <span className="text-ink-muted">
@@ -2038,7 +2038,7 @@ export const ReviewArenaView: React.FC = () => {
 
                               {applied ? (
                                 <div className="flex items-center justify-between gap-2 flex-wrap pt-0.5">
-                                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                                  <span className="inline-flex items-center gap-1.5 text-1xs font-medium text-go-ink">
                                     <CheckCircle2 className="h-3.5 w-3.5" />
                                     {applied.action === "new_topic"
                                       ? `Created "${applied.topicTitle}"`
@@ -2051,7 +2051,7 @@ export const ReviewArenaView: React.FC = () => {
                                         () => setActiveView("roadmap")
                                       );
                                     }}
-                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-600/25 dark:border-emerald-400/35 transition-colors"
+                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-1xs font-semibold bg-go-soft hover:bg-go-soft text-go-ink border border-ink/25 transition-colors"
                                   >
                                     Jump to Roadmap
                                     <ArrowRight className="h-3 w-3" />
@@ -2063,7 +2063,7 @@ export const ReviewArenaView: React.FC = () => {
                                     type="button"
                                     disabled={applyingRecKey !== null}
                                     onClick={() => void handleApplyRecommendation(rec, "new_topic")}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors"
+                                    className="btn-main inline-flex items-center gap-1.5 px-3 py-1.5 text-1xs font-semibold disabled:opacity-50"
                                   >
                                     {busyNew ? (
                                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -2085,7 +2085,7 @@ export const ReviewArenaView: React.FC = () => {
                                               [rec.id]: e.target.value,
                                             }))
                                           }
-                                          className="rounded-xl bg-canvas border border-hairline px-2.5 py-1.5 text-[11px] text-ink max-w-[175px] truncate focus:outline-none focus:border-accent"
+                                          className="rounded-xl bg-canvas border border-hairline px-2.5 py-1.5 text-1xs text-ink max-w-[175px] truncate focus:outline-none focus:border-accent"
                                         >
                                           {topics.map((t) => (
                                             <option key={t.id} value={t.id}>
@@ -2101,7 +2101,7 @@ export const ReviewArenaView: React.FC = () => {
                                         onClick={() =>
                                           void handleApplyRecommendation(rec, "add_to_topic")
                                         }
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline disabled:opacity-50 transition-colors"
+                                        className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-1xs font-medium disabled:opacity-50"
                                       >
                                         {busyAdd ? (
                                           <Loader2 className="h-3 w-3 animate-spin" />

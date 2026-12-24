@@ -1,16 +1,16 @@
 import React, { useEffect } from "react";
-import { RefreshCw, WifiOff } from "lucide-react";
+import { RefreshCw, WifiOff } from "./components/icons";
 import { buildWsUrl } from "./api/client";
 import { ConceptCheckModal } from "./components/ConceptCheckModal";
 import { NewTopicModal } from "./components/NewTopicModal";
 import { OnboardingTutorial } from "./components/OnboardingTutorial";
-import { Sidebar } from "./components/Sidebar";
+import { ScreenBar } from "./components/ScreenBar";
+import { SideMenu } from "./components/SideMenu";
 import { ThemeCustomizerModal } from "./components/ThemeCustomizerModal";
 import { ToastHost } from "./components/ToastHost";
-import { TopBar } from "./components/TopBar";
 import { useAppStore } from "./stores/useAppStore";
 import type { GlobalWsEvent } from "./types/api";
-import { DashboardView } from "./views/DashboardView";
+import { HomeView } from "./views/HomeView";
 import { NotesView } from "./views/NotesView";
 import { RecallView } from "./views/RecallView";
 import { RemindersView } from "./views/RemindersView";
@@ -83,6 +83,9 @@ export const App: React.FC = () => {
 
         ws.onopen = () => {
           setBackendConnected(true);
+          // The first load failed because the backend wasn't up yet, so do it now
+          const { bootstrapped: tried, backendVersion } = useAppStore.getState();
+          if (tried && !backendVersion) void bootstrap();
         };
 
         ws.onmessage = (event) => {
@@ -166,6 +169,7 @@ export const App: React.FC = () => {
     };
   }, [
     applyMasteryEvent,
+    bootstrap,
     pushToast,
     refreshRecallStats,
     refreshReminders,
@@ -176,15 +180,13 @@ export const App: React.FC = () => {
 
   return (
     <div className="h-screen w-screen flex overflow-hidden bg-canvas text-ink">
-      <Sidebar />
+      <SideMenu />
 
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-        <TopBar />
-
         {bootstrapped && !backendConnected && (
-          <div className="shrink-0 px-6 py-2 bg-rose-500/10 border-b border-rose-500/25 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-rose-800 dark:text-rose-200">
-              <WifiOff className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+          <div className="shrink-0 px-6 py-2 bg-alert-soft border-b border-ink/25 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-alert-ink">
+              <WifiOff className="h-3.5 w-3.5 text-alert-ink shrink-0" />
               <span>
                 The Educat backend is not reachable at{" "}
                 <code className="font-mono">127.0.0.1:8420</code>. Start the
@@ -194,7 +196,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={() => void bootstrap()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-100 border border-rose-500/35 shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-1xs font-medium bg-alert-soft hover:bg-alert-soft text-alert-ink border border-ink/25 shrink-0 transition-colors"
             >
               <RefreshCw className="h-3 w-3" />
               Retry
@@ -202,17 +204,19 @@ export const App: React.FC = () => {
           </div>
         )}
 
+        {activeView !== "home" && <ScreenBar />}
+
         <main
           className="relative z-0 flex-1 min-h-0 overflow-hidden bg-canvas"
           data-tour="main-workspace"
         >
+          {activeView === "home" && <HomeView />}
           {activeView === "topics" && <TopicsView />}
           {activeView === "roadmap" && <RoadmapView />}
           {activeView === "study" && <StudyWorkspace />}
           {activeView === "review" && <ReviewArenaView />}
           {activeView === "recall" && <RecallView />}
           {activeView === "notes" && <NotesView />}
-          {activeView === "dashboard" && <DashboardView />}
           {activeView === "reminders" && <RemindersView />}
           {activeView === "settings" && <SettingsView />}
         </main>

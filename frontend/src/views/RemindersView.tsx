@@ -11,7 +11,7 @@ import {
   Send,
   Trash2,
   X,
-} from "lucide-react";
+} from "../components/icons";
 import { api } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
 import type { Reminder, ReminderScheduleType } from "../types/api";
@@ -339,9 +339,9 @@ export const RemindersView: React.FC = () => {
                     key={opt.id}
                     type="button"
                     onClick={() => setForm({ ...form, schedule_type: opt.id })}
-                    className={`px-2 py-1.5 rounded-xl text-[11px] font-medium border transition-colors ${
+                    className={`px-2 py-1.5 rounded-xl text-1xs font-medium border transition-colors ${
                       form.schedule_type === opt.id
-                        ? "bg-accent/10 text-accent border-accent/40 font-semibold"
+                        ? "bg-pick-soft text-accent border-accent/40 font-semibold"
                         : "bg-canvas text-ink-muted border-hairline hover:text-ink hover:bg-elevated"
                     }`}
                   >
@@ -393,7 +393,7 @@ export const RemindersView: React.FC = () => {
                         key={label}
                         type="button"
                         onClick={() => toggleWeekday(idx)}
-                        className={`py-1.5 rounded-xl text-[11px] font-semibold border transition-colors ${
+                        className={`py-1.5 rounded-xl text-1xs font-semibold border transition-colors ${
                           active
                             ? "bg-accent text-accent-fg border-accent shadow-sm"
                             : "bg-canvas text-ink-muted border-hairline hover:text-ink hover:bg-elevated"
@@ -426,7 +426,7 @@ export const RemindersView: React.FC = () => {
             )}
 
             {form.schedule_type === "review_due" && (
-              <div className="rounded-xl bg-accent/10 border border-accent/25 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-ink-muted leading-relaxed">
+              <div className="rounded-xl bg-pick-soft border border-accent/25 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-ink-muted leading-relaxed">
                 <Brain className="h-4 w-4 text-accent shrink-0 mt-0.5" />
                 <span>
                   Fires a native macOS Menu Bar notification whenever spaced-repetition recall
@@ -438,7 +438,7 @@ export const RemindersView: React.FC = () => {
             <button
               type="submit"
               disabled={saving || !form.title.trim()}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors"
+              className="btn-main w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -507,12 +507,12 @@ export const RemindersView: React.FC = () => {
                             {rem.title}
                           </h4>
                           {topicName && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-accent/10 text-accent border border-accent/25">
+                            <span className="px-2 py-0.5 rounded-md text-2xs font-medium bg-pick-soft text-accent border border-accent/25">
                               {topicName}
                             </span>
                           )}
                           {rem.snoozed_until && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-600/25 dark:border-amber-400/30">
+                            <span className="px-2 py-0.5 rounded-md text-2xs font-medium bg-check-soft text-check-ink border border-ink/25">
                               Snoozed until {formatDateTime(rem.snoozed_until)}
                             </span>
                           )}
@@ -522,7 +522,7 @@ export const RemindersView: React.FC = () => {
                             {rem.message}
                           </p>
                         )}
-                        <div className="flex items-center gap-3 text-[11px] text-ink-faint pt-0.5 flex-wrap">
+                        <div className="flex items-center gap-3 text-1xs text-ink-faint pt-0.5 flex-wrap">
                           <span className="inline-flex items-center gap-1 text-ink-muted font-medium">
                             <Clock className="h-3 w-3 text-accent" />
                             {scheduleDesc}
@@ -538,9 +538,9 @@ export const RemindersView: React.FC = () => {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleToggleEnabled(rem)}
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-colors ${
+                          className={`px-2.5 py-1 rounded-full text-2xs font-semibold border transition-colors ${
                             rem.enabled
-                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30"
+                              ? "bg-go-soft text-go-ink border-ink/25"
                               : "bg-elevated text-ink-faint border-hairline"
                           }`}
                         >
@@ -549,7 +549,7 @@ export const RemindersView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => startEdit(rem)}
-                          className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
+                          className="btn-icon p-1.5"
                           title="Edit reminder"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
@@ -558,7 +558,7 @@ export const RemindersView: React.FC = () => {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleDelete(rem)}
-                          className="p-1.5 rounded-lg text-ink-faint hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10 transition-colors"
+                          className="p-1.5 rounded-lg text-ink-faint hover:text-alert-ink hover:bg-alert-soft transition-colors"
                           title="Delete reminder"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -573,7 +573,7 @@ export const RemindersView: React.FC = () => {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleSnooze(rem, 15)}
-                          className="px-2.5 py-1 rounded-xl text-[11px] font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+                          className="btn-second px-2.5 py-1 text-1xs font-medium"
                         >
                           Snooze 15m
                         </button>
@@ -581,7 +581,7 @@ export const RemindersView: React.FC = () => {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleSnooze(rem, 60)}
-                          className="px-2.5 py-1 rounded-xl text-[11px] font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+                          className="btn-second px-2.5 py-1 text-1xs font-medium"
                         >
                           Snooze 1h
                         </button>
@@ -589,7 +589,7 @@ export const RemindersView: React.FC = () => {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleDismiss(rem)}
-                          className="px-2.5 py-1 rounded-xl text-[11px] font-medium bg-elevated hover:bg-sidebar text-ink border border-hairline transition-colors"
+                          className="btn-second px-2.5 py-1 text-1xs font-medium"
                         >
                           Dismiss
                         </button>
@@ -599,7 +599,7 @@ export const RemindersView: React.FC = () => {
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleTest(rem)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium bg-accent/10 hover:bg-accent/15 text-accent border border-accent/30 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-1xs font-medium bg-pick-soft hover:bg-pick text-accent border border-accent/30 transition-colors"
                       >
                         <Send className="h-3 w-3" />
                         Send Test Notification

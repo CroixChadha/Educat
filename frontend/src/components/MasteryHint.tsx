@@ -15,7 +15,7 @@ export const MasteryHint: React.FC<{ concept: Concept; compact?: boolean }> = ({
   if (!selfAssessed && !fresh) return null;
   const evidence = MASTERY_META[concept.evidence_level ?? "unseen"].label;
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5 text-[10px]">
+    <span className="inline-flex flex-wrap items-center gap-1.5 text-2xs">
       {selfAssessed && (
         <span
           className="px-1.5 py-0.5 rounded-md border border-dashed border-ink-faint text-ink-muted"

@@ -28,36 +28,29 @@ import {
   RefreshCw,
   Sparkles,
   X,
-} from "lucide-react";
+} from "../components/icons";
 import { MasteryHint } from "../components/MasteryHint";
 import {
   RoadmapNavigator,
   type RoadmapModuleNavItem,
 } from "../components/RoadmapNavigator";
 import { useAppStore } from "../stores/useAppStore";
+import { orderConcepts } from "../utils/concepts";
+import { useThemeStore } from "../stores/useThemeStore";
 import type { Concept, MasteryLevel } from "../types/api";
 import { MASTERY_META } from "../utils/format";
 
 type ConceptNodeData = {
   concept: Concept;
   moduleTitle: string;
-  moduleIndex: number;
   isSelected: boolean;
 };
 
 type ConceptFlowNode = Node<ConceptNodeData, "concept">;
 
-const MODULE_ACCENTS = [
-  "bg-accent/10 text-accent border-accent/25",
-  "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-600/25 dark:border-violet-400/30",
-  "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30",
-  "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-600/25 dark:border-amber-400/30",
-];
-
 const ConceptNode: React.FC<NodeProps<ConceptFlowNode>> = ({ data }) => {
-  const { concept, moduleTitle, moduleIndex, isSelected } = data;
+  const { concept, moduleTitle, isSelected } = data;
   const mastery = MASTERY_META[concept.mastery_level] ?? MASTERY_META.unseen;
-  const moduleClass = MODULE_ACCENTS[moduleIndex % MODULE_ACCENTS.length];
   const confidencePct = Math.round(Math.min(1, Math.max(0, concept.confidence_score)) * 100);
 
   return (
@@ -76,12 +69,12 @@ const ConceptNode: React.FC<NodeProps<ConceptFlowNode>> = ({ data }) => {
 
       <div className="flex items-center justify-between gap-2 mb-2">
         <span
-          className={`px-2 py-0.5 rounded-md text-[10px] font-medium border truncate max-w-[135px] ${moduleClass}`}
+          className={`px-2 py-0.5 rounded-md text-2xs font-medium border truncate max-w-[135px] bg-elevated text-ink-muted border-hairline`}
         >
           {moduleTitle}
         </span>
         <span
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${mastery.badgeClass}`}
+          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold border shrink-0 ${mastery.badgeClass}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${mastery.dotClass}`} />
           {mastery.label}
@@ -92,13 +85,13 @@ const ConceptNode: React.FC<NodeProps<ConceptFlowNode>> = ({ data }) => {
         {concept.title}
       </h4>
       {concept.summary && (
-        <p className="mt-1 text-[11px] text-ink-muted line-clamp-2 leading-relaxed">
+        <p className="mt-1 text-1xs text-ink-muted line-clamp-2 leading-relaxed">
           {concept.summary}
         </p>
       )}
 
       <div className="mt-3 pt-2.5 border-t border-hairline flex items-center justify-between gap-2">
-        <span className="text-[10px] text-ink-faint">Confidence</span>
+        <span className="text-2xs text-ink-faint">Confidence</span>
         <div className="flex items-center gap-2 flex-1 max-w-[115px]">
           <div className="h-1.5 flex-1 rounded-full bg-elevated overflow-hidden">
             <div
@@ -106,7 +99,7 @@ const ConceptNode: React.FC<NodeProps<ConceptFlowNode>> = ({ data }) => {
               style={{ width: `${confidencePct}%` }}
             />
           </div>
-          <span className="text-[10px] font-mono text-ink-muted w-7 text-right">
+          <span className="text-2xs font-mono text-ink-muted w-7 text-right">
             {confidencePct}%
           </span>
         </div>
@@ -140,10 +133,11 @@ const RoadmapCanvas: React.FC = () => {
     setNewTopicModalOpen,
     regenerateActiveRoadmap,
     updateConceptMastery,
-    loadConceptExercises,
-    ensureSessionForConcept,
+    studyConcept,
     openCheck,
   } = useAppStore();
+
+  const { accent, border, ink } = useThemeStore((state) => state.colors);
 
   const { setCenter, fitView } = useReactFlow();
 
@@ -163,14 +157,7 @@ const RoadmapCanvas: React.FC = () => {
   }, [activeTopic]);
 
   const orderedConcepts = useMemo(() => {
-    if (!activeTopic) return [] as Concept[];
-    const modOrder = new Map(activeTopic.modules.map((m) => [m.id, m.order_index]));
-    return [...activeTopic.concepts].sort((a, b) => {
-      const ma = modOrder.get(a.module_id) ?? 0;
-      const mb = modOrder.get(b.module_id) ?? 0;
-      if (ma !== mb) return ma - mb;
-      return a.order_index - b.order_index;
-    });
+    return activeTopic ? orderConcepts(activeTopic) : ([] as Concept[]);
   }, [activeTopic]);
 
   const moduleNavItems = useMemo<RoadmapModuleNavItem[]>(() => {
@@ -256,7 +243,6 @@ const RoadmapCanvas: React.FC = () => {
           data: {
             concept,
             moduleTitle: mod?.title ?? "Module",
-            moduleIndex: mod?.order_index ?? 0,
             isSelected: concept.id === activeConceptId,
           },
         });
@@ -275,12 +261,12 @@ const RoadmapCanvas: React.FC = () => {
           type: "smoothstep",
           animated: highlight,
           style: {
-            stroke: highlight ? "#C96442" : "rgba(138, 132, 122, 0.42)",
+            stroke: highlight ? accent : border,
             strokeWidth: highlight ? 2.2 : 1.5,
           },
           markerEnd: {
             type: MarkerType.ArrowClosed,
-            color: highlight ? "#C96442" : "rgba(138, 132, 122, 0.55)",
+            color: highlight ? accent : border,
             width: 16,
             height: 16,
           },
@@ -288,7 +274,7 @@ const RoadmapCanvas: React.FC = () => {
       });
 
     return { nodes: flowNodes, edges: flowEdges };
-  }, [activeTopic, activeConceptId]);
+  }, [activeTopic, activeConceptId, accent, border]);
 
   const nodeById = useMemo(() => {
     const map = new Map<string, ConceptFlowNode>();
@@ -325,6 +311,9 @@ const RoadmapCanvas: React.FC = () => {
   );
 
   const firstConceptId = orderedConcepts[0]?.id ?? null;
+  // Open on the concept the learner is on, or the first one
+  const startConceptIdRef = useRef<string | null>(null);
+  startConceptIdRef.current = selectedConcept?.id ?? firstConceptId;
   const focusKey =
     activeTopic && firstConceptId ? `${activeTopic.id}:${firstConceptId}` : null;
 
@@ -338,28 +327,29 @@ const RoadmapCanvas: React.FC = () => {
   const handleFlowInit = useCallback(
     (instance: ReactFlowInstance<ConceptFlowNode, Edge>) => {
       setFlowReady(true);
-      if (!firstConceptId) return;
-      const node = nodeByIdRef.current.get(firstConceptId);
-      if (!node) return;
-      setActiveConceptId(firstConceptId);
+      const startId = startConceptIdRef.current;
+      const node = startId ? nodeByIdRef.current.get(startId) : undefined;
+      if (!startId || !node) return;
+      setActiveConceptId(startId);
       void instance.setCenter(
         node.position.x + CARD_HALF_WIDTH,
         node.position.y + CARD_HALF_HEIGHT,
         { zoom: 1.02, duration: 0 }
       );
     },
-    [firstConceptId, setActiveConceptId]
+    [setActiveConceptId]
   );
 
   useEffect(() => {
-    if (!flowReady || !focusKey || !firstConceptId) return;
+    const startId = startConceptIdRef.current;
+    if (!flowReady || !focusKey || !startId) return;
     if (lastFocusedKeyRef.current === focusKey) return;
-    const node = nodeByIdRef.current.get(firstConceptId);
+    const node = nodeByIdRef.current.get(startId);
     if (!node) return;
 
     const isFirstLoad = lastFocusedKeyRef.current === null;
     lastFocusedKeyRef.current = focusKey;
-    setActiveConceptId(firstConceptId);
+    setActiveConceptId(startId);
 
     const targetX = node.position.x + CARD_HALF_WIDTH;
     const targetY = node.position.y + CARD_HALF_HEIGHT;
@@ -382,7 +372,7 @@ const RoadmapCanvas: React.FC = () => {
       window.cancelAnimationFrame(rafId);
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
-  }, [flowReady, focusKey, firstConceptId, setActiveConceptId, setCenter]);
+  }, [flowReady, focusKey, setActiveConceptId, setCenter]);
 
   const currentConceptIndex = useMemo(() => {
     if (!selectedConcept) return -1;
@@ -433,15 +423,6 @@ const RoadmapCanvas: React.FC = () => {
     void fitView({ padding: 0.2, duration: 420 });
   }, [fitView]);
 
-  const handleStartStudying = async (concept: Concept) => {
-    setActiveConceptId(concept.id);
-    setActiveView("study");
-    await Promise.all([
-      loadConceptExercises(concept.id),
-      ensureSessionForConcept(concept.id),
-    ]);
-  };
-
   const handleMasteryChange = async (level: MasteryLevel) => {
     if (!selectedConcept) return;
     setUpdatingMastery(true);
@@ -468,7 +449,7 @@ const RoadmapCanvas: React.FC = () => {
   if (!activeTopic) {
     return (
       <div className="h-full flex flex-col items-center justify-center p-8 text-center bg-canvas">
-        <div className="h-14 w-14 rounded-2xl bg-accent/10 border border-accent/25 flex items-center justify-center mb-4">
+        <div className="h-14 w-14 rounded-2xl bg-pick-soft border border-accent/25 flex items-center justify-center mb-4">
           <GitBranch className="h-7 w-7 text-accent" />
         </div>
         <h3 className="font-editorial text-xl font-semibold text-ink">No Topic Selected</h3>
@@ -479,7 +460,7 @@ const RoadmapCanvas: React.FC = () => {
         <button
           type="button"
           onClick={() => setNewTopicModalOpen(true)}
-          className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+          className="btn-main mt-5 inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium"
         >
           <Plus className="h-4 w-4" />
           Create Learning Topic
@@ -592,16 +573,16 @@ const RoadmapCanvas: React.FC = () => {
             nodeStrokeWidth={2}
             nodeColor={(n) => {
               const data = n.data as ConceptNodeData | undefined;
-              if (data?.isSelected) return "#C96442";
+              if (data?.isSelected) return accent;
               const lvl = data?.concept?.mastery_level ?? "unseen";
-              return MASTERY_META[lvl]?.hex ?? "#9A958A";
+              return MASTERY_META[lvl]?.hex ?? border;
             }}
             nodeStrokeColor={(n) => {
               const data = n.data as ConceptNodeData | undefined;
-              return data?.isSelected ? "#9E462A" : "rgba(31, 30, 29, 0.14)";
+              return data?.isSelected ? ink : border;
             }}
             maskColor="rgba(128, 122, 112, 0.22)"
-            maskStrokeColor="#C96442"
+            maskStrokeColor={accent}
             maskStrokeWidth={1.5}
             onNodeClick={(_event, node) => {
               focusConceptNode(node.id, { openInspector: true });
@@ -619,7 +600,7 @@ const RoadmapCanvas: React.FC = () => {
           <div className="px-5 py-4 border-b border-hairline flex items-start justify-between gap-2 bg-sidebar/50">
             <div className="min-w-0">
               {selectedModule && (
-                <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-accent mb-1">
+                <span className="inline-block text-2xs font-semibold uppercase tracking-wider text-accent mb-1">
                   {selectedModule.title}
                 </span>
               )}
@@ -631,7 +612,7 @@ const RoadmapCanvas: React.FC = () => {
               type="button"
               onClick={() => setInspectorOpen(false)}
               title="Close inspector drawer"
-              className="p-1.5 rounded-lg text-ink-faint hover:text-ink hover:bg-elevated transition-colors"
+              className="btn-icon p-1.5 text-ink-faint"
             >
               <X className="h-4 w-4" />
             </button>
@@ -640,7 +621,7 @@ const RoadmapCanvas: React.FC = () => {
           <div className="flex-1 overflow-y-auto p-5 space-y-6">
             {/* Summary */}
             <div>
-              <h4 className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint mb-1.5">
+              <h4 className="text-2xs font-semibold uppercase tracking-wider text-ink-faint mb-1.5">
                 Concept Overview
               </h4>
               <p className="font-editorial text-[13.5px] text-ink-muted leading-relaxed">
@@ -651,7 +632,7 @@ const RoadmapCanvas: React.FC = () => {
             {/* Mastery Quick Update */}
             <div data-tour="roadmap-mastery-controls">
               <div className="flex items-center justify-between mb-2">
-                <h4 className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+                <h4 className="text-2xs font-semibold uppercase tracking-wider text-ink-faint">
                   Mastery Status
                 </h4>
                 {updatingMastery && (
@@ -716,7 +697,7 @@ const RoadmapCanvas: React.FC = () => {
             {/* Prerequisites */}
             {prerequisites.length > 0 && (
               <div>
-                <h4 className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint mb-2">
+                <h4 className="text-2xs font-semibold uppercase tracking-wider text-ink-faint mb-2">
                   Prerequisites ({prerequisites.length})
                 </h4>
                 <div className="space-y-1.5">
@@ -731,7 +712,7 @@ const RoadmapCanvas: React.FC = () => {
                       >
                         <span className="text-xs text-ink truncate">{pre.title}</span>
                         <span
-                          className={`ml-2 px-1.5 py-0.5 rounded-md text-[10px] border shrink-0 ${meta.badgeClass}`}
+                          className={`ml-2 px-1.5 py-0.5 rounded-md text-2xs border shrink-0 ${meta.badgeClass}`}
                         >
                           {meta.label}
                         </span>
@@ -745,7 +726,7 @@ const RoadmapCanvas: React.FC = () => {
             {/* Unlocks */}
             {dependents.length > 0 && (
               <div>
-                <h4 className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint mb-2">
+                <h4 className="text-2xs font-semibold uppercase tracking-wider text-ink-faint mb-2">
                   Unlocks Next ({dependents.length})
                 </h4>
                 <div className="space-y-1.5">
@@ -769,8 +750,8 @@ const RoadmapCanvas: React.FC = () => {
           <div className="p-4 border-t border-hairline space-y-2 bg-sidebar/50">
             <button
               type="button"
-              onClick={() => void handleStartStudying(selectedConcept)}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+              onClick={() => void studyConcept(selectedConcept.id)}
+              className="btn-main w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold"
             >
               Start Studying
               <ArrowRight className="h-3.5 w-3.5" />
@@ -781,7 +762,7 @@ const RoadmapCanvas: React.FC = () => {
                 setActiveConceptId(selectedConcept.id);
                 setActiveView("notes");
               }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors"
+              className="btn-second w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium"
             >
               <BookOpen className="h-3.5 w-3.5 text-ink-muted" />
               Open Concept Notes

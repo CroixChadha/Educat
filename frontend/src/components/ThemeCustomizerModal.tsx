@@ -15,7 +15,7 @@ import {
   Sparkles,
   Sun,
   X,
-} from "lucide-react";
+} from "./icons";
 import {
   FONT_PRESETS,
   THEME_PRESETS,
@@ -30,6 +30,7 @@ type EditableColorKey =
   | "sidebar"
   | "surface"
   | "accent"
+  | "highlight"
   | "ink"
   | "border";
 
@@ -43,12 +44,17 @@ const COLOR_CONTROLS: Array<{
   hint: string;
 }> = [
   { key: "canvas", label: "Canvas Background", hint: "Main workspace backdrop" },
-  { key: "sidebar", label: "Sidebar Surface", hint: "Left navigation rail" },
+  { key: "sidebar", label: "Side Panels", hint: "Side panels & hovered rows" },
   { key: "surface", label: "Card Surface", hint: "Cards, modals & panels" },
   {
     key: "accent",
     label: "Primary Accent",
-    hint: "Buttons, highlights & focus",
+    hint: "Main buttons & links",
+  },
+  {
+    key: "highlight",
+    label: "Highlight",
+    hint: "Behind whatever is selected or on",
   },
   { key: "ink", label: "Text Ink", hint: "Primary editorial reading text" },
   { key: "border", label: "Border Tint", hint: "Hairline dividers & outlines" },
@@ -129,6 +135,7 @@ function buildDraftColors(colors: ThemeColors): Record<EditableColorKey, string>
     sidebar: colors.sidebar.toUpperCase(),
     surface: colors.surface.toUpperCase(),
     accent: colors.accent.toUpperCase(),
+    highlight: colors.highlight.toUpperCase(),
     ink: colors.ink.toUpperCase(),
     border: colors.border.toUpperCase(),
   };
@@ -428,14 +435,14 @@ export const ThemeCustomizerModal: React.FC = () => {
           {activePage === "overview" ? (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-8 w-8 rounded-xl bg-accent/15 border border-accent/25 flex items-center justify-center shrink-0">
+                <div className="h-8 w-8 rounded-xl bg-pick border border-accent/25 flex items-center justify-center shrink-0">
                   <Palette className="h-4 w-4 text-accent" />
                 </div>
                 <div className="min-w-0">
                   <h2 className="font-editorial text-base font-semibold text-ink leading-tight">
                     Appearance
                   </h2>
-                  <p className="text-[11px] text-ink-muted truncate">
+                  <p className="text-1xs text-ink-muted truncate">
                     Live theme, palette &amp; typography controls
                   </p>
                 </div>
@@ -445,7 +452,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                 onClick={() => setCustomizerOpen(false)}
                 title="Close appearance panel"
                 aria-label="Close appearance panel"
-                className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition-colors shrink-0"
+                className="btn-icon p-1.5 shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -466,7 +473,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                   onClick={() => setCustomizerOpen(false)}
                   title="Close appearance panel"
                   aria-label="Close appearance panel"
-                  className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
+                  className="btn-icon p-1.5"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -475,7 +482,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                 <h2 className="font-editorial text-base font-semibold text-ink leading-tight">
                   {pageMeta[activePage].title}
                 </h2>
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-1xs text-ink-muted">
                   {pageMeta[activePage].subtitle}
                 </p>
               </div>
@@ -491,10 +498,10 @@ export const ThemeCustomizerModal: React.FC = () => {
               {/* Light / Dark Segmented Control */}
               <section className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <h3 className="text-1xs font-semibold uppercase tracking-wider text-ink-muted">
                     Appearance Mode
                   </h3>
-                  <span className="text-[11px] text-ink-faint capitalize">
+                  <span className="text-1xs text-ink-faint capitalize">
                     {mode} active
                   </span>
                 </div>
@@ -508,7 +515,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                         : "text-ink-muted hover:text-ink border border-transparent"
                     }`}
                   >
-                    <Sun className="h-3.5 w-3.5 text-amber-500" />
+                    <Sun className="h-3.5 w-3.5 text-check-ink" />
                     Light Mode
                   </button>
                   <button
@@ -528,7 +535,7 @@ export const ThemeCustomizerModal: React.FC = () => {
 
               {/* 3 Drill-Down Navigation Cards */}
               <section className="space-y-2.5">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                <h3 className="text-1xs font-semibold uppercase tracking-wider text-ink-muted">
                   Customize Workspace
                 </h3>
 
@@ -539,7 +546,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                     onClick={() => setActivePage("presets")}
                     className="group w-full text-left flex items-center gap-3.5 p-3.5 rounded-xl bg-canvas border border-hairline hover:bg-elevated/60 hover:border-ink-faint/60 transition-all"
                   >
-                    <div className="h-10 w-10 rounded-xl bg-accent/15 border border-accent/25 flex items-center justify-center shrink-0">
+                    <div className="h-10 w-10 rounded-xl bg-pick border border-accent/25 flex items-center justify-center shrink-0">
                       <Sparkles className="h-4 w-4 text-accent" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
@@ -547,7 +554,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                         <span className="text-sm font-semibold text-ink">
                           Theme Presets
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-elevated text-ink-muted border border-hairline">
+                        <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-elevated text-ink-muted border border-hairline">
                           {presetList.length} themes
                         </span>
                       </div>
@@ -586,7 +593,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                           Custom Colors
                         </span>
                         {presetId === "custom" && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-accent/15 text-accent border border-accent/25">
+                          <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-pick text-accent border border-accent/25">
                             Custom
                           </span>
                         )}
@@ -600,8 +607,8 @@ export const ThemeCustomizerModal: React.FC = () => {
                             style={{ backgroundColor: colors[key] }}
                           />
                         ))}
-                        <span className="ml-1 text-[11px] text-ink-faint truncate">
-                          6 tokens
+                        <span className="ml-1 text-1xs text-ink-faint truncate">
+                          7 colors
                         </span>
                       </div>
                     </div>
@@ -628,7 +635,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                           UI &amp; Typography
                         </span>
                         {isCustomFontActive && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-accent/15 text-accent border border-accent/25">
+                          <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-pick text-accent border border-accent/25">
                             Local Font
                           </span>
                         )}
@@ -645,7 +652,7 @@ export const ThemeCustomizerModal: React.FC = () => {
               {/* Monaco Code Editor Protection Callout */}
               <div className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-sidebar border border-hairline">
                 <Code2 className="h-4 w-4 text-accent shrink-0 mt-0.5" />
-                <p className="text-[11px] text-ink-muted leading-relaxed">
+                <p className="text-1xs text-ink-muted leading-relaxed">
                   <strong className="font-medium text-ink">
                     Monaco Code Editor
                   </strong>{" "}
@@ -740,7 +747,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                         onClick={() => applyPreset(preset.id)}
                         className={`group text-left rounded-xl p-2.5 border transition-all flex flex-col ${
                           active
-                            ? "border-accent bg-accent/[0.06] ring-1 ring-accent/30"
+                            ? "border-accent bg-pick-soft ring-1 ring-accent/30"
                             : "border-hairline bg-canvas hover:bg-elevated/60"
                         }`}
                       >
@@ -813,16 +820,16 @@ export const ThemeCustomizerModal: React.FC = () => {
                         </div>
 
                         {/* Tagline */}
-                        <p className="mt-0.5 text-[10px] text-ink-muted line-clamp-1">
+                        <p className="mt-0.5 text-2xs text-ink-muted line-clamp-1">
                           {tagline}
                         </p>
 
                         {/* Mode & Category Badges */}
                         <div className="mt-2 flex items-center gap-1 flex-wrap">
-                          <span className="px-1.5 py-0.5 rounded-md text-[9px] font-medium uppercase tracking-wide bg-elevated text-ink-muted border border-hairline">
+                          <span className="px-1.5 py-0.5 rounded-md text-2xs font-medium uppercase tracking-wide bg-elevated text-ink-muted border border-hairline">
                             {preset.mode === "light" ? "Light" : "Dark"}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded-md text-[9px] font-medium bg-sidebar text-ink-faint border border-hairline">
+                          <span className="px-1.5 py-0.5 rounded-md text-2xs font-medium bg-sidebar text-ink-faint border border-hairline">
                             {formatCategoryLabel(category)}
                           </span>
                         </div>
@@ -885,14 +892,14 @@ export const ThemeCustomizerModal: React.FC = () => {
                           Live Palette Preview
                         </span>
                         <span
-                          className="text-[10px] font-mono uppercase opacity-65"
+                          className="text-2xs font-mono uppercase opacity-65"
                           style={{ color: colors.ink }}
                         >
                           {presetId === "custom" ? "Custom" : activePreset?.name}
                         </span>
                       </div>
                       <p
-                        className="text-[11px] leading-relaxed opacity-75"
+                        className="text-1xs leading-relaxed opacity-75"
                         style={{ color: colors.ink }}
                       >
                         Drag any swatch or enter a hex code below to watch your
@@ -903,13 +910,13 @@ export const ThemeCustomizerModal: React.FC = () => {
                         style={{ borderColor: colors.border }}
                       >
                         <span
-                          className="text-[10px] opacity-60"
+                          className="text-2xs opacity-60"
                           style={{ color: colors.ink }}
                         >
                           Hairline divider &amp; action
                         </span>
                         <span
-                          className="px-2.5 py-1 rounded-md text-[11px] font-medium shadow-xs"
+                          className="px-2.5 py-1 rounded-md text-1xs font-medium shadow-xs"
                           style={{
                             backgroundColor: colors.accent,
                             color: previewAccentFg,
@@ -923,7 +930,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                 </div>
               </div>
 
-              {/* 6 Color Picker + Editable Hex Rows */}
+              {/* Color Picker + Editable Hex Rows */}
               <div className="space-y-2">
                 {COLOR_CONTROLS.map(({ key, label, hint }) => {
                   const hexValue = colors[key];
@@ -956,7 +963,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                         <p className="text-xs font-medium text-ink truncate">
                           {label}
                         </p>
-                        <p className="text-[10px] text-ink-faint truncate">
+                        <p className="text-2xs text-ink-faint truncate">
                           {hint}
                         </p>
                       </div>
@@ -971,10 +978,10 @@ export const ThemeCustomizerModal: React.FC = () => {
                         spellCheck={false}
                         maxLength={7}
                         aria-label={`${label} hex code`}
-                        className={`w-[86px] px-2 py-1.5 rounded-lg bg-card border font-mono text-[11px] uppercase text-ink text-center focus:outline-none transition-colors ${
+                        className={`w-[86px] px-2 py-1.5 rounded-lg bg-card border font-mono text-1xs uppercase text-ink text-center focus:outline-none transition-colors ${
                           isDraftValid
                             ? "border-hairline focus:border-accent"
-                            : "border-red-500/70 focus:border-red-500"
+                            : "border-ink/35 focus:border-ink/35"
                         }`}
                       />
                     </div>
@@ -989,7 +996,7 @@ export const ThemeCustomizerModal: React.FC = () => {
             <div className="space-y-5">
               {/* Built-In Font Presets (4 Cards) */}
               <section className="space-y-2.5">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                <h3 className="text-1xs font-semibold uppercase tracking-wider text-ink-muted">
                   Built-In Font Presets
                 </h3>
                 <div className="grid grid-cols-1 gap-2">
@@ -1002,7 +1009,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                         onClick={() => setFontPreset(font.id)}
                         className={`w-full text-left px-3.5 py-3 rounded-xl border transition-all ${
                           active
-                            ? "border-accent bg-accent/[0.06] ring-1 ring-accent/25"
+                            ? "border-accent bg-pick-soft ring-1 ring-accent/25"
                             : "border-hairline bg-canvas hover:bg-elevated/60"
                         }`}
                       >
@@ -1025,7 +1032,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                         >
                           {getFontPreviewText(font)}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-ink-faint">
+                        <p className="mt-0.5 text-2xs text-ink-faint">
                           {font.description}
                         </p>
                       </button>
@@ -1047,7 +1054,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                       Use Any Font on Your Computer
                     </span>
                     {isCustomFontActive && (
-                      <span className="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-accent/15 text-accent border border-accent/25 shrink-0">
+                      <span className="px-1.5 py-0.5 rounded-full text-2xs font-medium bg-pick text-accent border border-accent/25 shrink-0">
                         Active
                       </span>
                     )}
@@ -1066,7 +1073,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                       <div className="space-y-1">
                         <label
                           htmlFor="custom-heading-font"
-                          className="block text-[11px] font-medium text-ink-muted"
+                          className="block text-1xs font-medium text-ink-muted"
                         >
                           Heading Font
                         </label>
@@ -1103,7 +1110,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                           }
                           className="h-3.5 w-3.5 rounded border-hairline accent-[rgb(var(--lh-accent))]"
                         />
-                        <span className="text-[11px] text-ink-muted">
+                        <span className="text-1xs text-ink-muted">
                           Use same font for both headings &amp; UI
                         </span>
                       </label>
@@ -1112,7 +1119,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                         <div className="space-y-1">
                           <label
                             htmlFor="custom-ui-font"
-                            className="block text-[11px] font-medium text-ink-muted"
+                            className="block text-1xs font-medium text-ink-muted"
                           >
                             UI Body Font
                           </label>
@@ -1146,7 +1153,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                             uiFontInput
                           )
                         }
-                        className="w-full py-2 px-3 rounded-lg text-xs font-medium bg-accent hover:bg-accent/90 disabled:opacity-45 disabled:cursor-not-allowed text-accent-fg shadow-sm transition-colors"
+                        className="btn-main w-full py-2 px-3 text-xs font-medium disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         Apply Custom Font
                       </button>
@@ -1154,7 +1161,7 @@ export const ThemeCustomizerModal: React.FC = () => {
 
                     {/* Popular macOS System Fonts Chips */}
                     <div className="space-y-1.5">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+                      <p className="text-2xs font-semibold uppercase tracking-wider text-ink-faint">
                         Popular macOS System Fonts
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -1169,9 +1176,9 @@ export const ThemeCustomizerModal: React.FC = () => {
                               type="button"
                               onClick={() => handleQuickFontPick(family)}
                               style={{ fontFamily: `"${family}", sans-serif` }}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] border transition-colors ${
+                              className={`px-2.5 py-1 rounded-lg text-1xs border transition-colors ${
                                 isSelected
-                                  ? "border-accent bg-accent/15 text-accent font-medium"
+                                  ? "border-accent bg-pick text-accent font-medium"
                                   : "border-hairline bg-card text-ink-muted hover:text-ink hover:bg-elevated"
                               }`}
                             >
@@ -1189,7 +1196,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                           type="button"
                           onClick={handleScanLocalFonts}
                           disabled={scanLoading}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated hover:bg-card text-ink border border-hairline transition-colors disabled:opacity-60"
+                          className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium disabled:opacity-60"
                         >
                           {scanLoading ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
@@ -1203,14 +1210,14 @@ export const ThemeCustomizerModal: React.FC = () => {
                             : "Scan Installed Mac Fonts"}
                         </button>
                         {hasScannedFonts && scannedFonts.length > 0 && (
-                          <span className="text-[10px] text-ink-faint">
+                          <span className="text-2xs text-ink-faint">
                             {scannedFonts.length} installed
                           </span>
                         )}
                       </div>
 
                       {scanError && (
-                        <p className="text-[11px] text-amber-600 dark:text-amber-400 leading-relaxed">
+                        <p className="text-1xs text-check-ink leading-relaxed">
                           {scanError}
                         </p>
                       )}
@@ -1243,7 +1250,7 @@ export const ThemeCustomizerModal: React.FC = () => {
 
                           <div className="max-h-44 overflow-y-auto rounded-lg border border-hairline bg-card divide-y divide-hairline">
                             {filteredScannedFonts.length === 0 ? (
-                              <p className="py-4 px-3 text-center text-[11px] text-ink-faint">
+                              <p className="py-4 px-3 text-center text-1xs text-ink-faint">
                                 No installed fonts match &ldquo;
                                 {installedFontQuery}&rdquo;.
                               </p>
@@ -1260,7 +1267,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                                     onClick={() => handleQuickFontPick(family)}
                                     className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors ${
                                       active
-                                        ? "bg-accent/10 text-accent font-medium"
+                                        ? "bg-pick-soft text-accent font-medium"
                                         : "text-ink hover:bg-elevated/70"
                                     }`}
                                   >
@@ -1290,10 +1297,10 @@ export const ThemeCustomizerModal: React.FC = () => {
               {/* Live Typography Preview Card */}
               <section className="rounded-xl border border-hairline bg-canvas p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+                  <span className="text-2xs font-semibold uppercase tracking-wider text-ink-faint">
                     Live Typography Preview
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-elevated text-ink-muted border border-hairline truncate max-w-[200px]">
+                  <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-elevated text-ink-muted border border-hairline truncate max-w-[200px]">
                     {activeFontSummary}
                   </span>
                 </div>
@@ -1312,7 +1319,7 @@ export const ThemeCustomizerModal: React.FC = () => {
                 </p>
                 <div className="pt-1 flex items-center justify-between gap-2">
                   <span
-                    className="text-[11px] text-ink-faint"
+                    className="text-1xs text-ink-faint"
                     style={{ fontFamily: activeUiFontStack }}
                   >
                     Body &amp; controls sample
@@ -1343,7 +1350,7 @@ export const ThemeCustomizerModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setCustomizerOpen(false)}
-            className="px-4 py-2 rounded-lg text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg shadow-sm transition-colors"
+            className="btn-main px-4 py-2 text-xs font-medium"
           >
             Done
           </button>

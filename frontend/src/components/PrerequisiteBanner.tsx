@@ -29,7 +29,7 @@ export const PrerequisiteBanner: React.FC = () => {
   const weak = status.prerequisites.filter((p) => p.weak);
 
   return (
-    <div className="shrink-0 px-5 py-2.5 border-b border-hairline bg-amber-500/10 flex items-center justify-between gap-4 flex-wrap">
+    <div className="shrink-0 px-5 py-2.5 border-b border-hairline bg-check-soft flex items-center justify-between gap-4 flex-wrap">
       <div className="flex items-center gap-2 flex-wrap text-xs text-ink">
         <span>This builds on concepts that still look shaky. Check one first?</span>
         {weak.map((p) => (
@@ -38,7 +38,7 @@ export const PrerequisiteBanner: React.FC = () => {
             type="button"
             title={p.reason ?? undefined}
             onClick={() => openCheck(p.concept_id, "prereq")}
-            className="px-2.5 py-1 rounded-lg bg-card hover:bg-elevated border border-hairline font-medium text-accent transition-colors"
+            className="btn-second px-2.5 py-1 font-medium text-accent"
           >
             {p.title}
           </button>

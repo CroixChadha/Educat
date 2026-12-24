@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, ClipboardCheck, Loader2, Plus, X, XCircle } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Loader2, Plus, X, XCircle } from "./icons";
 import { api } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
 import type { ConceptCheck } from "../types/api";
@@ -100,13 +100,13 @@ const CheckDialog: React.FC<{
   };
 
   const providerSelect = (
-    <label className="inline-flex items-center gap-2 text-[11px] text-ink-muted min-w-0">
+    <label className="inline-flex items-center gap-2 text-1xs text-ink-muted min-w-0">
       {check ? "Graded by" : "Written by"}
       <select
         value={provider}
         disabled={busy !== null}
         onChange={(e) => setProvider(e.target.value)}
-        className="min-w-0 max-w-[220px] rounded-lg bg-canvas border border-hairline px-2 py-1 text-[11px] text-ink focus:outline-none focus:border-accent"
+        className="min-w-0 max-w-[220px] rounded-lg bg-canvas border border-hairline px-2 py-1 text-1xs text-ink focus:outline-none focus:border-accent"
       >
         {providers
           .filter((p) => p.available || p.id === provider)
@@ -138,7 +138,7 @@ const CheckDialog: React.FC<{
               >
                 {concept?.title ?? "Concept check"}
               </h3>
-              <p className="text-[11px] text-ink-muted">
+              <p className="text-1xs text-ink-muted">
                 {kind === "prereq" ? "Prerequisite check" : "Quick check"}: answer from memory, in
                 your own words
               </p>
@@ -149,7 +149,7 @@ const CheckDialog: React.FC<{
             onClick={onClose}
             disabled={busy === "grading"}
             aria-label="Close check"
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated disabled:opacity-40 transition-colors"
+            className="btn-icon p-1.5 disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
@@ -164,7 +164,7 @@ const CheckDialog: React.FC<{
           )}
 
           {check && check.question_source === "offline" && !graded && (
-            <p className="text-[11px] text-ink-muted">
+            <p className="text-1xs text-ink-muted">
               These are general questions
               {check.provider === "mock"
                 ? ", because the offline mock tutor is selected."
@@ -177,15 +177,15 @@ const CheckDialog: React.FC<{
               role="status"
               className={`rounded-xl border px-4 py-3 ${
                 check.passed
-                  ? "bg-emerald-500/10 border-emerald-600/30"
-                  : "bg-amber-500/10 border-amber-600/30"
+                  ? "bg-go-soft border-ink/25"
+                  : "bg-check-soft border-ink/25"
               }`}
             >
               <p className="flex items-center gap-2 text-sm font-semibold text-ink">
                 {check.passed ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 text-go-ink" />
                 ) : (
-                  <XCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  <XCircle className="h-4 w-4 text-check-ink" />
                 )}
                 {check.passed ? "Passed" : "Not yet"}: {pct(check.score ?? 0)}
                 <span className="font-normal text-ink-muted">
@@ -256,7 +256,7 @@ const CheckDialog: React.FC<{
                     type="button"
                     disabled={logged.includes(m)}
                     onClick={() => void logMisconception(m)}
-                    className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-accent border border-hairline hover:bg-elevated disabled:opacity-50 transition-colors"
+                    className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-1xs font-medium text-accent border border-hairline hover:bg-elevated disabled:opacity-50 transition-colors"
                   >
                     {!logged.includes(m) && <Plus className="h-3 w-3" />}
                     {logged.includes(m) ? "Added" : "Add to ledger"}
@@ -267,7 +267,7 @@ const CheckDialog: React.FC<{
           )}
 
           {error && (
-            <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+            <p role="alert" className="text-xs text-alert-ink">
               {error}
             </p>
           )}
@@ -279,7 +279,7 @@ const CheckDialog: React.FC<{
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg transition-colors"
+              className="btn-main px-4 py-2 text-xs font-medium"
             >
               Done
             </button>
@@ -288,7 +288,7 @@ const CheckDialog: React.FC<{
               type="button"
               onClick={() => void submit()}
               disabled={busy !== null || !answers.some((a) => a.trim())}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg disabled:opacity-40 transition-colors"
+              className="btn-main inline-flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-40"
             >
               {busy === "grading" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {busy === "grading" ? "Grading…" : "Grade my answers"}
@@ -298,7 +298,7 @@ const CheckDialog: React.FC<{
               type="button"
               onClick={() => void createCheck()}
               disabled={busy !== null}
-              className="px-4 py-2 rounded-xl text-xs font-medium bg-accent hover:bg-accent/90 text-accent-fg disabled:opacity-40 transition-colors"
+              className="btn-main px-4 py-2 text-xs font-medium disabled:opacity-40"
             >
               Try again
             </button>

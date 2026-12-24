@@ -173,7 +173,7 @@ export const SkillRadarChart: React.FC<SkillRadarChartProps> = ({
                 y={ly}
                 textAnchor={textAnchor}
                 fill="currentColor"
-                className={`text-[10px] font-medium transition-colors ${
+                className={`text-2xs font-medium transition-colors ${
                   active ? "text-accent" : "text-ink-muted"
                 }`}
               >
@@ -185,7 +185,7 @@ export const SkillRadarChart: React.FC<SkillRadarChartProps> = ({
                 textAnchor={textAnchor}
                 fill="currentColor"
                 className={`text-[9.5px] font-mono font-semibold ${
-                  active ? "text-emerald-700 dark:text-emerald-300" : "text-ink"
+                  active ? "text-go-ink" : "text-ink"
                 }`}
               >
                 {val}
@@ -203,7 +203,7 @@ export const SkillRadarChart: React.FC<SkillRadarChartProps> = ({
             stroke="currentColor"
             strokeWidth={1.4}
             strokeDasharray="3.5 2.5"
-            className="text-emerald-600 dark:text-emerald-400"
+            className="text-go-ink"
           />
         )}
 
@@ -247,7 +247,7 @@ export const SkillRadarChart: React.FC<SkillRadarChartProps> = ({
                 r={active ? 3.8 : 2.7}
                 fill="currentColor"
                 className={
-                  active ? "text-emerald-600 dark:text-emerald-400" : "text-accent"
+                  active ? "text-go-ink" : "text-accent"
                 }
               >
                 <title>
@@ -261,13 +261,13 @@ export const SkillRadarChart: React.FC<SkillRadarChartProps> = ({
 
       {/* Subtle hover tooltip pill */}
       {hoveredConfig && (
-        <div className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-card border border-hairline shadow-md text-[10px] whitespace-nowrap z-20 flex items-center gap-1.5">
+        <div className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-card border border-hairline shadow-md text-2xs whitespace-nowrap z-20 flex items-center gap-1.5">
           <span className="font-medium text-ink">{hoveredConfig.label}:</span>
           <span className="font-mono font-semibold text-accent">
             {Math.round(clampScore(scores[hoveredConfig.key]))}/100
           </span>
           {comparisonScores && (
-            <span className="font-mono text-emerald-700 dark:text-emerald-300">
+            <span className="font-mono text-go-ink">
               (Attempt {Math.round(clampScore(comparisonScores[hoveredConfig.key]))})
             </span>
           )}

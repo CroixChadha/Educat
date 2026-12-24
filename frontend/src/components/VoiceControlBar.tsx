@@ -15,7 +15,7 @@ import {
   Wifi,
   WifiOff,
   X,
-} from "lucide-react";
+} from "./icons";
 import { api, buildWsUrl } from "../api/client";
 import type {
   Message,
@@ -1359,24 +1359,24 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
         <button
           type="button"
           onClick={() => setEnabled(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium bg-accent/10 hover:bg-accent/15 text-accent border border-accent/30 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-1xs font-medium bg-pick-soft hover:bg-pick text-accent border border-accent/30 transition-colors"
         >
           <Mic className="h-3.5 w-3.5" />
           Enable Speaking Mode
         </button>
-        <span className="text-[10px] text-ink-faint">Push-to-Talk &amp; Hands-Free VAD</span>
+        <span className="text-2xs text-ink-faint">Push-to-Talk &amp; Hands-Free VAD</span>
       </div>
     );
   }
 
   const barColorClass = isRecording
-    ? "bg-emerald-600 dark:bg-emerald-400"
+    ? "bg-go"
     : isSpeaking
       ? "bg-accent"
       : isProcessing
-        ? "bg-amber-500 dark:bg-amber-400"
+        ? "bg-check"
         : settings.vad_enabled && micAvailable
-          ? "bg-emerald-600/50 dark:bg-emerald-400/50"
+          ? "bg-go-soft"
           : "bg-ink-faint/50";
 
   return (
@@ -1393,17 +1393,17 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
               ? "Click to stop & send (or release Alt+Space)"
               : "Click to talk, or hold Alt+Space (Push-to-Talk)"
           }
-          className={`relative shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-all disabled:opacity-45 ${
+          className={`relative shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-1xs font-semibold border transition-all disabled:opacity-45 ${
             isRecording
-              ? "bg-emerald-500/15 border-emerald-600/40 dark:border-emerald-400/50 text-emerald-800 dark:text-emerald-200 shadow-sm"
+              ? "bg-go-soft border-ink/35 text-go-ink shadow-sm"
               : "bg-accent hover:bg-accent/90 border-accent text-accent-fg shadow-sm"
           }`}
         >
           {isRecording ? (
             <>
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600 dark:bg-emerald-400" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-go opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-go" />
               </span>
               <span>Listening</span>
             </>
@@ -1442,11 +1442,11 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
           {wsState === "connecting" || isProcessing ? (
             <Loader2 className="h-3 w-3 animate-spin text-accent shrink-0" />
           ) : wsState === "connected" ? (
-            <Wifi className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <Wifi className="h-3 w-3 text-go-ink shrink-0" />
           ) : (
-            <WifiOff className="h-3 w-3 text-rose-600 dark:text-rose-400 shrink-0" />
+            <WifiOff className="h-3 w-3 text-alert-ink shrink-0" />
           )}
-          <span className="text-[11px] text-ink-muted truncate" title={liveCaption || statusText}>
+          <span className="text-1xs text-ink-muted truncate" title={liveCaption || statusText}>
             {liveCaption ? `“${liveCaption}”` : statusText}
           </span>
         </div>
@@ -1457,7 +1457,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
             type="button"
             onClick={() => stopPlayback(true)}
             title="Stop speaking immediately (Barge-In)"
-            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-200 border border-rose-600/30 dark:border-rose-400/40 transition-colors"
+            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-1xs font-semibold bg-alert-soft hover:bg-alert-soft text-alert-ink border border-ink/25 transition-colors"
           >
             <Square className="h-2.5 w-2.5 fill-current" />
             <span>Stop</span>
@@ -1469,9 +1469,9 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
           type="button"
           onClick={() => void handleUpdateSettings({ vad_enabled: !settings.vad_enabled })}
           title="Toggle Hands-Free Voice Activity Detection (auto barge-in & silence commit)"
-          className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold border transition-colors ${
+          className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-2xs font-semibold border transition-colors ${
             settings.vad_enabled
-              ? "bg-emerald-500/15 border-emerald-600/35 dark:border-emerald-400/45 text-emerald-800 dark:text-emerald-300"
+              ? "bg-go-soft border-ink/25 text-go-ink"
               : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
           }`}
         >
@@ -1504,7 +1504,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
           title="Type a simulated voice turn"
           className={`shrink-0 p-1.5 rounded-lg border transition-colors ${
             showTextFallback
-              ? "bg-accent/10 border-accent/35 text-accent"
+              ? "bg-pick-soft border-accent/35 text-accent"
               : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
           }`}
         >
@@ -1519,7 +1519,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
           title="Voice & Audio Settings"
           className={`shrink-0 p-1.5 rounded-lg border transition-colors ${
             settingsOpen
-              ? "bg-accent/10 border-accent/35 text-accent"
+              ? "bg-pick-soft border-accent/35 text-accent"
               : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
           }`}
         >
@@ -1531,7 +1531,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
           type="button"
           onClick={() => setEnabled(false)}
           title="Disable Speaking Mode"
-          className="shrink-0 p-1 rounded-lg text-ink-faint hover:text-ink hover:bg-elevated transition-colors"
+          className="btn-icon shrink-0 p-1 text-ink-faint"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -1539,9 +1539,9 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
 
       {/* Non-blocking Mic Notice or Voice Error */}
       {errorBanner && (
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-600/25 dark:border-rose-400/35 text-[11px] text-rose-700 dark:text-rose-200">
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-alert-soft border border-ink/25 text-1xs text-alert-ink">
           <div className="flex items-center gap-1.5 min-w-0">
-            <AlertCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+            <AlertCircle className="h-3.5 w-3.5 text-alert-ink shrink-0" />
             <span className="truncate">
               {errorBanner.rateLimited ? "Rate limit: " : ""}
               {errorBanner.detail}
@@ -1550,7 +1550,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
           <button
             type="button"
             onClick={() => setErrorBanner(null)}
-            className="text-rose-600/70 dark:text-rose-300/70 hover:text-rose-800 dark:hover:text-rose-100 shrink-0"
+            className="text-alert-ink hover:text-alert-ink shrink-0"
           >
             <X className="h-3 w-3" />
           </button>
@@ -1558,12 +1558,12 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
       )}
 
       {micNotice && !errorBanner && (
-        <div className="flex items-center justify-between gap-2 px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-600/25 dark:border-amber-400/30 text-[10px] text-amber-900 dark:text-amber-200">
+        <div className="flex items-center justify-between gap-2 px-3 py-1 rounded-lg bg-check-soft border border-ink/25 text-2xs text-check-ink">
           <span className="truncate">{micNotice}</span>
           <button
             type="button"
             onClick={() => setMicNotice(null)}
-            className="text-amber-800/70 dark:text-amber-300/70 hover:text-amber-950 dark:hover:text-amber-100 shrink-0"
+            className="text-check-ink hover:text-check-ink shrink-0"
           >
             <X className="h-3 w-3" />
           </button>
@@ -1578,12 +1578,12 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
             value={fallbackPrompt}
             onChange={(e) => setFallbackPrompt(e.target.value)}
             placeholder="Send a simulated spoken prompt over /ws/voice…"
-            className="flex-1 rounded-xl bg-card border border-hairline focus:border-accent px-3 py-1.5 text-[11px] text-ink placeholder:text-ink-faint focus:outline-none"
+            className="flex-1 rounded-xl bg-card border border-hairline focus:border-accent px-3 py-1.5 text-1xs text-ink placeholder:text-ink-faint focus:outline-none"
           />
           <button
             type="submit"
             disabled={!fallbackPrompt.trim() || wsState !== "connected" || isProcessing}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium bg-accent hover:bg-accent/90 text-accent-fg disabled:opacity-40 transition-colors"
+            className="btn-main inline-flex items-center gap-1 px-3 py-1.5 text-1xs font-medium disabled:opacity-40"
           >
             <Send className="h-3 w-3" />
             Speak
@@ -1609,7 +1609,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
 
           {/* STT Engine Selector + Availability Badges */}
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+            <label className="block text-2xs font-semibold uppercase tracking-wider text-ink-faint">
               Speech-to-Text (STT)
             </label>
             <select
@@ -1628,9 +1628,9 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
                 <span
                   key={eng.id}
                   title={eng.notes || eng.name}
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium border ${
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs font-medium border ${
                     eng.available
-                      ? "bg-emerald-500/10 border-emerald-600/25 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300"
+                      ? "bg-go-soft border-ink/25 text-go-ink"
                       : "bg-elevated border-hairline text-ink-faint"
                   }`}
                 >
@@ -1640,13 +1640,13 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
               ))}
             </div>
             {selectedSttInfo?.notes && (
-              <p className="text-[10px] text-ink-muted leading-snug">{selectedSttInfo.notes}</p>
+              <p className="text-2xs text-ink-muted leading-snug">{selectedSttInfo.notes}</p>
             )}
           </div>
 
           {/* TTS Engine Selector + Availability Badges */}
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+            <label className="block text-2xs font-semibold uppercase tracking-wider text-ink-faint">
               Text-to-Speech (TTS)
             </label>
             <select
@@ -1665,9 +1665,9 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
                 <span
                   key={eng.id}
                   title={eng.notes || eng.name}
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium border ${
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs font-medium border ${
                     eng.available
-                      ? "bg-emerald-500/10 border-emerald-600/25 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300"
+                      ? "bg-go-soft border-ink/25 text-go-ink"
                       : "bg-elevated border-hairline text-ink-faint"
                   }`}
                 >
@@ -1677,7 +1677,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
               ))}
             </div>
             {selectedTtsInfo?.notes && (
-              <p className="text-[10px] text-ink-muted leading-snug">{selectedTtsInfo.notes}</p>
+              <p className="text-2xs text-ink-muted leading-snug">{selectedTtsInfo.notes}</p>
             )}
           </div>
 
@@ -1686,9 +1686,9 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
             <button
               type="button"
               onClick={() => void handleUpdateSettings({ auto_speak: !settings.auto_speak })}
-              className={`flex items-center justify-between px-2.5 py-2 rounded-xl border text-[11px] font-medium transition-colors ${
+              className={`flex items-center justify-between px-2.5 py-2 rounded-xl border text-1xs font-medium transition-colors ${
                 settings.auto_speak
-                  ? "bg-accent/10 border-accent/35 text-accent"
+                  ? "bg-pick-soft border-accent/35 text-accent"
                   : "bg-canvas border-hairline text-ink-muted"
               }`}
             >
@@ -1703,16 +1703,16 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
             <button
               type="button"
               onClick={() => void handleUpdateSettings({ vad_enabled: !settings.vad_enabled })}
-              className={`flex items-center justify-between px-2.5 py-2 rounded-xl border text-[11px] font-medium transition-colors ${
+              className={`flex items-center justify-between px-2.5 py-2 rounded-xl border text-1xs font-medium transition-colors ${
                 settings.vad_enabled
-                  ? "bg-emerald-500/10 border-emerald-600/30 dark:border-emerald-400/40 text-emerald-700 dark:text-emerald-300"
+                  ? "bg-go-soft border-ink/25 text-go-ink"
                   : "bg-canvas border-hairline text-ink-muted"
               }`}
             >
               <span>Hands-Free VAD</span>
               <span
                 className={`h-2 w-2 rounded-full ${
-                  settings.vad_enabled ? "bg-emerald-600 dark:bg-emerald-400" : "bg-ink-faint"
+                  settings.vad_enabled ? "bg-go" : "bg-ink-faint"
                 }`}
               />
             </button>
@@ -1720,7 +1720,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
 
           {/* Speech Rate Slider (0.8x - 1.4x) */}
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between text-1xs">
               <span className="text-ink-muted font-medium">Speech Rate</span>
               <span className="font-mono font-semibold text-accent">
                 {(settings.speech_rate || 1.0).toFixed(2)}x
@@ -1737,14 +1737,14 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
               }
               className="w-full accent-accent cursor-pointer"
             />
-            <div className="flex justify-between text-[9px] text-ink-faint font-mono">
+            <div className="flex justify-between text-2xs text-ink-faint font-mono">
               <span>0.8x</span>
               <span>1.0x</span>
               <span>1.4x</span>
             </div>
           </div>
 
-          <p className="text-[10px] text-ink-faint pt-2 border-t border-hairline leading-relaxed">
+          <p className="text-2xs text-ink-faint pt-2 border-t border-hairline leading-relaxed">
             Tip: Hold{" "}
             <kbd className="px-1.5 py-0.5 rounded bg-elevated border border-hairline text-ink font-mono">
               Alt

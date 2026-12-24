@@ -5,7 +5,7 @@ export type NavView =
   | "review"
   | "recall"
   | "notes"
-  | "dashboard"
+  | "home"
   | "reminders"
   | "settings";
 

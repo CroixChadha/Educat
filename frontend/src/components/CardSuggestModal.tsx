@@ -10,7 +10,7 @@ import {
   RefreshCw,
   Sparkles,
   X,
-} from "lucide-react";
+} from "./icons";
 import { api } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
 import type {
@@ -40,21 +40,21 @@ const SUGGESTION_KIND_META: Record<
   explain: {
     label: "Explain",
     badgeClass:
-      "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-600/25 dark:border-sky-400/30",
+      "bg-go-soft text-go-ink border-ink/25",
   },
   predict: {
     label: "Predict",
     badgeClass:
-      "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-600/25 dark:border-violet-400/35",
+      "bg-learn-soft text-learn-ink border-ink/25",
   },
   contrast: {
     label: "Contrast",
     badgeClass:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-600/25 dark:border-emerald-400/30",
+      "bg-go-soft text-go-ink border-ink/25",
   },
   blank_page: {
     label: "Blank-Page Recall",
-    badgeClass: "bg-accent/10 text-accent border-accent/35",
+    badgeClass: "bg-pick-soft text-accent border-accent/35",
   },
 };
 
@@ -233,7 +233,7 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-hairline bg-sidebar/60">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-xl bg-pick-soft border border-accent/25 flex items-center justify-center shrink-0">
               <Brain className="h-4 w-4 text-accent" />
             </div>
             <div className="min-w-0">
@@ -243,7 +243,7 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
               >
                 Self-Writing Recall Cards
               </h3>
-              <p className="text-[11px] text-ink-muted truncate">
+              <p className="text-1xs text-ink-muted truncate">
                 {conceptTitle && conceptOptions.length < 2 ? `For "${conceptTitle}" · ` : ""}
                 Accept the prompts worth remembering in your 5-minute deck
               </p>
@@ -255,7 +255,7 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
             onClick={onClose}
             disabled={acceptingAll}
             aria-label="Close card suggestions"
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated disabled:opacity-40 transition-colors"
+            className="btn-icon p-1.5 disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
@@ -270,20 +270,20 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
                 <p className="text-xs font-medium text-ink">
                   {activeProviderName} is drafting targeted recall cards…
                 </p>
-                <p className="text-[11px] text-ink-faint mt-0.5">
+                <p className="text-1xs text-ink-faint mt-0.5">
                   Using your notes, your misconceptions, and what you just worked on.
                 </p>
               </div>
             </div>
           ) : error ? (
-            <div className="rounded-xl border border-rose-600/30 dark:border-rose-400/35 bg-rose-500/10 p-4 space-y-3">
-              <p role="alert" className="text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+            <div className="rounded-xl border border-ink/25 bg-alert-soft p-4 space-y-3">
+              <p role="alert" className="text-xs text-alert-ink leading-relaxed">
                 {error}
               </p>
               <button
                 type="button"
                 onClick={() => void fetchSuggestions(provider)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors"
+                className="btn-second inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Try again
@@ -300,7 +300,7 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
           ) : (
             <>
               {response?.generator === "offline" && (
-                <div className="rounded-xl border border-hairline bg-sidebar/70 px-3.5 py-2 text-[11px] text-ink-muted">
+                <div className="rounded-xl border border-hairline bg-sidebar/70 px-3.5 py-2 text-1xs text-ink-muted">
                   Drafted offline using the deterministic template generator.
                 </div>
               )}
@@ -317,19 +317,19 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
                       key={`${item.kind}-${idx}`}
                       className={`rounded-2xl border p-4 space-y-3 transition-colors ${
                         isAccepted
-                          ? "bg-emerald-500/5 border-emerald-600/30 dark:border-emerald-400/35"
+                          ? "bg-go-soft border-ink/25"
                           : "bg-canvas border-hairline"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badgeClass}`}
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-semibold border ${meta.badgeClass}`}
                         >
                           {meta.label}
                         </span>
 
                         {isAccepted ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-600/30 dark:border-emerald-400/35">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-1xs font-semibold bg-go-soft text-go-ink border border-ink/25">
                             <Check className="h-3 w-3" />
                             Added ✓
                           </span>
@@ -338,7 +338,7 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
                             type="button"
                             disabled={isSaving || acceptingAll}
                             onClick={() => void handleAcceptOne(idx, item)}
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors"
+                            className="btn-main inline-flex items-center gap-1 px-3 py-1 text-1xs font-semibold disabled:opacity-50"
                           >
                             {isSaving ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -360,7 +360,7 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
                           onClick={() =>
                             setExpandedKeys((prev) => ({ ...prev, [idx]: !prev[idx] }))
                           }
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted hover:text-ink transition-colors"
+                          className="inline-flex items-center gap-1 text-1xs font-medium text-ink-muted hover:text-ink transition-colors"
                         >
                           {keyExpanded ? (
                             <ChevronUp className="h-3.5 w-3.5" />
@@ -388,13 +388,13 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-hairline bg-sidebar/60">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             {conceptOptions.length > 1 && (
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted min-w-0">
+              <label className="inline-flex items-center gap-1.5 text-1xs text-ink-muted min-w-0">
                 <span className="shrink-0">Concept</span>
                 <select
                   value={conceptId}
                   disabled={loading || acceptingAll}
                   onChange={(e) => setConceptId(e.target.value)}
-                  className="min-w-0 max-w-[190px] rounded-lg bg-canvas border border-hairline px-2 py-1 text-[11px] text-ink focus:outline-none focus:border-accent"
+                  className="min-w-0 max-w-[190px] rounded-lg bg-canvas border border-hairline px-2 py-1 text-1xs text-ink focus:outline-none focus:border-accent"
                 >
                   {conceptOptions.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -404,13 +404,13 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
                 </select>
               </label>
             )}
-            <label className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted min-w-0">
+            <label className="inline-flex items-center gap-1.5 text-1xs text-ink-muted min-w-0">
               <span className="shrink-0">Model</span>
               <select
                 value={provider}
                 disabled={loading || acceptingAll}
                 onChange={(e) => setProvider(e.target.value)}
-                className="min-w-0 max-w-[190px] rounded-lg bg-canvas border border-hairline px-2 py-1 text-[11px] text-ink focus:outline-none focus:border-accent"
+                className="min-w-0 max-w-[190px] rounded-lg bg-canvas border border-hairline px-2 py-1 text-1xs text-ink focus:outline-none focus:border-accent"
               >
                 {providers
                   .filter((p) => p.available || p.id === provider)
@@ -428,7 +428,7 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
               disabled={loading || acceptingAll}
               onClick={() => void fetchSuggestions(provider)}
               title="Draft a fresh set of cards"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-card hover:bg-elevated text-ink-muted hover:text-ink border border-hairline disabled:opacity-40 transition-colors"
+              className="btn-second inline-flex items-center gap-1 px-2.5 py-1 text-1xs font-medium disabled:opacity-40"
             >
               <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
               Redraft
@@ -441,7 +441,7 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
                 type="button"
                 disabled={loading || acceptingAll}
                 onClick={() => void handleAcceptAll()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent/90 text-accent-fg shadow-sm disabled:opacity-50 transition-colors"
+                className="btn-main inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
               >
                 {acceptingAll ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -456,7 +456,7 @@ const CardSuggestDialog: React.FC<Omit<CardSuggestModalProps, "open">> = ({
               type="button"
               disabled={acceptingAll}
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors"
+              className="btn-second px-3.5 py-1.5 text-xs font-medium"
             >
               {acceptedCount > 0 && remainingCount === 0 ? "Done" : "Close"}
             </button>
