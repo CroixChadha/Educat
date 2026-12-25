@@ -18,7 +18,6 @@ import { NotesView } from "./views/NotesView";
 import { RecallView } from "./views/RecallView";
 import { RemindersView } from "./views/RemindersView";
 import { ReviewArenaView } from "./views/ReviewArenaView";
-import { RoadmapView } from "./views/RoadmapView";
 import { SettingsView } from "./views/SettingsView";
 import { StudyWorkspace } from "./views/StudyWorkspace";
 import { TopicsView } from "./views/TopicsView";
@@ -224,7 +223,6 @@ export const App: React.FC = () => {
           >
             {activeView === "home" && <HomeView />}
             {activeView === "topics" && <TopicsView />}
-            {activeView === "roadmap" && <RoadmapView />}
             {activeView === "study" && <StudyWorkspace />}
             {activeView === "review" && <ReviewArenaView />}
             {activeView === "recall" && <RecallView />}

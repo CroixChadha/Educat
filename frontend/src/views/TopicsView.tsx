@@ -1,379 +1,192 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  ArrowRight,
-  Cpu,
-  FolderKanban,
-  GitBranch,
-  Loader2,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from "../components/icons";
+import { GitBranch, List, Loader2, Plus } from "../components/icons";
+import { api } from "../api/client";
+import { Segments } from "../components/Segments";
+import { Square } from "../components/topics/ConceptMark";
+import { ConceptPanel } from "../components/topics/ConceptPanel";
+import { TopicList } from "../components/topics/TopicList";
+import { TopicMap } from "../components/topics/TopicMap";
+import { TopicShelf } from "../components/topics/TopicShelf";
 import { useAppStore } from "../stores/useAppStore";
-import type { TopicSummary } from "../types/api";
-import { formatRelativeTime, providerName } from "../utils/format";
+import type { BlindSpot, BossFight, Exercise, TopicDetail } from "../types/api";
+import { PLACES, placeConcepts, type Place } from "../utils/topicMap";
 
+const PLACE_ORDER: Place[] = ["learned", "next", "ready", "later"];
+
+/** One topic at a time: its map or list, the picked concept, and what's been made along the way.
+ *  Switching, making, exporting and deleting topics is in the bar above (ScreenBar). */
 export const TopicsView: React.FC = () => {
   const {
+    activeTopic,
+    backendConnected,
+    bootstrapped,
+    loadingTopic,
     topics,
-    providers,
-    activeTopicId,
-    selectTopic,
-    setActiveView,
+    regenerateActiveRoadmap,
     setNewTopicModalOpen,
-    deleteTopic,
-    pushToast,
   } = useAppStore();
 
-  const [query, setQuery] = useState("");
-  const [pendingDeleteTopic, setPendingDeleteTopic] =
-    useState<TopicSummary | null>(null);
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    if (!pendingDeleteTopic) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !deleting) {
-        setPendingDeleteTopic(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [pendingDeleteTopic, deleting]);
-
-  const filteredTopics = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return topics;
-    return topics.filter(
-      (topic) =>
-        topic.title.toLowerCase().includes(trimmed) ||
-        topic.goal.toLowerCase().includes(trimmed) ||
-        topic.provider.toLowerCase().includes(trimmed)
+  if (activeTopic && activeTopic.concepts.length > 0) {
+    return <OpenTopic key={activeTopic.id} topic={activeTopic} />;
+  }
+  if (!bootstrapped || loadingTopic) {
+    return (
+      <div role="status" className="h-full grid place-content-center justify-items-center gap-4 bg-sidebar">
+        <Loader2 className="h-9 w-9" />
+        <span className={activeTopic ? "text-[16px]" : "sr-only"}>
+          {activeTopic ? "Drawing your map. This can take a few minutes." : "Loading"}
+        </span>
+      </div>
     );
-  }, [topics, query]);
+  }
+  if (activeTopic) {
+    return (
+      <Empty
+        title="This topic has no map yet"
+        text="Your model can draw one from the topic’s name and goal."
+        action="Draw the map"
+        icon={GitBranch}
+        onClick={() => void regenerateActiveRoadmap()}
+      />
+    );
+  }
+  // The banner above says what is wrong; don't also claim there are no topics
+  if (!backendConnected || topics.length > 0) return null;
+  return (
+    <Empty
+      title="What do you want to learn?"
+      text="Name a topic and what you want to be able to do. Educat turns it into a map of concepts, then teaches, quizzes and gives you labs on each one."
+      action="New topic"
+      icon={Plus}
+      onClick={() => setNewTopicModalOpen(true)}
+    />
+  );
+};
 
-  const handleOpenView = (topicId: string, view: "roadmap" | "study") => {
-    void selectTopic(topicId, { keepView: true }).then(() => {
-      setActiveView(view);
-    });
+const Empty: React.FC<{
+  title: string;
+  text: string;
+  action: string;
+  icon: React.ComponentType<{ className?: string }>;
+  onClick: () => void;
+}> = ({ title, text, action, icon: Icon, onClick }) => (
+  <div className="h-full p-8 flex flex-col items-center justify-center gap-3 bg-sidebar text-center">
+    <h1 className="font-editorial text-[30px] font-[650] leading-tight tracking-[-0.024em]">{title}</h1>
+    <p className="max-w-[56ch] text-[16.5px] leading-normal">{text}</p>
+    <button type="button" onClick={onClick} className="btn-main btn-lg mt-3">
+      <Icon className="h-5 w-5" />
+      {action}
+    </button>
+  </div>
+);
+
+const OpenTopic: React.FC<{ topic: TopicDetail }> = ({ topic }) => {
+  const { activeConceptId, exercises, sessions, openLabStarter } = useAppStore();
+  const [view, setView] = useState<"map" | "list">("map");
+  const [filter, setFilter] = useState<Place | null>(null);
+  // Looking around the map doesn't change the lesson "Continue" and Learn open
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [blindSpots, setBlindSpots] = useState<BlindSpot[]>([]);
+  const [fights, setFights] = useState<BossFight[]>([]);
+  const [labs, setLabs] = useState<Exercise[] | null>(null);
+
+  // The topic is replaced whenever mastery changes, so all of this stays current
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .listBlindSpots(topic.id)
+      .then((list) => !cancelled && setBlindSpots(list))
+      .catch(() => undefined);
+    api
+      .listBossFights(topic.id)
+      .then((list) => !cancelled && setFights(list))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [topic]);
+
+  // `exercises` changes when a lab finishes being written while this screen is open
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .listTopicExercises(topic.id)
+      .then((list) => !cancelled && setLabs(list))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [topic, exercises]);
+
+  const places = useMemo(
+    () => placeConcepts(topic, activeConceptId, sessions),
+    [topic, activeConceptId, sessions]
+  );
+  const spots = useMemo(() => new Set(blindSpots.map((b) => b.concept_id)), [blindSpots]);
+
+  const find = (id: string | null) => topic.concepts.find((c) => c.id === id);
+  const picked =
+    find(pickedId) ??
+    find(activeConceptId) ??
+    topic.concepts.find((c) => places.get(c.id) === "next") ??
+    topic.concepts[0];
+
+  // A boss fight is started from any concept in its module
+  const startFight = (fight: BossFight) => {
+    const concept = topic.concepts.find((c) => fight.concept_ids.includes(c.id));
+    if (concept) void openLabStarter(concept.id, "boss");
   };
 
-  const handleConfirmDelete = async () => {
-    if (!pendingDeleteTopic || deleting) return;
-    setDeleting(true);
-    try {
-      await deleteTopic(pendingDeleteTopic.id);
-      setPendingDeleteTopic(null);
-    } catch (err) {
-      pushToast({
-        kind: "error",
-        title: "Failed to delete topic",
-        description: err instanceof Error ? err.message : "Unknown error",
-      });
-    } finally {
-      setDeleting(false);
-    }
-  };
+  const shared = { topic, places, blindSpots: spots, filter, pickedId: picked.id, onPick: setPickedId };
 
   return (
-    <div
-      className="h-full overflow-y-auto bg-canvas p-6 lg:p-8"
-    >
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header */}
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-ink tracking-tight">
-              Topics &amp; Projects
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-ink-muted max-w-2xl leading-relaxed">
-              Manage all your learning roadmaps, jump back into any subject, or
-              start a new track.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 shrink-0">
-            {topics.length > 0 && (
-              <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-faint" />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter topics..."
-                  aria-label="Filter topics"
-                  className="w-full rounded-xl bg-card border border-hairline pl-9 pr-8 py-2 text-xs text-ink placeholder:text-ink-faint focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 shadow-sm transition-shadow"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => setQuery("")}
-                    aria-label="Clear filter"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-ink-faint hover:text-ink transition-colors"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setNewTopicModalOpen(true)}
-              className="btn-main inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium shrink-0"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              New Topic
-            </button>
-          </div>
-        </header>
-
-        {/* Empty State vs. Topic Cards Grid */}
-        {topics.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-hairline bg-card p-12 text-center shadow-sm">
-            <div className="h-12 w-12 rounded-2xl bg-pick-soft border border-accent/25 flex items-center justify-center mx-auto mb-4">
-              <FolderKanban className="h-6 w-6 text-accent" />
-            </div>
-            <h2 className="font-editorial text-xl font-semibold text-ink tracking-tight">
-              No learning topics yet
-            </h2>
-            <p className="mt-1.5 text-xs text-ink-muted max-w-md mx-auto leading-relaxed">
-              Create your first subject to synthesize a structured prerequisite
-              DAG, AI tutoring sessions, personal notes, and hands-on coding
-              labs.
-            </p>
-            <button
-              type="button"
-              onClick={() => setNewTopicModalOpen(true)}
-              className="btn-main mt-5 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Create Your First Topic
-            </button>
-          </div>
-        ) : filteredTopics.length === 0 ? (
-          <div className="rounded-2xl border border-hairline bg-card p-10 text-center shadow-sm">
-            <p className="font-editorial text-base font-semibold text-ink">
-              No topics match &ldquo;{query.trim()}&rdquo;
-            </p>
-            <p className="mt-1 text-xs text-ink-muted">
-              Try a different keyword or clear your search filter.
-            </p>
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="btn-second mt-4 px-3.5 py-1.5 text-xs font-medium"
-            >
-              Clear Filter
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filteredTopics.map((topic) => {
-              const isActive = topic.id === activeTopicId;
-              const pct = Math.min(
-                100,
-                Math.max(0, Math.round(topic.mastery_percent))
-              );
-
-              return (
-                <article
-                  key={topic.id}
-                  className={`rounded-2xl bg-card border shadow-sm p-5 flex flex-col justify-between gap-4 transition-all ${
-                    isActive
-                      ? "border-accent/50 ring-1 ring-accent/20"
-                      : "border-hairline hover:border-accent/35"
-                  }`}
-                >
-                  <div>
-                    {/* Card Top Row */}
-                    <div className="flex items-start justify-between gap-2.5">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="font-editorial text-base font-semibold text-ink leading-snug">
-                            {topic.title}
-                          </h2>
-                          {isActive && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold bg-pick text-accent border border-accent/25 shrink-0">
-                              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                              Active
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <span className="px-2 py-0.5 rounded-full text-1xs font-mono font-semibold bg-learn-soft text-learn-ink border border-ink/25 shrink-0">
-                        {pct}%
-                      </span>
-                    </div>
-
-                    {/* Goal */}
-                    <p className="mt-2 text-xs text-ink-muted line-clamp-2 leading-relaxed">
-                      {topic.goal}
-                    </p>
-
-                    {/* Mastery Progress Bar */}
-                    <div className="mt-4 h-1.5 w-full rounded-full bg-elevated overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-300 bg-accent"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-
-                    {/* Metadata Row */}
-                    <div className="mt-3 flex items-center justify-between gap-2 text-1xs text-ink-faint">
-                      <span>
-                        {topic.mastered_count}/{topic.concept_count} mastered
-                      </span>
-                      <span className="truncate">
-                        Studied {formatRelativeTime(topic.last_studied_at)}
-                      </span>
-                    </div>
-
-                    {/* Provider Pill */}
-                    <div className="mt-2.5 flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-2xs font-medium bg-elevated text-ink-muted border border-hairline">
-                        <Cpu className="h-3 w-3 text-accent" />
-                        {providerName(providers, topic.provider)}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Card Action Footer */}
-                  <div className="flex items-center gap-2 pt-3 border-t border-hairline">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenView(topic.id, "roadmap")}
-                      className="btn-second flex-[1.5] whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium"
-                    >
-                      <GitBranch className="h-3.5 w-3.5 shrink-0" />
-                      Open Roadmap
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleOpenView(topic.id, "study")}
-                      className="btn-main flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-medium"
-                    >
-                      Study
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPendingDeleteTopic(topic)}
-                      title={`Delete ${topic.title}`}
-                      aria-label={`Delete ${topic.title}`}
-                      className="p-1.5 rounded-xl text-ink-faint hover:text-alert-ink hover:bg-alert-soft border border-transparent hover:border-ink/25 transition-colors shrink-0"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Delete Topic Confirmation Modal */}
-      {pendingDeleteTopic && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 dark:bg-black/70 backdrop-blur-sm p-4"
-          onClick={() => {
-            if (!deleting) setPendingDeleteTopic(null);
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-topic-modal-title"
-            className="w-full max-w-md rounded-2xl bg-card border border-hairline shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-hairline bg-sidebar/50">
-              <div className="flex items-center gap-2.5">
-                <div className="h-8 w-8 rounded-xl bg-alert-soft border border-ink/25 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="h-4 w-4 text-alert-ink" />
-                </div>
-                <div>
-                  <h3
-                    id="delete-topic-modal-title"
-                    className="font-editorial text-base font-semibold text-ink"
-                  >
-                    Delete Topic Permanently
-                  </h3>
-                  <p className="text-1xs text-ink-muted">
-                    This action cannot be undone
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setPendingDeleteTopic(null)}
-                aria-label="Close modal"
-                className="btn-icon p-1.5 disabled:opacity-50"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4">
-              <p className="text-xs text-ink leading-relaxed">
-                Are you sure you want to permanently delete{" "}
-                <span className="font-semibold text-ink">
-                  &ldquo;{pendingDeleteTopic.title}&rdquo;
-                </span>
-                ?
-              </p>
-
-              <div className="rounded-xl bg-alert-soft border border-ink/25 p-3.5 text-xs text-alert-ink space-y-1.5">
-                <p className="font-medium">
-                  Deleting removes everything tied to this topic:
-                </p>
-                <ul className="list-disc pl-4 space-y-0.5 text-1xs text-alert-ink">
-                  <li>Roadmap modules, concepts, and mastery progress</li>
-                  <li>Tutor chat sessions and message history</li>
-                  <li>Personal notes, misconceptions, and saved resources</li>
-                  <li>Topic reminders and local lab workspace files on disk</li>
-                </ul>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-1">
+    <div className="h-full flex text-ink">
+      <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-h-0 pt-3.5 flex flex-col gap-3 bg-sidebar">
+          <div className="shrink-0 px-7 max-[1180px]:px-5 flex flex-wrap items-center justify-between gap-2">
+            <div role="group" aria-label="Show only" className="flex flex-wrap gap-[7px]">
+              {PLACE_ORDER.map((place) => (
                 <button
+                  key={place}
                   type="button"
-                  disabled={deleting}
-                  onClick={() => setPendingDeleteTopic(null)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-ink-muted hover:text-ink hover:bg-elevated disabled:opacity-50 transition-colors"
+                  aria-pressed={filter === place}
+                  onClick={() => setFilter(filter === place ? null : place)}
+                  className="btn-tool bg-canvas max-[1180px]:!px-[9px] max-[1180px]:!text-[14.5px] max-[1180px]:!gap-[7px]"
                 >
-                  Cancel
+                  <Square className={PLACES[place].square} />
+                  {PLACES[place].label}
+                  <span className="font-mono text-[13.5px]">
+                    {[...places.values()].filter((p) => p === place).length}
+                  </span>
                 </button>
-                <button
-                  type="button"
-                  disabled={deleting}
-                  onClick={() => void handleConfirmDelete()}
-                  className="btn-second btn-danger inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium disabled:opacity-50"
-                >
-                  {deleting ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Deleting…
-                    </>
-                  ) : (
-                    <>
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Delete Permanently
-                    </>
-                  )}
-                </button>
-              </div>
+              ))}
             </div>
+            <Segments
+              label="Show as"
+              options={[
+                { id: "map", name: "Map", icon: GitBranch },
+                { id: "list", name: "List", icon: List },
+              ]}
+              value={view}
+              onChange={setView}
+            />
           </div>
+          {view === "map" ? (
+            <TopicMap {...shared} fights={fights} onFight={startFight} />
+          ) : (
+            <TopicList {...shared} />
+          )}
         </div>
-      )}
+        <TopicShelf labs={labs} fights={fights} onFight={startFight} />
+      </div>
+      <ConceptPanel
+        topic={topic}
+        concept={picked}
+        place={places.get(picked.id) ?? "later"}
+        places={places}
+        blindSpot={blindSpots.find((b) => b.concept_id === picked.id)}
+        onPick={setPickedId}
+      />
     </div>
   );
 };

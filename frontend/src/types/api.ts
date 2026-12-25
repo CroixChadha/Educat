@@ -1,6 +1,5 @@
 export type NavView =
   | "topics"
-  | "roadmap"
   | "study"
   | "review"
   | "recall"
@@ -127,6 +126,25 @@ export interface BlindSpot {
   evidence_level: MasteryLevel;
   mastery_source: "evidence" | "self";
   reasons: string[];
+}
+
+/** One piece of evidence about a concept. What `detail` holds depends on the source. */
+export interface MasteryEvent {
+  id: string;
+  concept_id: string;
+  source:
+    | "lab_pass"
+    | "lab_fail"
+    | "hint_used"
+    | "check"
+    | "recall"
+    | "misconception_logged"
+    | "misconception_resolved"
+    | "self_assessed";
+  outcome: "positive" | "negative" | "neutral";
+  score: number | null;
+  detail: { kind?: string; hints_used?: number; level?: number; reopened?: boolean; reopened_by_trap?: boolean };
+  created_at: string;
 }
 
 export interface PrerequisiteStatus {

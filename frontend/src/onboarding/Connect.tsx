@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, Code2, Layers, Monitor, Network, RotateCcw } from "../components/icons";
 import { api } from "../api/client";
 import type { ModelEndpointCreate, SSHTunnel } from "../types/api";
-import { CommandLine, Labeled, Place, Segments, Step, Waiting, Way } from "./parts";
+import { Segments } from "../components/Segments";
+import { CommandLine, Labeled, Place, Step, Waiting, Way } from "./parts";
 import { useOnboarding, type Choice } from "./store";
 import { CLI_APPS, OLLAMA_URL, useFound, type CliApp } from "./useFound";
 

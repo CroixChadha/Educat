@@ -41,6 +41,21 @@ async def list_concept_exercises(
     return [ExerciseOut(**row_to_exercise(r)) for r in await cur.fetchall()]
 
 
+@router.get("/topics/{topic_id}/exercises", response_model=list[ExerciseOut])
+async def list_topic_exercises(
+    topic_id: str,
+    db: aiosqlite.Connection = Depends(get_db),
+) -> list[ExerciseOut]:
+    t_cur = await db.execute("SELECT 1 FROM topics WHERE id = ?", (topic_id,))
+    if await t_cur.fetchone() is None:
+        raise HTTPException(status_code=404, detail="Topic not found.")
+    cur = await db.execute(
+        "SELECT * FROM exercises WHERE topic_id = ? ORDER BY created_at DESC",
+        (topic_id,),
+    )
+    return [ExerciseOut(**row_to_exercise(r)) for r in await cur.fetchall()]
+
+
 @router.post("/concepts/{concept_id}/exercises/scaffold", response_model=ExerciseOut)
 async def scaffold_exercise(
     concept_id: str,

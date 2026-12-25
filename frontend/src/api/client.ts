@@ -56,6 +56,7 @@ import type {
   LabKind,
   LabLanguage,
   LabSolution,
+  MasteryEvent,
   ConceptCheck,
   ContextEstimate,
   PrerequisiteStatus,
@@ -269,10 +270,14 @@ export const api = {
     }),
   listBlindSpots: (topicId: string) =>
     request<BlindSpot[]>(`/api/topics/${encodeURIComponent(topicId)}/blind-spots`),
+  listEvidence: (conceptId: string) =>
+    request<MasteryEvent[]>(`/api/concepts/${encodeURIComponent(conceptId)}/evidence`),
   getPrerequisiteStatus: (conceptId: string) =>
     request<PrerequisiteStatus>(`/api/concepts/${encodeURIComponent(conceptId)}/prerequisites`),
 
   // Hands-On Labs
+  listTopicExercises: (topicId: string) =>
+    request<Exercise[]>(`/api/topics/${encodeURIComponent(topicId)}/exercises`),
   listConceptExercises: (conceptId: string) =>
     request<Exercise[]>(`/api/concepts/${encodeURIComponent(conceptId)}/exercises`),
   scaffoldExercise: (

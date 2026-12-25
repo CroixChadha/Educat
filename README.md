@@ -9,7 +9,7 @@ Unlike standard coding assistants that optimize for finishing tasks *for* you, *
 ## Core Capabilities
 
 ### Phase 1 — Core Learning App
-- **Prerequisite DAG Roadmaps:** Generates progressive 3-module concept graphs (`Foundations` → `Core Mechanics` → `Applied Mastery`) rendered interactively with React Flow and tracked in SQLite (`unseen` → `exposed` → `practicing` → `mastered`).
+- **Prerequisite DAG Roadmaps:** Generates progressive 3-module concept graphs (`Foundations` → `Core Mechanics` → `Applied Mastery`) shown as a map with a column per module and tracked in SQLite (`unseen` → `exposed` → `practicing` → `mastered`).
 - **Four Enforced Pedagogical Tutor Modes:**
   - `explain` — Crisp mental models, minimal concrete example, common pitfall, and check-for-understanding question.
   - `socratic` — Guided inquiry that never dumps full solutions.
@@ -104,7 +104,7 @@ which claude gemini codex uv node npm
 ```text
 Educat/
 ├── backend/          # FastAPI + SQLite (WAL + FTS5) + Pedagogical Engine + CLI Adapters + learning-mcp
-├── frontend/         # React 18 + TypeScript + Vite + Tailwind + Zustand + React Flow + Monaco Editor
+├── frontend/         # React 18 + TypeScript + Vite + Tailwind + Zustand + Monaco Editor
 ├── desktop/          # Electron 34 shell (macOS Menu Bar tray, Notification Center, mic perms)
 │   ├── main.js       # Backend process-group lifecycle, tray, notifications, sleep/wake & WS /ws/events
 │   ├── preload.js    # contextBridge API (window.learningDesktop)
