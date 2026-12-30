@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Bug, FlaskConical, Loader2, Lock, Swords } from "./icons";
+import { ArrowRight, Bug, ChevronDown, FlaskConical, Loader2, Lock, Swords } from "./icons";
 import { api } from "../api/client";
 import { useAppStore } from "../stores/useAppStore";
 import type { BossFight, LabKind, LabLanguage } from "../types/api";
@@ -50,13 +50,13 @@ export const LabStarter: React.FC<{
       kind: "concept",
       icon: FlaskConical,
       title: "Lab for this concept",
-      text: `Build a small piece of ${concept?.title ?? "this concept"} yourself, guided by tests.`,
+      text: "Build a small piece of it yourself, guided by tests.",
     },
     {
       kind: "debug",
       icon: Bug,
       title: "Break my code",
-      text: "A working project with one or two bugs planted in it. You get the symptom; find the cause.",
+      text: "A working project with a bug or two hidden in it. You see what goes wrong; find the cause.",
     },
   ];
   if (fight) {
@@ -77,42 +77,42 @@ export const LabStarter: React.FC<{
     return (
       <Panel>
         {running ? (
-          <div role="status" aria-live="polite" className="space-y-3">
-            <p className="flex items-center gap-2.5 text-sm font-semibold text-ink">
-              <Loader2 className="h-4 w-4 animate-spin text-accent shrink-0" />
+          <div role="status" aria-live="polite" className="flex flex-col gap-4">
+            <h2 className={TITLE}>
               {labJob.status === "checking"
-                ? "Checking that the lab is fair…"
-                : `${labJob.provider_name} is ${retrying ? "fixing" : "writing"} your lab…`}
-            </p>
-            <p className="text-xs text-ink-muted leading-relaxed">
+                ? "Checking that the lab is fair"
+                : `${labJob.provider_name} is ${retrying ? "fixing" : "writing"} your lab`}
+            </h2>
+            <Loader2 className="h-9 w-9" />
+            <p className={TEXT}>
               {retrying
-                ? `Version ${labJob.attempt - 1} had a problem, so it wasn't shown to you. This is version ${labJob.attempt} of up to ${labJob.max_attempts}.`
-                : "Before you see it, its hidden solution has to pass every test and the starter code has to fail. This can take a few minutes on a local model. You can keep studying; it won't be lost."}
+                ? `Version ${labJob.attempt - 1} had a problem, so it wasn’t shown to you. This is version ${labJob.attempt} of up to ${labJob.max_attempts}.`
+                : "Before you see it, its hidden solution has to pass every test and the starter code has to fail. This can take a few minutes on a local model. You can keep studying; it won’t be lost."}
             </p>
-            <div className="flex items-center gap-2 pt-1">
-              <button type="button" onClick={() => void cancelLab()} className={SECONDARY}>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button type="button" onClick={() => void cancelLab()} className="btn-second btn-lg">
                 Cancel
               </button>
               {onBack && (
-                <button type="button" onClick={onBack} className={SECONDARY}>
+                <button type="button" onClick={onBack} className={PLAIN}>
                   Back to my lab
                 </button>
               )}
             </div>
           </div>
         ) : (
-          <div role="alert" className="space-y-3">
-            <p className="text-sm font-semibold text-ink">No lab this time</p>
-            <p className="text-xs text-ink-muted leading-relaxed">{labJob.error}</p>
+          <div role="alert" className="flex flex-col gap-4">
+            <h2 className={TITLE}>No lab this time</h2>
+            <p className={TEXT}>{labJob.error}</p>
             {labJob.problem && (
-              <details className="text-xs text-ink-muted">
-                <summary className="cursor-pointer">What was wrong with the last version</summary>
-                <pre className="mt-2 max-h-48 overflow-auto rounded-xl border border-hairline bg-canvas p-3 text-1xs font-mono whitespace-pre-wrap break-words">
+              <details className="text-[15px]">
+                <summary className="cursor-pointer font-semibold">What was wrong with the last version</summary>
+                <pre className="mt-2 max-h-48 overflow-auto rounded-lg border border-hairline bg-canvas p-3 text-[14px] font-mono whitespace-pre-wrap break-words">
                   {labJob.problem}
                 </pre>
               </details>
             )}
-            <button type="button" onClick={dismissLabJob} className={PRIMARY}>
+            <button type="button" onClick={dismissLabJob} className="btn-main btn-lg self-start">
               Choose again
             </button>
           </div>
@@ -123,83 +123,61 @@ export const LabStarter: React.FC<{
 
   return (
     <Panel>
-      <h4 className="font-editorial text-lg font-semibold text-ink">
-        Start a lab{concept ? ` on ${concept.title}` : ""}
-      </h4>
-
-      <fieldset className="mt-4 rounded-2xl border border-hairline bg-card divide-y divide-hairline overflow-hidden">
-        <legend className="sr-only">Kind of lab</legend>
-        {options.map((option) => {
-          const Icon = option.icon;
-          const isSelected = selected === option.kind;
-          return (
-            <label
-              key={option.kind}
-              className={`flex items-start gap-3 px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-accent ${
-                option.locked
-                  ? "cursor-not-allowed"
-                  : isSelected
-                    ? "bg-pick-soft cursor-pointer"
-                    : "hover:bg-elevated cursor-pointer"
-              }`}
-            >
-              <input
-                type="radio"
-                name="lab-kind"
-                className="sr-only"
-                checked={isSelected}
-                disabled={option.locked}
-                onChange={() => setKind(option.kind)}
-              />
-              <Icon
-                className={`h-4 w-4 mt-0.5 shrink-0 ${isSelected ? "text-accent" : "text-ink-muted"}`}
-              />
-              <span>
-                <span
-                  className={`block text-xs font-semibold ${option.locked ? "text-ink-muted" : "text-ink"}`}
-                >
-                  {option.title}
-                </span>
-                <span className="block mt-0.5 text-xs text-ink-muted leading-relaxed">
-                  {option.text}
-                </span>
-              </span>
-            </label>
-          );
-        })}
-      </fieldset>
-
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <label className="text-xs text-ink-muted space-y-1">
-          <span className="block">Language</span>
-          <select
-            value={language}
-            onChange={(e) => onLanguageChange(e.target.value as LabLanguage)}
-            className={SELECT}
-          >
-            {LAB_LANGUAGES.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-xs text-ink-muted space-y-1 min-w-0">
-          <span className="block">Written by</span>
-          <select value={writer} onChange={(e) => setWriter(e.target.value)} className={SELECT}>
-            <option value="">Automatic (from Settings)</option>
-            {providers
-              .filter((p) => p.available)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-          </select>
-        </label>
+      <div className="flex flex-col gap-1.5">
+        <h2 className={TITLE}>Start a lab</h2>
+        <p className={TEXT}>
+          Your model writes it for {concept ? concept.title : "this concept"}. The app checks that it’s fair
+          before you see it.
+        </p>
       </div>
 
-      <div className="mt-5 flex items-center gap-3 flex-wrap">
+      <fieldset className="flex flex-col gap-2">
+        <legend className="sr-only">Kind of lab</legend>
+        {options.map(({ kind: id, icon: Icon, title, text, locked }) => (
+          <label
+            key={id}
+            className={`lab-choice ${locked ? "cursor-not-allowed border-dashed" : "cursor-pointer"} ${
+              selected === id ? "bg-pick !border-ink/60" : locked ? "" : "bg-canvas hover:border-ink/60"
+            }`}
+          >
+            <input
+              type="radio"
+              name="lab-kind"
+              className="sr-only"
+              checked={selected === id}
+              disabled={locked}
+              onChange={() => setKind(id)}
+            />
+            <Icon className="h-[26px] w-[26px] shrink-0" />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-[16.5px] font-[650] leading-snug">{title}</span>
+              <span className="text-[15px] leading-snug">{text}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Pick label="Language" value={language} onChange={(value) => onLanguageChange(value as LabLanguage)}>
+          {LAB_LANGUAGES.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.label}
+            </option>
+          ))}
+        </Pick>
+        <Pick label="Written by" value={writer} onChange={setWriter}>
+          <option value="">Automatic</option>
+          {providers
+            .filter((p) => p.available)
+            .map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+        </Pick>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           disabled={!concept}
@@ -213,12 +191,13 @@ export const LabStarter: React.FC<{
               provider: writer || undefined,
             })
           }
-          className={PRIMARY}
+          className="btn-main btn-lg disabled:opacity-50"
         >
           {selected === "boss" ? "Start the boss fight" : "Write my lab"}
+          <ArrowRight className="h-[18px] w-[18px]" />
         </button>
         {onBack && (
-          <button type="button" onClick={onBack} className={SECONDARY}>
+          <button type="button" onClick={onBack} className="btn-second btn-lg">
             Back to my lab
           </button>
         )}
@@ -226,27 +205,45 @@ export const LabStarter: React.FC<{
           type="button"
           disabled={!concept || warmUpBusy}
           onClick={onWarmUp}
-          title="A general exercise on tidying a list of text. Ready at once, but it doesn't count toward mastery."
-          className="text-xs text-ink-muted hover:text-ink underline underline-offset-2 disabled:opacity-50"
+          title="A general exercise on tidying a list of text. Ready at once, but it doesn’t count toward Learned."
+          className={PLAIN}
         >
-          Just a quick warm-up
+          Quick warm-up
         </button>
       </div>
     </Panel>
   );
 };
 
-const PRIMARY =
-  "btn-main px-4 py-2 text-xs font-semibold disabled:opacity-50";
-const SECONDARY =
-  "px-3.5 py-2 rounded-xl text-xs font-medium bg-card hover:bg-elevated text-ink border border-hairline transition-colors";
-const SELECT =
-  "w-full rounded-xl bg-card border border-hairline px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-accent";
+const TITLE = "font-editorial text-[27px] font-[650] leading-[1.12] tracking-[-0.022em]";
+const TEXT = "text-[16px] leading-normal";
+const PLAIN = "btn-icon min-h-[46px] px-3 text-[16px] font-semibold disabled:opacity-50";
+
+const Pick: React.FC<{
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: React.ReactNode;
+}> = ({ label, value, onChange, children }) => (
+  <label className="min-w-0 flex flex-col gap-1.5 text-[15px] font-semibold">
+    {label}
+    <span className="relative flex items-center">
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="field appearance-none pr-9 font-normal truncate"
+      >
+        {children}
+      </select>
+      <ChevronDown className="absolute right-3 h-[17px] w-[17px] pointer-events-none" />
+    </span>
+  </label>
+);
 
 const Panel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="flex-1 overflow-y-auto bg-canvas">
-    <div className="min-h-full flex items-center justify-center p-6 lg:p-8">
-      <div className="w-full max-w-lg">{children}</div>
+  <div data-tour="lab-head" className="flex-1 min-h-0 overflow-y-auto flex bg-sidebar">
+    <div className="m-auto w-full max-w-[560px] px-7 max-[1180px]:px-5 py-6 flex flex-col gap-[17px]">
+      {children}
     </div>
   </div>
 );

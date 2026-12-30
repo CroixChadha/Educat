@@ -12,7 +12,6 @@ import {
   Square,
   Volume2,
   VolumeX,
-  Wifi,
   WifiOff,
   X,
 } from "./icons";
@@ -1380,50 +1379,29 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
           : "bg-ink-faint/50";
 
   return (
-    <div className="relative shrink-0 px-3.5 py-2.5 border-t border-accent/30 bg-sidebar space-y-2">
-      {/* Main Compact Control Row */}
-      <div className="flex items-center gap-2">
-        {/* Push-to-Talk / Record Toggle Button */}
+    <div className="relative shrink-0 px-6 max-[1180px]:px-4 py-3 flex flex-col gap-2.5 border-t border-hairline bg-sidebar">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={handleToggleMicButton}
           disabled={wsState !== "connected"}
           title={
             isRecording
-              ? "Click to stop & send (or release Alt+Space)"
-              : "Click to talk, or hold Alt+Space (Push-to-Talk)"
+              ? "Click to stop and send, or let go of Alt and Space"
+              : "Click to talk, or hold Alt and Space"
           }
-          className={`relative shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-1xs font-semibold border transition-all disabled:opacity-45 ${
-            isRecording
-              ? "bg-go-soft border-ink/35 text-go-ink shadow-sm"
-              : "bg-accent hover:bg-accent/90 border-accent text-accent-fg shadow-sm"
+          className={`btn-main btn-lg shrink-0 !min-h-[42px] !pt-[7px] !pb-2.5 disabled:opacity-50 ${
+            isRecording ? "!bg-go !text-[#46241a]" : ""
           }`}
         >
-          {isRecording ? (
-            <>
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-go opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-go" />
-              </span>
-              <span>Listening</span>
-            </>
-          ) : micAvailable ? (
-            <>
-              <Mic className="h-3.5 w-3.5" />
-              <span>Talk</span>
-            </>
-          ) : (
-            <>
-              <MicOff className="h-3.5 w-3.5" />
-              <span>No Mic</span>
-            </>
-          )}
+          {micAvailable ? <Mic className="h-[18px] w-[18px]" /> : <MicOff className="h-[18px] w-[18px]" />}
+          {isRecording ? "Listening" : micAvailable ? "Talk" : "No mic"}
         </button>
 
-        {/* Live 14-Bar Waveform Visualizer */}
         <div
-          className="h-7 px-2 rounded-xl bg-card border border-hairline flex items-center gap-[3px] shrink-0"
-          aria-label="Live voice waveform"
+          role="img"
+          aria-label="How loud you are"
+          className="h-[42px] px-2.5 shrink-0 flex items-center gap-[3px] rounded-lg border border-hairline bg-canvas"
         >
           {Array.from({ length: WAVEFORM_BAR_COUNT }).map((_, idx) => (
             <span
@@ -1437,156 +1415,114 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
           ))}
         </div>
 
-        {/* Status / Caption Strip */}
-        <div className="min-w-0 flex-1 flex items-center gap-1.5">
+        <span
+          role="status"
+          title={liveCaption || statusText}
+          className="min-w-0 flex-1 flex items-center gap-2 text-[15px] leading-tight"
+        >
           {wsState === "connecting" || isProcessing ? (
-            <Loader2 className="h-3 w-3 animate-spin text-accent shrink-0" />
-          ) : wsState === "connected" ? (
-            <Wifi className="h-3 w-3 text-go-ink shrink-0" />
+            <Loader2 className="h-[18px] w-[18px] shrink-0" />
           ) : (
-            <WifiOff className="h-3 w-3 text-alert-ink shrink-0" />
+            wsState !== "connected" && <WifiOff className="h-[18px] w-[18px] shrink-0" />
           )}
-          <span className="text-1xs text-ink-muted truncate" title={liveCaption || statusText}>
-            {liveCaption ? `“${liveCaption}”` : statusText}
-          </span>
-        </div>
+          <span className="line-clamp-2">{liveCaption ? `“${liveCaption}”` : statusText}</span>
+        </span>
 
-        {/* Instant Barge-In / Stop Speaking Button */}
         {(isSpeaking || isProcessing) && (
           <button
             type="button"
             onClick={() => stopPlayback(true)}
-            title="Stop speaking immediately (Barge-In)"
-            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-1xs font-semibold bg-alert-soft hover:bg-alert-soft text-alert-ink border border-ink/25 transition-colors"
+            title="Stop talking right away"
+            className="btn-tool shrink-0 bg-canvas"
           >
-            <Square className="h-2.5 w-2.5 fill-current" />
-            <span>Stop</span>
+            <Square className="h-3 w-3 fill-current" />
+            Stop
           </button>
         )}
-
-        {/* Hands-Free VAD Pill */}
-        <button
-          type="button"
-          onClick={() => void handleUpdateSettings({ vad_enabled: !settings.vad_enabled })}
-          title="Toggle Hands-Free Voice Activity Detection (auto barge-in & silence commit)"
-          className={`shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-2xs font-semibold border transition-colors ${
-            settings.vad_enabled
-              ? "bg-go-soft border-ink/25 text-go-ink"
-              : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
-          }`}
-        >
-          <Radio className="h-3 w-3" />
-          <span>VAD</span>
-        </button>
-
-        {/* Auto-Speak Mute Toggle */}
-        <button
-          type="button"
-          onClick={() => void handleUpdateSettings({ auto_speak: !settings.auto_speak })}
-          title={settings.auto_speak ? "Auto-speak ON (click to mute)" : "Auto-speak OFF"}
-          className={`shrink-0 p-1.5 rounded-lg border transition-colors ${
-            settings.auto_speak
-              ? "bg-card border-hairline text-accent hover:bg-elevated"
-              : "bg-card border-hairline text-ink-faint hover:text-ink"
-          }`}
-        >
-          {settings.auto_speak ? (
-            <Volume2 className="h-3.5 w-3.5" />
-          ) : (
-            <VolumeX className="h-3.5 w-3.5" />
-          )}
-        </button>
-
-        {/* Typed Voice Prompt Fallback Toggle */}
-        <button
-          type="button"
-          onClick={() => setShowTextFallback((v) => !v)}
-          title="Type a simulated voice turn"
-          className={`shrink-0 p-1.5 rounded-lg border transition-colors ${
-            showTextFallback
-              ? "bg-pick-soft border-accent/35 text-accent"
-              : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
-          }`}
-        >
-          <Keyboard className="h-3.5 w-3.5" />
-        </button>
-
-        {/* Voice Settings Popover Trigger */}
-        <button
-          ref={gearButtonRef}
-          type="button"
-          onClick={() => setSettingsOpen((v) => !v)}
-          title="Voice & Audio Settings"
-          className={`shrink-0 p-1.5 rounded-lg border transition-colors ${
-            settingsOpen
-              ? "bg-pick-soft border-accent/35 text-accent"
-              : "bg-card border-hairline text-ink-muted hover:text-ink hover:bg-elevated"
-          }`}
-        >
-          <Settings2 className="h-3.5 w-3.5" />
-        </button>
-
-        {/* Close / Disable Speaking Mode */}
         <button
           type="button"
           onClick={() => setEnabled(false)}
-          title="Disable Speaking Mode"
-          className="btn-icon shrink-0 p-1 text-ink-faint"
+          title="Turn voice off"
+          aria-label="Turn voice off"
+          className="btn-icon shrink-0 grid place-items-center h-10 w-10"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Non-blocking Mic Notice or Voice Error */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={settings.vad_enabled}
+          onClick={() => void handleUpdateSettings({ vad_enabled: !settings.vad_enabled })}
+          title="Just talk: it hears when you start and when you’ve finished"
+          className="btn-tool min-h-[38px] bg-canvas"
+        >
+          <Radio className="h-[18px] w-[18px]" />
+          Hands-free
+        </button>
+        <button
+          type="button"
+          aria-pressed={settings.auto_speak}
+          onClick={() => void handleUpdateSettings({ auto_speak: !settings.auto_speak })}
+          title="Read replies out loud"
+          className="btn-tool min-h-[38px] bg-canvas"
+        >
+          {settings.auto_speak ? <Volume2 className="h-[18px] w-[18px]" /> : <VolumeX className="h-[18px] w-[18px]" />}
+          Read aloud
+        </button>
+        <button
+          type="button"
+          aria-pressed={showTextFallback}
+          onClick={() => setShowTextFallback((v) => !v)}
+          title="Type what you would have said"
+          aria-label="Type instead"
+          className={`btn-icon grid place-items-center h-[38px] w-[38px] ${showTextFallback ? "!bg-pick" : ""}`}
+        >
+          <Keyboard className="h-5 w-5" />
+        </button>
+        <button
+          ref={gearButtonRef}
+          type="button"
+          aria-expanded={settingsOpen}
+          onClick={() => setSettingsOpen((v) => !v)}
+          title="Voice settings"
+          aria-label="Voice settings"
+          className={`btn-icon grid place-items-center h-[38px] w-[38px] ${settingsOpen ? "!bg-pick" : ""}`}
+        >
+          <Settings2 className="h-5 w-5" />
+        </button>
+      </div>
+
       {errorBanner && (
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-alert-soft border border-ink/25 text-1xs text-alert-ink">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <AlertCircle className="h-3.5 w-3.5 text-alert-ink shrink-0" />
-            <span className="truncate">
-              {errorBanner.rateLimited ? "Rate limit: " : ""}
-              {errorBanner.detail}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setErrorBanner(null)}
-            className="text-alert-ink hover:text-alert-ink shrink-0"
-          >
-            <X className="h-3 w-3" />
-          </button>
-        </div>
+        <VoiceNotice tint="bg-alert-soft" onClose={() => setErrorBanner(null)}>
+          {errorBanner.rateLimited ? "Usage limit: " : ""}
+          {errorBanner.detail}
+        </VoiceNotice>
       )}
-
       {micNotice && !errorBanner && (
-        <div className="flex items-center justify-between gap-2 px-3 py-1 rounded-lg bg-check-soft border border-ink/25 text-2xs text-check-ink">
-          <span className="truncate">{micNotice}</span>
-          <button
-            type="button"
-            onClick={() => setMicNotice(null)}
-            className="text-check-ink hover:text-check-ink shrink-0"
-          >
-            <X className="h-3 w-3" />
-          </button>
-        </div>
+        <VoiceNotice tint="bg-check-soft" onClose={() => setMicNotice(null)}>
+          {micNotice}
+        </VoiceNotice>
       )}
 
-      {/* Optional Typed / Simulated Voice Prompt Input */}
       {showTextFallback && (
-        <form onSubmit={handleSubmitFallbackPrompt} className="flex items-center gap-1.5">
+        <form onSubmit={handleSubmitFallbackPrompt} className="flex items-center gap-2">
           <input
             type="text"
             value={fallbackPrompt}
             onChange={(e) => setFallbackPrompt(e.target.value)}
-            placeholder="Send a simulated spoken prompt over /ws/voice…"
-            className="flex-1 rounded-xl bg-card border border-hairline focus:border-accent px-3 py-1.5 text-1xs text-ink placeholder:text-ink-faint focus:outline-none"
+            aria-label="Type what you would have said"
+            placeholder="Type what you would have said"
+            className="field flex-1 !min-h-[42px]"
           />
           <button
             type="submit"
             disabled={!fallbackPrompt.trim() || wsState !== "connected" || isProcessing}
-            className="btn-main inline-flex items-center gap-1 px-3 py-1.5 text-1xs font-medium disabled:opacity-40"
+            className="btn-second btn-lg !min-h-[42px] !pt-[7px] !pb-2.5 disabled:opacity-50"
           >
-            <Send className="h-3 w-3" />
-            Speak
+            <Send className="h-[17px] w-[17px]" />
+            Say it
           </button>
         </form>
       )}
@@ -1595,13 +1531,13 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
       {settingsOpen && (
         <div
           ref={popoverRef}
-          className="absolute bottom-full right-3 mb-2 z-40 w-80 rounded-2xl bg-card border border-hairline shadow-xl p-4 space-y-3.5"
+          className="absolute bottom-full right-4 mb-2 z-40 w-80 max-h-[max(240px,calc(100vh-430px))] overflow-y-auto rounded-2xl bg-card border border-ink/55 shadow-xl p-4 space-y-3.5"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Settings2 className="h-3.5 w-3.5 text-accent" />
               <span className="font-editorial text-sm font-semibold text-ink">
-                Speaking Mode Settings
+                Voice settings
               </span>
             </div>
             {savingSettings && <Loader2 className="h-3 w-3 animate-spin text-accent" />}
@@ -1692,7 +1628,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
                   : "bg-canvas border-hairline text-ink-muted"
               }`}
             >
-              <span>Auto-speak</span>
+              <span>Read aloud</span>
               <span
                 className={`h-2 w-2 rounded-full ${
                   settings.auto_speak ? "bg-accent" : "bg-ink-faint"
@@ -1709,7 +1645,7 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
                   : "bg-canvas border-hairline text-ink-muted"
               }`}
             >
-              <span>Hands-Free VAD</span>
+              <span>Hands-free</span>
               <span
                 className={`h-2 w-2 rounded-full ${
                   settings.vad_enabled ? "bg-go" : "bg-ink-faint"
@@ -1753,10 +1689,29 @@ export const VoiceControlBar: React.FC<VoiceControlBarProps> = ({
             <kbd className="px-1.5 py-0.5 rounded bg-elevated border border-hairline text-ink font-mono">
               Space
             </kbd>{" "}
-            for Push-to-Talk, or enable Hands-Free VAD for automatic barge-in.
+            to talk, or turn on Hands-free and just start speaking.
           </p>
         </div>
       )}
     </div>
   );
 };
+
+const VoiceNotice: React.FC<{ tint: string; onClose: () => void; children: React.ReactNode }> = ({
+  tint,
+  onClose,
+  children,
+}) => (
+  <div role="status" className={`py-2 pl-3.5 pr-2 flex items-start gap-2.5 rounded-lg text-[15px] leading-snug ${tint}`}>
+    <AlertCircle className="h-5 w-5 shrink-0" />
+    <span className="flex-1 min-w-0">{children}</span>
+    <button
+      type="button"
+      aria-label="Close"
+      onClick={onClose}
+      className="btn-icon -my-1 grid place-items-center h-8 w-8 shrink-0"
+    >
+      <X className="h-4 w-4" />
+    </button>
+  </div>
+);

@@ -35,7 +35,7 @@ const STOPS: Stop[] = [
       <>
         <p>
           Change how it teaches: <B>Explain</B> tells you, <B>Socratic</B> asks you, <B>Feynman</B>{" "}
-          has you teach it, and <B>Lab Coach</B> helps while you code.
+          has you teach it, and <B>Lab coach</B> helps while you code.
         </p>
         <p>Labs open on the right. Stuck in one? Hints go from a small nudge to a full walkthrough.</p>
       </>

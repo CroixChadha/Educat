@@ -183,8 +183,8 @@ backend/.venv/bin/pip install mlx-whisper
 backend/.venv/bin/pip install faster-whisper
 
 # Optional neural local TTS (Kokoro or Piper):
-# Follow Kokoro-82M or Piper installation docs; the app detects them automatically
-# under Voice Mode -> Settings (gear icon).
+# Follow Kokoro-82M or Piper installation docs; the app detects them automatically.
+# Choose one in Learn: press the microphone in the answer box, then Voice settings.
 ```
 
 ### Connecting `learning-mcp` to External MCP Clients (Optional)
